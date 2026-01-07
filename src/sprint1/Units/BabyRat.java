@@ -1,16 +1,15 @@
 package sprint1.Units;
 import sprint1.Creature;
-
+import sprint1.Units.States.CheeseGatherer;
 import battlecode.common.*;
-import sprint1.Units.SubBehaviours.CheeseGatherer;
 
 public class BabyRat extends Creature {
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
     }
     @Override
-    public void initializeBehaviour() {
+    public void initializeState() {
         // logic for deciding behaviour here
-        subBehaviour = new CheeseGatherer(rc);
+        state = new CheeseGatherer(rc);
     }
 }

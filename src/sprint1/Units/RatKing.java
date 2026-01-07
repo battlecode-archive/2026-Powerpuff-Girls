@@ -1,6 +1,6 @@
 package sprint1.Units;
 import sprint1.Creature;
-import sprint1.Units.SubBehaviours.Spawner;
+import sprint1.Units.States.Spawner;
 import battlecode.common.*;
 
 public class RatKing extends Creature {
@@ -9,8 +9,8 @@ public class RatKing extends Creature {
         super(robot);
     }
     @Override
-    public void initializeBehaviour() {
+    public void initializeState() {
         // logic for deciding behaviour here
-        subBehaviour = new Spawner(rc);
+        state = new Spawner(rc);
     }
 }

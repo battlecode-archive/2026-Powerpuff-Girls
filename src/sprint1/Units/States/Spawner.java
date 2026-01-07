@@ -1,8 +1,8 @@
-package sprint1.Units.SubBehaviours;
+package sprint1.Units.States;
 
 import battlecode.common.*;
 
-public class Spawner extends SubBehaviour{
+public class Spawner extends State{
     public Spawner(RobotController robot) {
         super(robot);
     }
@@ -14,7 +14,7 @@ public class Spawner extends SubBehaviour{
             try {
                 rc.buildRat(mp);
             } catch (GameActionException e) {
-                
+
             }
         }
     }

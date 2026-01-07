@@ -1,9 +1,9 @@
-package sprint1.Units.SubBehaviours;
+package sprint1.Units.States;
 
 import battlecode.common.*;
 import sprint1.Navigation.BugNav;
 
-public class CheeseGatherer extends SubBehaviour{
+public class CheeseGatherer extends State{
     MapLocation dest;
     public CheeseGatherer(RobotController robot) {
         super(robot);

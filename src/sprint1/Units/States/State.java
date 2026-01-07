@@ -1,10 +1,10 @@
-package sprint1.Units.SubBehaviours;
+package sprint1.Units.States;
 
 import battlecode.common.*;
 
-abstract public class SubBehaviour {
+abstract public class State {
     public RobotController rc;
-    public SubBehaviour(RobotController robot) {
+    public State(RobotController robot) {
         rc = robot;
     }
     // behaviour based on role
