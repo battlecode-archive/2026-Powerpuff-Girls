@@ -1,21 +1,8 @@
-package sprint1;
-import sprint1.Creature;
-import sprint1.Units.BabyRat;
-import sprint1.Units.RatKing;
+package sprint1v2;
 
 import battlecode.common.*;
-
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Random;
-import java.util.Set;
-
-import java.util.EnumMap;
-import java.util.List;
-import java.util.PriorityQueue;
-import java.util.stream.Stream;
+import sprint1v2.Creature;
+import sprint1v2.Units.*;
 
 
 /**
@@ -30,14 +17,6 @@ public class RobotPlayer {
      * these variables are static, in Battlecode they aren't actually shared between your robots.
      */
     static int turnCount = 0;
-
-    /**
-     * A random number generator.
-     * We will use this RNG to make some random moves. The Random class is provided by the java.util.Random
-     * import at the top of this file. Here, we *seed* the RNG with a constant number (6147); this makes sure
-     * we get the same sequence of numbers every time this code is run. This is very useful for debugging!
-     */
-    static final Random rng = new Random(6147);
 
     /**
      * run() is the method that is called when a robot is instantiated in the Battlecode world.

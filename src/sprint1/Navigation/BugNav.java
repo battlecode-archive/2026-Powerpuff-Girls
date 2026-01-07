@@ -10,7 +10,7 @@ public class BugNav {
     private static int smallestDistance = 10000000;
     public BugNav(){};
     /**
-     * moves one square according to bug nav algorithm, traces obstacles
+     * moves one square toward target via bug nav algorithm, traces around obstacles
      * @param rc
      * @param target
      */
