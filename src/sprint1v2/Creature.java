@@ -6,9 +6,11 @@ import battlecode.common.*;
 abstract public class Creature {
     public RobotController rc;
     protected enum RatState {
-        CHEESE_GATHER,
+        EXPLORE,
+        GATHER,
+        SUMMON,
+        HARASSER,
         SPAWN,
-        CREATE_RAT_KING
     }
 
     protected RatState state = null;

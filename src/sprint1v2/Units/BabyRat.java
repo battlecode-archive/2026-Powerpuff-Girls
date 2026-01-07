@@ -1,29 +1,36 @@
 package sprint1v2.Units;
 import sprint1v2.Creature;
+import sprint1v2.Navigation.*;
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
-        state = RatState.CHEESE_GATHER;
+        state = RatState.EXPLORE;
     }
 
     @Override
     public void turn() throws GameActionException {
         switch (state) {
-            case RatState.CHEESE_GATHER -> {
-                CheeseGather();
+            case RatState.EXPLORE -> {
+                exploreState();
             }
-            case RatState.CREATE_RAT_KING -> {
-                createRatKing();
+            case RatState.GATHER -> {
+                gatherState();
+            }
+            case RatState.SUMMON -> {
+                summonState();
+            }
+            case RatState.HARASSER -> {
+                harassState();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
-    private void CheeseGather() {
-
-    }
-    private void createRatKing() {
-
+    private void exploreState() {}
+    private void gatherState() {}
+    private void summonState() {}
+    private void harassState() {
+        BugNav.BugNav1(rc, new MapLocation(0, 0));
     }
 }

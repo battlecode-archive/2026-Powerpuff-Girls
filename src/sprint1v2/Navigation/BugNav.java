@@ -1,4 +1,4 @@
-package sprint1.Navigation;
+package sprint1v2.Navigation;
 
 import battlecode.common.*;
 
