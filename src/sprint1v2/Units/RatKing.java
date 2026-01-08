@@ -17,6 +17,15 @@ public class RatKing extends Creature {
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
-    private void spawn() {}
+    private void spawn() {
+        if (rc.canBuildRat(rc.getLocation().translate(0, 2))) {
+            try {
+                rc.buildRat(rc.getLocation().translate(0, 2));
+                oneRat = true;
+            } catch (GameActionException e) {
+
+            }
+        }
+    }
         
 }

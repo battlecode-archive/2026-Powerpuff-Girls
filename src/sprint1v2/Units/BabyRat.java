@@ -27,7 +27,9 @@ public class BabyRat extends Creature {
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
-    private void exploreState() {}
+    private void exploreState() {
+        BugNav.BugNavExplore(rc, Direction.NORTH);
+    }
     private void gatherState() {}
     private void summonState() {}
     private void harassState() {
