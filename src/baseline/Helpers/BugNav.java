@@ -1,9 +1,7 @@
-package sprint1v2.Navigation;
+package baseline.Helpers;
 
+import baseline.Utils.RNG;
 import battlecode.common.*;
-
-
-import java.util.Random;
 
 public class BugNav {
 
@@ -11,15 +9,7 @@ public class BugNav {
     private static Direction tracingDirection = null;
     private static MapLocation closestLocation = null;
     private static int smallestDistance = 10000000;
-
-    private static Random rng = null;
     
-    // INIT RANDOM
-    public static void initRNG(RobotController rc) {
-        if (rng == null) {
-            rng = new Random(rc.getID()); // unique per rat
-        }
-    }
     // TODO: MOST LIKELY NEED TO ADD A VERSION OF BUGNAV THAT DOESN'T TRACE THE ENTIRE OBJECT (TRACES ENTIRE MAP WALL)
     public static void BugNav1(RobotController rc, MapLocation target) {
         // if out of movement turns, do nothing
@@ -83,25 +73,26 @@ public class BugNav {
             }
         }
     }
+
     // EXPLORES IN A DIRECTION WHILE RANDOMLY TURNING WHEN POSSIBLE
     public static void RandomExplore(RobotController rc, Direction direction) {
         // check if robot can move
         if (rc.getMovementCooldownTurns() != 0) {
             return;
         }
-        int chance = rng.nextInt(10);
+        int chance = RNG.rng.nextInt(10);
         // 60% CHANCE
         if (chance <= 2) {
             // RANDOMLY TURN
             //if (chance <= 2)
-                direction = Direction.values()[rng.nextInt(8)];
+                direction = Direction.values()[RNG.rng.nextInt(8)];
             // TURN TOWARDS THE CENTER
             // else
             //     direction = rc.getLocation().directionTo(new MapLocation(rc.getMapWidth()/2, rc.getMapHeight()/2));
         }
         Direction movDirection = direction;
         int attempts = 0;
-        int val = rng.nextInt(2);
+        int val = RNG.rng.nextInt(2);
         while (attempts < 8) {
             if (rc.canMove(movDirection)) {
                 try {
@@ -122,5 +113,12 @@ public class BugNav {
                 }
             }
         }
+    }
+
+    public static void SimpleMove(RobotController rc, Direction d) throws GameActionException {
+        if (rc.getDirection() != d) {
+            if (rc.canTurn()) rc.turn(d);
+        }
+        if (rc.canMove(d)) rc.move(d);
     }
 }

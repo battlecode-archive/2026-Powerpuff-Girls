@@ -1,6 +1,6 @@
 package sprint1v2.Units;
 import sprint1v2.Creature;
-import sprint1v2.Navigation.*;
+import sprint1v2.Helpers.*;
 
 import java.util.LinkedList;
 import java.util.Random;
@@ -11,6 +11,7 @@ public class BabyRat extends Creature {
     Direction d;
     Random rng;
     LinkedList<MapLocation> recentLocations;
+    
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
         state = RatState.EXPLORE;
