@@ -14,9 +14,10 @@ abstract public class Creature {
     }
 
     protected RatState state = null;
-    
+    protected MapLocation spawnLocation;
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
+        spawnLocation = rc.getLocation();
     }
     abstract public void turn() throws GameActionException;
     public void run() {
