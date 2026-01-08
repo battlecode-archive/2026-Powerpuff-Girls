@@ -23,12 +23,15 @@ public class BabyRat extends Creature {
 
         switch (state) {
             case RatState.EXPLORE -> {
+                rc.setIndicatorString("EXPLORE");
                 exploreState();
             }
             case RatState.RETREAT -> {
+                rc.setIndicatorString("RETREAT");
                 retreatState();
             }
             case RatState.PICK -> {
+                rc.setIndicatorString("PICK");
                 pickState();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
@@ -36,40 +39,40 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
-        if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.RETREAT;
+        // if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.RETREAT;
 
-        if (pickLocInfo != null) return RatState.PICK;
-        boolean foundCheese = false;
-        for (MapInfo mapInfo: mapInfos) {
-            if (mapInfo.getCheeseAmount() > 0) {
-                if (
-                    pickLocInfo == null || 
-                    pickLocInfo.getCheeseAmount() < mapInfo.getCheeseAmount() ||
-                    (
-                        pickLocInfo.getCheeseAmount() == mapInfo.getCheeseAmount() &&
-                        pickLocInfo.getMapLocation().distanceSquaredTo(rc.getLocation()) < mapInfo.getMapLocation().distanceSquaredTo(rc.getLocation())
-                    )
-                ) {
-                    pickLocInfo = mapInfo;
-                    foundCheese = true;
-                }
-            }
-        }
-        if (foundCheese) return RatState.PICK;
+        // if (pickLocInfo != null) return RatState.PICK;
+        // boolean foundCheese = false;
+        // for (MapInfo mapInfo: mapInfos) {
+        //     if (mapInfo.getCheeseAmount() > 0) {
+        //         if (
+        //             pickLocInfo == null || 
+        //             pickLocInfo.getCheeseAmount() < mapInfo.getCheeseAmount() ||
+        //             (
+        //                 pickLocInfo.getCheeseAmount() == mapInfo.getCheeseAmount() &&
+        //                 pickLocInfo.getMapLocation().distanceSquaredTo(rc.getLocation()) < mapInfo.getMapLocation().distanceSquaredTo(rc.getLocation())
+        //             )
+        //         ) {
+        //             pickLocInfo = mapInfo;
+        //             foundCheese = true;
+        //         }
+        //     }
+        // }
+        // if (foundCheese) return RatState.PICK;
 
         return RatState.EXPLORE;
     }
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        Direction d = rc.getLocation().directionTo(tg);
-        BugNav.RandomExplore(rc, d);
+        nav.exploreBugNav(mapData, tg);
     }
 
+    // Current issue with picking cheese through dirt
     MapInfo pickLocInfo = null;
     private void pickState() throws GameActionException {
         MapLocation pickLoc = pickLocInfo.getMapLocation();
-        BugNav.SimpleMove(rc, rc.getLocation().directionTo(pickLoc));
+        nav.simpleMove(rc.getLocation().directionTo(pickLoc));
 
         if (rc.canPickUpCheese(pickLoc)) {
             rc.pickUpCheese(pickLoc);
@@ -84,11 +87,11 @@ public class BabyRat extends Creature {
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 } else {
-                    BugNav.SimpleMove(rc, rc.getLocation().directionTo(kingLoc));
+                    nav.simpleMove(rc.getLocation().directionTo(kingLoc));
                 }
             }
         }
 
-        BugNav.BugNav1(rc, spawnLocation);
+        nav.bugNav(mapData, spawnLocation);
     }
 }

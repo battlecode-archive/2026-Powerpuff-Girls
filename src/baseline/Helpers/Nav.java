@@ -15,13 +15,43 @@ public class Nav {
     int stuckTurns = 0;
     boolean jiggleRight = false;
 
+    int exploreBugNavCooldown = 3;
+    int directBugNavCooldown = 5;
+
+    // Need to add dirt
     public Nav(RobotController rc) {
         this.rc = rc;
         RIGHT = rc.getID() % 2 == 0;
     }
 
+    public void exploreBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        if (rc.getRoundNum() % exploreBugNavCooldown == 0) {
+            Direction look = dirTo(loc);
+            if (rc.getRoundNum() % (2 * exploreBugNavCooldown) == 0) {
+                look = look.rotateLeft();
+            } else {
+                look = look.rotateRight();
+            }
+            if (rc.getDirection() != look) {
+                if (rc.canTurn()) rc.turn(look);
+            }
+        }
+        bugNav(mapData, loc);
+    }
+
+    public void directBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        if (rc.getRoundNum() % directBugNavCooldown == 0) {
+            Direction look = dirTo(loc);
+            if (rc.getDirection() != look) {
+                if (rc.canTurn()) rc.turn(look);
+            }
+        }
+        bugNav(mapData, loc);
+    }
+
     public void bugNav(MapData mapData, MapLocation loc) throws GameActionException {
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
+
         if(!rc.isMovementReady()){
             return;
         }
@@ -41,6 +71,7 @@ public class Nav {
         while(bugStackIndex != 0 && (rc.canMove(bugStack[bugStackIndex-1]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-1])) || (bugStackIndex > 1 && rc.canMove(bugStack[bugStackIndex-2]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-2])) && !rc.getLocation().add(bugStack[bugStackIndex-2]).equals(lastLocation)))){
             bugStackIndex--;
         }
+
         if(reachableFrom(mapData, rc.getLocation(), loc)){
             bugStack = new Direction[MAX_STACK_SIZE];
             bugStackIndex = 0;
@@ -72,6 +103,7 @@ public class Nav {
                 bestDir = dirToTarget.rotateRight();
                 bestScore = score3;
             }
+
             if(bestDir != null && bestScore > -20){
 //                debugString.append("Direct Move");
                 rc.move(bestDir);
@@ -135,8 +167,6 @@ public class Nav {
         }
     };
 
-    public void exploreNav(MapLocation loc) {};
-
     public void closeNav(MapLocation loc) {};
 
     public void fuzzyMove(Direction dir) throws GameActionException {
@@ -150,6 +180,13 @@ public class Nav {
 
     public void fuzzyMove(MapLocation loc) throws GameActionException{
         fuzzyMove(dirTo(loc));
+    }
+
+    public void simpleMove(Direction d) throws GameActionException {
+        if (rc.getDirection() != d) {
+            if (rc.canTurn()) rc.turn(d);
+        }
+        if (rc.canMove(d)) rc.move(d);
     }
 
     public Direction[] fuzzyDirs(Direction dir) throws GameActionException{
@@ -204,6 +241,7 @@ public class Nav {
     public int tileScore(MapData mapData, MapLocation loc) throws GameActionException {
         if (!rc.onTheMap(loc)) return -9999;
         MapInfo info = mapData.getMapInfo(loc);
+        if (info == null) return -9999;
         if (info.isWall()) return -9999;
         if (info.isDirt()) return -9999;
         int score = 0;
