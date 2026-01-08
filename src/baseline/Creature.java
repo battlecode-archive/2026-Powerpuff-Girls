@@ -22,12 +22,14 @@ abstract public class Creature {
 
     protected Explore explore;
     protected MapData mapData;
+    protected Nav nav;
 
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
         spawnLocation = rc.getLocation();
         explore = new Explore(rc);
-        mapData = new MapData();
+        mapData = new MapData(rc.getMapWidth(), rc.getMapHeight());
+        nav = new Nav(rc);
 
         RNG.init(rc.getID());
     }
@@ -54,5 +56,4 @@ abstract public class Creature {
             }
         }
     }
-
 }

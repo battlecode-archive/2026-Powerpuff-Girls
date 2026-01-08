@@ -6,17 +6,12 @@ import java.util.LinkedList;
 
 import battlecode.common.*;
 
-
 public class BabyRat extends Creature {
     int CHEESE_LIMIT = 20;
-
-    Direction d;
-    LinkedList<MapLocation> recentLocations;
     
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
         state = RatState.EXPLORE;
-        recentLocations = new LinkedList<>();
     }
 
     @Override
@@ -65,7 +60,7 @@ public class BabyRat extends Creature {
         return RatState.EXPLORE;
     }
 
-    private void exploreState() {
+    private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
         Direction d = rc.getLocation().directionTo(tg);
         BugNav.RandomExplore(rc, d);
