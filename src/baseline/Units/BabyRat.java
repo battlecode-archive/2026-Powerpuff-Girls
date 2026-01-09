@@ -5,6 +5,7 @@ import baseline.Utils.Encoder;
 import baseline.Utils.RNG;
 
 import java.util.LinkedList;
+import java.util.Map;
 
 import battlecode.common.*;
 
@@ -49,6 +50,10 @@ public class BabyRat extends Creature {
             case RatState.CHEESE_MINE -> {
                 rc.setIndicatorString("CHEESE_MINE");
                 cheeseMineState();
+            }
+            case RatState.SACRIFICE -> {
+                rc.setIndicatorString("SACRIFICE");
+                sacrificeState();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
@@ -111,6 +116,7 @@ public class BabyRat extends Creature {
 
     private RatState gatheringRatStates() throws GameActionException {
         if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        if (canSacrifice()) return RatState.SACRIFICE;
         cheeseInfo = closestCheese();
         if (cheeseInfo == null) {
             if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
@@ -119,6 +125,13 @@ public class BabyRat extends Creature {
         } else {
             return RatState.GATHER;
         }
+    }
+
+    private boolean canSacrifice() throws GameActionException {
+        int[] summonLocInts = Comms.readSummonLoc(rc);
+        if (summonLocInts[0] != 1023 || summonLocInts[1] != 1023)
+            return true;
+        return false;
     }
 
     MapLocation targetCheeseMine = null;
@@ -155,7 +168,7 @@ public class BabyRat extends Creature {
     private void deliverState() throws GameActionException {
         if (rc.getRoundNum() % 5 == 1) {
             int[] kingLocInts = Comms.readRatKings(rc);
-            kingLoc = new MapLocation(kingLocInts[0], kingLocInts[1]);
+            kingLoc = new MapLocation(kingLocInts[0], kingLocInts[1]); // <- Fix this because you have to deliver to multiple rat kings
         }
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
@@ -228,6 +241,21 @@ public class BabyRat extends Creature {
                 nav.bugNav(mapData, enemyRatLocation);
         }
     }
+
+    private void sacrificeState() throws GameActionException {
+        int[] summonLocInts = Comms.readSummonLoc(rc);
+        if (summonLocInts[0] == 1023 || summonLocInts[1] == 1023) return;
+        
+        MapLocation summonLoc = new MapLocation(summonLocInts[0], summonLocInts[1]);
+
+        if (rc.canBecomeRatKing() && rc.getGlobalCheese() >= 5) {
+            rc.becomeRatKing();
+            Comms.writeToSummon(rc, 1023, 1023);
+        }
+
+        nav.bugNav(mapData, summonLoc);
+    }
+
     private void assassinState() throws GameActionException {
         if (enemies.length > 3 || cats.length > 0) {
             nav.bugNav(mapData, spawnLocation);

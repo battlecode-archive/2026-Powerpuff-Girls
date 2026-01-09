@@ -4,11 +4,19 @@ import baseline.Utils.Encoder;
 import battlecode.common.*;
 
 public class Comms {
-    public static final int OFFSET = 10;
-    public static final int MAX_CHEESE_MINES = 15;
 
-    public static final int RATKING_OFFSET = 0; // start is the prev intervals end
+    // Global array structure 
+    // [ RATKING LOCATIONS | CHEESE MINE LOCATIONS | SUMMONING LOCATIONS | SYMMETRY ]
+    //        10 idx                 30 idx                 2 idx           2 idx
+
     public static final int MAX_RATKINGS = 5;
+    public static final int RATKING_OFFSET = 0; 
+
+    public static final int MAX_CHEESE_MINES = 15;
+    public static final int OFFSET = RATKING_OFFSET + MAX_RATKINGS * 2;
+
+    public static final int MAX_SUMMONS = 1;
+    public static final int SUMMON_OFFSET = OFFSET + MAX_CHEESE_MINES * 2;
 
     // Done in Rat King
     public static void initSharedArray(RobotController rc) throws GameActionException {
@@ -29,6 +37,12 @@ public class Comms {
         return readFromGlobalArrayInterval(rc, start, end);
     }
 
+    public static int[] readSummonLoc(RobotController rc) throws GameActionException {
+        int start = SUMMON_OFFSET;
+        int end = SUMMON_OFFSET + MAX_SUMMONS * 2;
+        return readFromGlobalArrayInterval(rc, start, end);
+    }
+
     public static void addCheeseMines(RobotController rc, int x, int y) throws GameActionException {
         int start = OFFSET;
         int end = OFFSET + MAX_CHEESE_MINES * 2;
@@ -39,6 +53,10 @@ public class Comms {
         int start = RATKING_OFFSET;
         int end = RATKING_OFFSET + MAX_RATKINGS * 2;
         return addToGlobalArrayInterval(rc, start, end, x, y);
+    }
+
+    public static void writeToSummon(RobotController rc, int x, int y) throws GameActionException {
+        editPair(rc, SUMMON_OFFSET, x, y);
     }
 
     public static void editPair(RobotController rc, int idx, int x, int y) throws GameActionException {
@@ -91,13 +109,22 @@ public class Comms {
             addCheeseMines(rc, x, y);
         }
         else if (global_type == 2) { // ratking loc
-            int[] cheeseMineInts = readCheeseMines(rc);
+            int[] ratKingInts = readRatKings(rc);
             for (int i = 0; i < MAX_RATKINGS * 2; i += 2) {
-                if (cheeseMineInts[i] == x && cheeseMineInts[i + 1] == y) {
+                if (ratKingInts[i] == x && ratKingInts[i + 1] == y) {
                     return;
                 }
             }
             addRatKings(rc, x, y);
+        }
+        else if (global_type == 3) { // summon loc
+            int[] summonInts = readSummonLoc(rc);
+            for (int i = 0; i < MAX_SUMMONS * 2; i += 2) {
+                if (summonInts[i] == x && summonInts[i + 1] == y) {
+                    return;
+                }
+            }
+            writeToSummon(rc, x, y);
         }
     }
 }

@@ -34,6 +34,8 @@ public class RatKing extends Creature {
         Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
         senseNearby();
         runAwayFromCats();
+        if (canSummon())
+            summonRatKing(15, 15);
 
         communicate();
         if (messages.length > 0) {
@@ -104,5 +106,18 @@ public class RatKing extends Creature {
             }
             return true;
         } return false;
+    }
+
+    private boolean canSummon() throws GameActionException {
+        int[] summonLocInts = Comms.readSummonLoc(rc);
+        return (summonLocInts[0] == 1023 && summonLocInts[1] == 1023);
+    }
+
+    private void summonRatKing(int x, int y) throws GameActionException {
+        int summonAtRatCount = 30;
+        int ratCount = (rc.getCurrentRatCost() - 10) / 10 * 4;
+        if (ratCount >= summonAtRatCount) {
+            Comms.writeToSummon(rc, x, y);
+        }
     }
 }
