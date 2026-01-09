@@ -8,7 +8,7 @@ public class Comms {
     public static final int MAX_CHEESE_MINES = 15;
 
     public static final int RATKING_OFFSET = 0; // start is the prev intervals end
-    public static final int MAX_RATKINGS = 10;
+    public static final int MAX_RATKINGS = 5;
 
     // Done in Rat King
     public static void initSharedArray(RobotController rc) throws GameActionException {
@@ -35,20 +35,26 @@ public class Comms {
         addToGlobalArrayInterval(rc, start, end, x, y);
     }
 
-    public static void addRatKings(RobotController rc, int x, int y) throws GameActionException {
+    public static int addRatKings(RobotController rc, int x, int y) throws GameActionException {
         int start = RATKING_OFFSET;
         int end = RATKING_OFFSET + MAX_RATKINGS * 2;
-        addToGlobalArrayInterval(rc, start, end, x, y);
+        return addToGlobalArrayInterval(rc, start, end, x, y);
     }
 
-    private static void addToGlobalArrayInterval(RobotController rc, int start, int end, int x, int y) throws GameActionException {
+    public static void editPair(RobotController rc, int idx, int x, int y) throws GameActionException {
+        rc.writeSharedArray(idx, x);
+        rc.writeSharedArray(idx + 1, y);
+    }
+
+    private static int addToGlobalArrayInterval(RobotController rc, int start, int end, int x, int y) throws GameActionException {
         for (int i = start; i < end; i += 2) {
             if (rc.readSharedArray(i) == 1023 && rc.readSharedArray(i+1) == 1023) {
                 rc.writeSharedArray(i, x);
                 rc.writeSharedArray(i + 1, y);
-                return;
+                return i;
             }
         }
+        return -1;
     }
 
     private static int[] readFromGlobalArrayInterval(RobotController rc, int start, int end) throws GameActionException {

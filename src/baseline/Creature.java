@@ -5,12 +5,12 @@ import baseline.Helpers.*;
 import baseline.Utils.RNG;
 
 abstract public class Creature {
-    public RobotController rc;
-    protected MapLocation spawnLocation;
-    protected MapInfo[] mapInfos;
-    protected RobotInfo[] allies;
-    protected RobotInfo[] enemies;
-    protected RobotInfo[] cats;
+    public static RobotController rc;
+    public static MapLocation spawnLocation;
+    public static MapInfo[] mapInfos;
+    public static RobotInfo[] allies;
+    public static RobotInfo[] enemies;
+    public static RobotInfo[] cats;
 
     protected enum RatState {
         EXPLORE,
@@ -21,7 +21,8 @@ abstract public class Creature {
         DELIVER, // deliver cheese to rat king
         FIGHT,
         MISSILE,
-        TRAP
+        TRAP,
+        CHEESE_MINE
     }
     protected RatState state = null;
     protected RatState prevState = null;

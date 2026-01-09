@@ -7,7 +7,7 @@ import baseline.Utils.Encoder;
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
     // prevents king from starving
-    static final int SAFETY_BUFFER_ROUNDS = 50;
+    static final int SAFETY_BUFFER_ROUNDS = 70;
     // prevents overspending on new rats
     // 110 is about 40 rats
     static final int MAX_COST_CAP = 110;
@@ -19,18 +19,22 @@ public class RatKing extends Creature {
     static int mineIdx = 10;
     Message[] messages;
 
+    int ratKingIdx;
+
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        // Start in spawn state
+        Comms.initSharedArray(rc);
+        ratKingIdx = Comms.addRatKings(robot, rc.getLocation().x, rc.getLocation().y);
+        System.out.println(ratKingIdx);
         this.state = RatState.SPAWN;
     }
 
     @Override
     public void turn() throws GameActionException {
+        Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
         senseNearby();
         runAwayFromCats();
 
-        if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
         if (messages.length > 0) {
             addLocation(messages[0].getBytes());
@@ -82,7 +86,6 @@ public class RatKing extends Creature {
                 }
             }
         }
-
     }
     
     private boolean runAwayFromCats() throws GameActionException {

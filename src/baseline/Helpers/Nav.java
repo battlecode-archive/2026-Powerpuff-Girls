@@ -2,6 +2,8 @@ package baseline.Helpers;
 
 import battlecode.common.*;
 
+import baseline.Creature;
+
 public class Nav {
     RobotController rc;
     boolean RIGHT;
@@ -24,6 +26,7 @@ public class Nav {
         RIGHT = rc.getID() % 2 == 0;
     }
 
+    // AVOIDS CLUMPING
     public void bugNav(MapData mapData, MapLocation loc) throws GameActionException {
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
 
@@ -95,7 +98,7 @@ public class Nav {
             boolean checkLeftRobot = rc.onTheMap(locCheck) && rc.canSenseRobotAtLocation(locCheck);
             locCheck = rc.getLocation().add(dirToTarget.rotateRight());
             boolean checkRightRobot = rc.onTheMap(locCheck) && rc.canSenseRobotAtLocation(locCheck);
-            if(checkFrontRobot && checkLeftRobot && checkRightRobot){
+            if(Creature.allies.length >= 2 || (checkFrontRobot && checkLeftRobot && checkRightRobot)){
                 fuzzyMove(dirToTarget.opposite());
                 return;
             }
@@ -118,7 +121,7 @@ public class Nav {
                     bugStackIndex++;
                 } else {
 //                    debugString.append("Wall Following ");
-                    rc.move(dir);
+                    simpleMove(dir);
                     return;
                 }
                 dir = dir.rotateRight();
@@ -137,7 +140,7 @@ public class Nav {
                     bugStackIndex++;
                 } else {
 //                    debugString.append("Wall Following ");
-                    rc.move(dir);
+                    simpleMove(dir);;
                     return;
                 }
                 dir = dir.rotateLeft();
@@ -153,10 +156,7 @@ public class Nav {
 
     public void fuzzyMove(Direction dir) throws GameActionException {
         for(Direction d: fuzzyDirs(dir)){
-            if(rc.canMove(d)){
-                rc.move(d);
-                return;
-            }
+            simpleMove(d);
         }
     }
 
@@ -165,10 +165,12 @@ public class Nav {
     }
 
     public void simpleMove(Direction d) throws GameActionException {
-        if (rc.getDirection() != d) {
-            if (rc.canTurn()) rc.turn(d);
+        if (rc.canMove(d)) {
+            if (rc.getDirection() != d) {
+                if (rc.canTurn()) rc.turn(d);
+            }
+            rc.move(d);
         }
-        if (rc.canMove(d)) rc.move(d);
     }
 
     public Direction[] fuzzyDirs(Direction dir) throws GameActionException{
@@ -221,12 +223,16 @@ public class Nav {
 
     // Improve tile scoring later
     public int tileScore(MapData mapData, MapLocation loc) throws GameActionException {
+        int score = 0;
         if (!rc.onTheMap(loc)) return -9999;
         MapInfo info = mapData.getMapInfo(loc);
         if (info == null) return -9999;
         if (info.isWall()) return -9999;
-        if (info.isDirt() && rc.getActionCooldownTurns() != 0) return -9999;
-        return 0;
+        if (info.isDirt()) {
+            if (rc.getActionCooldownTurns() != 0) return -9999;
+            else score -= 5;
+        }
+        return score;
     }
 
     public boolean badTile(MapLocation loc) {

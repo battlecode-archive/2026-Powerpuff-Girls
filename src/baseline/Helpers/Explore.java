@@ -6,7 +6,8 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
 public class Explore {
-    MapLocation[] sectors = new MapLocation[9];
+    int ROUNDS_TO_REACH_TARGET = 40;
+    MapLocation[] sectors = new MapLocation[10];
 
     RobotController rc;
     int mapWidth;
@@ -16,6 +17,7 @@ public class Explore {
     int sectorHeight;
 
     MapLocation currentExploreTarget = null;
+    int targetDecidedRound = 0;
 
     public Explore(RobotController rc) {
         this.rc = rc;
@@ -43,17 +45,20 @@ public class Explore {
         sectors[6] = new MapLocation(0, 0); // bottom left corner
         sectors[7] = new MapLocation(mapWidth/2, 0); // bottom middle edge
         sectors[8] = new MapLocation(mapWidth - 1, 0); // bottom right corner
+        sectors[9] = new MapLocation(sectorWidth + sectorWidth/2, sectorHeight + sectorHeight/2); // middle (unchanged)
     }
 
     private boolean changeTargetCondition() {
         if (currentExploreTarget == null) return true;
-        if (rc.getLocation().distanceSquaredTo(currentExploreTarget) < 9) return true;
+        if (rc.getLocation().distanceSquaredTo(currentExploreTarget) < 5) return true;
+        if (rc.getRoundNum() - targetDecidedRound > ROUNDS_TO_REACH_TARGET) return true;
         return false;
     }
 
     public MapLocation getExploreTarget() {
         if (changeTargetCondition()) {
-            int idx = (int)(RNG.rng.nextInt(9));
+            int idx = (int)(RNG.rng.nextInt(sectors.length));
+            targetDecidedRound = rc.getRoundNum();
             currentExploreTarget = sectors[idx];
         }
 

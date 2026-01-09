@@ -30,8 +30,8 @@ public class RobotPlayer {
        
         // polymorphism here to decide which type of creature to create
         Creature c = switch (rc.getType()) {
-            case(UnitType.RAT_KING) -> new RatKing(rc);
-            case(UnitType.BABY_RAT) -> new BabyRat(rc);
+            case UnitType.RAT_KING -> new RatKing(rc);
+            case UnitType.BABY_RAT -> new BabyRat(rc);
             default -> throw new IllegalArgumentException("Unexpected value: " + rc.getType());
         };
         c.run();

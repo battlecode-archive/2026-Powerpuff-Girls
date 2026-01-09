@@ -46,13 +46,22 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("MISSILE");
                 missileState();
             }
+            case RatState.CHEESE_MINE -> {
+                rc.setIndicatorString("CHEESE_MINE");
+                cheeseMineState();
+            }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
+
+        remainingByteCode();
     }
+
+    private void remainingByteCode() {}
 
     private RatState determineState() throws GameActionException {
         int remainder = rc.getID() % 100;
-        if (remainder < 50) return fightingRatStates();
+        if (remainder < 10) return fightingRatStates();
+        else if (remainder < 40) return exploringRatStates();
         return gatheringRatStates();
     }
 
@@ -73,18 +82,40 @@ public class BabyRat extends Creature {
     }
 
 
-    private RatState gatheringRatStates() throws GameActionException {
-        if (enemies.length == 1) {
-            if (enemies[0].type == UnitType.RAT_KING) {
+    private RatState exploringRatStates() throws GameActionException {
+        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        cheeseInfo = closestCheese();
+        if (enemies.length != 0) {
+            if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
+                return RatState.FIGHT;
+            }
+            if (cheeseInfo == null) {
                 return RatState.FIGHT;
             }
         }
-        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        cheeseInfo = closestCheese();
         if (cheeseInfo != null) {
             return RatState.GATHER;
         }
         return RatState.EXPLORE;
+    }
+
+    private RatState gatheringRatStates() throws GameActionException {
+        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        cheeseInfo = closestCheese();
+        if (cheeseInfo == null) {
+            if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
+            if (targetCheeseMine.x == -1) return exploringRatStates();
+            return RatState.CHEESE_MINE;
+        } else {
+            return RatState.GATHER;
+        }
+    }
+
+    MapLocation targetCheeseMine = null;
+    private void cheeseMineState() throws GameActionException {
+        if (targetCheeseMine != null) {
+            nav.bugNav(mapData, targetCheeseMine);
+        }
     }
 
     private void exploreState() throws GameActionException {
@@ -110,10 +141,14 @@ public class BabyRat extends Creature {
     }
 
     MapInfo messageInfo = null;
+    MapLocation kingLoc = spawnLocation;
     private void deliverState() throws GameActionException {
+        if (rc.getRoundNum() % 5 == 1) {
+            int[] kingLocInts = Comms.readRatKings(rc);
+            kingLoc = new MapLocation(kingLocInts[0], kingLocInts[1]);
+        }
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
-                MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 }
@@ -122,12 +157,13 @@ public class BabyRat extends Creature {
                     message = messageEncoded;
                     rc.squeak(message);
                     messageInfo = null;
+                    targetCheeseMine = null;
                 }
 
                 nav.bugNav(mapData, kingLoc);
             }
         }
-        nav.bugNav(mapData, spawnLocation);
+        nav.bugNav(mapData, kingLoc);
     }
     
     private void fightState() throws GameActionException {
@@ -215,6 +251,7 @@ public class BabyRat extends Creature {
         }
         return enemyRatLocation;
     }
+
     private MapInfo closestCheese() {
         MapInfo cheeseLocation = null;
         MapLocation org = rc.getLocation();
@@ -228,5 +265,14 @@ public class BabyRat extends Creature {
                 cheeseLocation = mapInfo;
         }
         return cheeseLocation;
+    }
+
+    private MapLocation randomCheeseMine() throws GameActionException {
+        int[] cheeseMines = Comms.readCheeseMines(rc);
+        int idx = 0;
+        while (cheeseMines[idx] != 1023 && idx < cheeseMines.length) idx++;
+        if (idx == 0) return new MapLocation(-1, -1);
+        int rand = (RNG.rng.nextInt(idx) / 2) * 2;
+        return new MapLocation(cheeseMines[rand], cheeseMines[rand + 1]);
     }
 }
