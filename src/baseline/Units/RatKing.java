@@ -28,9 +28,7 @@ public class RatKing extends Creature {
     @Override
     public void turn() throws GameActionException {
         senseNearby();
-        if (runAwayFromCats()) {
-            return;
-        }
+        runAwayFromCats();
 
         if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
@@ -87,5 +85,23 @@ public class RatKing extends Creature {
         }
 
     }
-        
+    
+    private boolean runAwayFromCats() throws GameActionException {
+        if (cats.length > 0) {
+            RobotInfo closestCat = null;
+            int closestDist = Integer.MAX_VALUE;
+            for (RobotInfo cat : cats) {
+                int dist = rc.getLocation().distanceSquaredTo(cat.location);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestCat = cat;
+                }
+            }
+            if (closestCat != null && rc.isMovementReady()) {
+                Direction awayDir = closestCat.location.directionTo(rc.getLocation());
+                if (rc.canMove(awayDir)) rc.move(awayDir);
+            }
+            return true;
+        } return false;
+    }
 }
