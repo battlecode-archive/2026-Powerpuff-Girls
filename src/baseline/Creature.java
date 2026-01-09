@@ -19,7 +19,6 @@ abstract public class Creature {
         SPAWN,
         GATHER, // gather cheese
         DELIVER, // deliver cheese to rat king
-        INFORM, // send location of mine, king, etc
         FIGHT,
         MISSILE
     }

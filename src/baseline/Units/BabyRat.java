@@ -33,10 +33,6 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("GATHER");
                 gatherState();
             }
-            case RatState.INFORM -> {
-                rc.setIndicatorString("INFORM");
-                informState();
-            }
             case RatState.DELIVER -> {
                 rc.setIndicatorString("DELIVER");
                 deliverState();
@@ -54,7 +50,6 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
-        if (message != -1) return RatState.INFORM;
         if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.DELIVER;
 
         for (MapInfo mapInfo : mapInfos) {
@@ -64,7 +59,6 @@ public class BabyRat extends Creature {
             }
             if (mapInfo.hasCheeseMine()) {
                 messageInfo = mapInfo;
-                return RatState.INFORM;
             }
         }
         return RatState.EXPLORE;
@@ -72,7 +66,7 @@ public class BabyRat extends Creature {
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        nav.exploreBugNav(mapData, tg);
+        nav.directBugNav(mapData, tg);
     }
 
     MapInfo cheeseInfo = null;
@@ -89,35 +83,21 @@ public class BabyRat extends Creature {
     }
 
     MapInfo messageInfo = null;
-    private void informState() throws GameActionException {
-        if (message == -1) {
-            int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
-            message = messageEncoded;
-            messageInfo = null;
-        }
-        else {
-            for (RobotInfo ally : allies) {
-                MapLocation kingLoc = ally.getLocation();
-                if (ally.type == UnitType.RAT_KING) {
-                    rc.squeak(message);
-                    message = -1;
-                } else {
-                    nav.directBugNav(mapData, kingLoc);
-                }
-            }
-            nav.directBugNav(mapData, spawnLocation);
-        }
-    }
-
     private void deliverState() throws GameActionException {
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
                 MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
-                } else {
-                    nav.directBugNav(mapData, kingLoc);
                 }
+                if (messageInfo != null) {
+                    int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
+                    message = messageEncoded;
+                    rc.squeak(message);
+                    messageInfo = null;
+                }
+                
+                nav.directBugNav(mapData, kingLoc);
             }
         }
         nav.directBugNav(mapData, spawnLocation);
