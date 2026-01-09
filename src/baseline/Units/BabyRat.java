@@ -56,7 +56,17 @@ public class BabyRat extends Creature {
         remainingByteCode();
     }
 
-    private void remainingByteCode() {}
+    private void remainingByteCode() {
+        mapData.updateSymmmetry(rc, mapInfos);
+        if (rc.getRoundNum() % 50 == 0) {
+            String x = "";
+            MapLocation[] refs = mapData.possibleReflections(rc.getLocation());
+            for (MapLocation ml: refs) {
+                x += "(" + ml.x + ", " + ml.y + ")" + " ";
+            }
+            System.out.println(x);
+        }
+    }
 
     private RatState determineState() throws GameActionException {
         int remainder = rc.getID() % 100;
