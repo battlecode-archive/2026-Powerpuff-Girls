@@ -62,25 +62,6 @@ public class BabyRat extends Creature {
 
     private RatState fightingRatStates() {
         cheeseInfo = closestCheese();
-
-        if (message != -1) return RatState.DELIVER;
-
-        for (RobotInfo enemy : enemies) {
-            if (enemy.type == UnitType.RAT_KING) {
-                messageType = 2;
-                messageInfo = mapData.mapInfos[enemy.getLocation().x][enemy.getLocation().y];
-                return RatState.DELIVER;
-            }
-        }
-
-        for (MapInfo mapInfo : mapInfos) {
-            if (mapInfo.hasCheeseMine()) {
-                messageType = 1;
-                messageInfo = mapInfo;
-                return RatState.DELIVER;
-            }
-        }
-        
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
                 return RatState.FIGHT;
@@ -125,23 +106,19 @@ public class BabyRat extends Creature {
 
     MapInfo messageInfo = null;
     private void deliverState() throws GameActionException {
-        if (message == -1) {
-            int messageEncoded = Encoder.Encode(messageType, messageInfo.getMapLocation());
-            message = messageEncoded;
-            messageInfo = null;
-        }
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
                 MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 }
-                if (message != -1) {
+                if (messageInfo != null) {
+                    int messageEncoded = Encoder.Encode(1, messageInfo.getMapLocation());
+                    message = messageEncoded;
                     rc.squeak(message);
-                    message = -1;
-                    messageType = -1;
+                    messageInfo = null;
                 }
-                
+
                 nav.bugNav(mapData, kingLoc);
             }
         }
@@ -273,12 +250,13 @@ public class BabyRat extends Creature {
         MapInfo cheeseLocation = null;
         MapLocation org = rc.getLocation();
 
-        for (int i = 0; i < mapInfos.length; i ++) {
-            if (cheeseLocation == null && mapInfos[i].getCheeseAmount() != 0) {
-                cheeseLocation = mapInfos[i];
+        for (MapInfo mapInfo : mapInfos) {
+            if (mapInfo.hasCheeseMine()) messageInfo = mapInfo;
+            if (cheeseLocation == null && mapInfo.getCheeseAmount() != 0) {
+                cheeseLocation = mapInfo;
             }
-            else if (mapInfos[i].getCheeseAmount() != 0 && org.distanceSquaredTo(cheeseLocation.getMapLocation()) > org.distanceSquaredTo(mapInfos[i].getMapLocation()))
-                cheeseLocation = mapInfos[i];
+            else if (mapInfo.getCheeseAmount() != 0 && org.distanceSquaredTo(cheeseLocation.getMapLocation()) > org.distanceSquaredTo(mapInfo.getMapLocation()))
+                cheeseLocation = mapInfo;
         }
         return cheeseLocation;
     }

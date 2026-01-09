@@ -7,7 +7,7 @@ public class Comms {
     public static final int OFFSET = 10;
     public static final int MAX_CHEESE_MINES = 15;
 
-    public static final int RATKING_OFFSET = MAX_CHEESE_MINES * 2 + OFFSET; // start is the prev intervals end
+    public static final int RATKING_OFFSET = 0; // start is the prev intervals end
     public static final int MAX_RATKINGS = 10;
 
     // Done in Rat King
