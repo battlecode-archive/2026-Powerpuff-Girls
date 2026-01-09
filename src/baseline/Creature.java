@@ -16,6 +16,9 @@ abstract public class Creature {
         PICK,
         RETREAT,
         SPAWN,
+        GATHER, // gather cheese
+        DELIVER, // deliver cheese to rat king
+        MESSAGE, // send location of mine, king, etc
     }
     protected RatState state = null;
     protected RatState prevState = null;
@@ -23,6 +26,8 @@ abstract public class Creature {
     protected Explore explore;
     protected MapData mapData;
     protected Nav nav;
+
+    protected int message = -1;
 
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;

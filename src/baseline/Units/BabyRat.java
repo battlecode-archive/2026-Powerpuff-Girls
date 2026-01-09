@@ -1,13 +1,15 @@
 package baseline.Units;
 import baseline.Creature;
 import baseline.Helpers.*;
+import baseline.Utils.Encoder;
+
 
 import java.util.LinkedList;
 
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
-    int CHEESE_LIMIT = 20;
+    int CHEESE_LIMIT = 30;
     
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
@@ -26,40 +28,35 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("EXPLORE");
                 exploreState();
             }
-            case RatState.RETREAT -> {
-                rc.setIndicatorString("RETREAT");
-                retreatState();
+            case RatState.GATHER -> {
+                rc.setIndicatorString("GATHER");
+                gatherState();
             }
-            case RatState.PICK -> {
-                rc.setIndicatorString("PICK");
-                pickState();
+            case RatState.MESSAGE -> {
+                rc.setIndicatorString("MESSAGE");
+                messageState();
+            }
+            case RatState.DELIVER -> {
+                rc.setIndicatorString("DELIVER");
+                deliverState();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
 
     private RatState determineState() {
-        // if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.RETREAT;
+        if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.DELIVER;
 
-        // if (pickLocInfo != null) return RatState.PICK;
-        // boolean foundCheese = false;
-        // for (MapInfo mapInfo: mapInfos) {
-        //     if (mapInfo.getCheeseAmount() > 0) {
-        //         if (
-        //             pickLocInfo == null || 
-        //             pickLocInfo.getCheeseAmount() < mapInfo.getCheeseAmount() ||
-        //             (
-        //                 pickLocInfo.getCheeseAmount() == mapInfo.getCheeseAmount() &&
-        //                 pickLocInfo.getMapLocation().distanceSquaredTo(rc.getLocation()) < mapInfo.getMapLocation().distanceSquaredTo(rc.getLocation())
-        //             )
-        //         ) {
-        //             pickLocInfo = mapInfo;
-        //             foundCheese = true;
-        //         }
-        //     }
-        // }
-        // if (foundCheese) return RatState.PICK;
-
+        for (MapInfo mapInfo : mapInfos) {
+            if (mapInfo.getCheeseAmount() > 0) {
+                cheeseInfo = mapInfo;
+                return RatState.GATHER;
+            }
+            if (mapInfo.hasCheeseMine()) {
+                messageInfo = mapInfo;
+                return RatState.MESSAGE;
+            }
+        }
         return RatState.EXPLORE;
     }
 
@@ -68,20 +65,42 @@ public class BabyRat extends Creature {
         nav.exploreBugNav(mapData, tg);
     }
 
-    // Current issue with picking cheese through dirt
-    MapInfo pickLocInfo = null;
-    private void pickState() throws GameActionException {
-        MapLocation pickLoc = pickLocInfo.getMapLocation();
-        nav.simpleMove(rc.getLocation().directionTo(pickLoc));
+    MapInfo cheeseInfo = null;
+    private void gatherState() throws GameActionException {
+        if (cheeseInfo != null) {
+            MapLocation cheeseLoc = cheeseInfo.getMapLocation();
+            nav.bugNav(mapData, cheeseLoc);
 
-        if (rc.canPickUpCheese(pickLoc)) {
-            rc.pickUpCheese(pickLoc);
-            pickLocInfo = null;
+            if (rc.canPickUpCheese(cheeseLoc)) {
+                rc.pickUpCheese(cheeseLoc);
+                cheeseInfo = null;
+            }
         }
     }
 
-    private void retreatState() throws GameActionException {
-        for (RobotInfo ally: allies) {
+    MapInfo messageInfo = null;
+    private void messageState() throws GameActionException {
+        if (message == -1) {
+            int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
+            message = messageEncoded;
+            messageInfo = null;
+        }
+        else {
+            for (RobotInfo ally : allies) {
+                MapLocation kingLoc = ally.getLocation();
+                if (ally.type == UnitType.RAT_KING) {
+                    rc.squeak(message);
+                    message = -1;
+                } else {
+                    nav.simpleMove(rc.getLocation().directionTo(kingLoc));
+                }
+            }
+            nav.bugNav(mapData, spawnLocation);
+        }
+    }
+
+    private void deliverState() throws GameActionException {
+        for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
                 MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
@@ -91,7 +110,6 @@ public class BabyRat extends Creature {
                 }
             }
         }
-
         nav.bugNav(mapData, spawnLocation);
     }
 }
