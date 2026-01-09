@@ -12,6 +12,8 @@ public class RatKing extends Creature {
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
+    static int mineIdx = 10;
+
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
         // Start in spawn state
@@ -31,6 +33,34 @@ public class RatKing extends Creature {
                 manageSpawning();
             }
         }
+    }
+    // coords should be a combination of x and y 
+    // ex. 10, 01 -> 1001
+    // ex. 00, 01 -> 0001
+    // ex. 03, 30 -> 0330
+    public void addMineLocation(int coords) throws GameActionException {
+        String str = Integer.toString(coords);
+        String[] parts = str.split("");
+        String x = "";
+        String y = "";
+        boolean addY = true;
+        for (int i = parts.length - 1; i >= 0; i--) {
+            if (y.length() >= 2 && addY) {
+                addY = false;
+            }
+            if (addY)
+                y = parts[i] + y;
+            else
+                x = parts[i] + x;
+        }
+        y = "0" + y;
+        x = "0" + x;
+        int numX = Integer.parseInt(x);
+        int numY = Integer.parseInt(y);
+
+        rc.writeSharedArray(mineIdx, numX);
+        rc.writeSharedArray(mineIdx + 1, numY);  
+        mineIdx += 2;  
     }
     private void manageSpawning() throws GameActionException {
         int currentSpawnCost = rc.getCurrentRatCost();
