@@ -25,6 +25,7 @@ public class RatKing extends Creature {
 
     @Override
     public void turn() throws GameActionException {
+        if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
         if (messages.length > 0) {
             addMineLocation(messages[0].getBytes());
@@ -45,13 +46,6 @@ public class RatKing extends Creature {
     public void addMineLocation(int coords) throws GameActionException {
         int[] cheeseMineInts = Comms.readCheeseMines(rc);
         Comms.addToGlobalArray(rc, coords);
-
-        String de = "";
-        int[] deb = Comms.readCheeseMines(rc);
-        for (int i = 0; i < 12; i++) {
-            de += deb[i] + " ";
-        }
-        System.out.println(de);
     }
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
