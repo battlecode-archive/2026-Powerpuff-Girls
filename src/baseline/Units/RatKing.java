@@ -13,6 +13,7 @@ public class RatKing extends Creature {
     static final int KING_UPKEEP = 3;
 
     static int mineIdx = 10;
+    Message[] messages;
 
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
@@ -22,6 +23,10 @@ public class RatKing extends Creature {
 
     @Override
     public void turn() throws GameActionException {
+        communicate();
+        if (messages.length > 0) {
+            addMineLocation(messages[0].getBytes());
+        }
         switch (state) {
             case SPAWN -> {
                 manageSpawning();
@@ -55,13 +60,21 @@ public class RatKing extends Creature {
         }
         y = "0" + y;
         x = "0" + x;
+        
         int numX = Integer.parseInt(x);
         int numY = Integer.parseInt(y);
-
+        for (int i = 10; i < mineIdx; i ++) {
+            if (rc.readSharedArray(i) == numX && rc.readSharedArray(i + 1) == numY)
+                return;
+        }
         rc.writeSharedArray(mineIdx, numX);
-        rc.writeSharedArray(mineIdx + 1, numY);  
+        rc.writeSharedArray(mineIdx + 1, numY);
         mineIdx += 2;  
     }
+    private void communicate() {
+        messages = rc.readSqueaks(rc.getRoundNum() - 1);
+    }
+
     private void manageSpawning() throws GameActionException {
         int currentSpawnCost = rc.getCurrentRatCost();
         int safetyReserves = SAFETY_BUFFER_ROUNDS * KING_UPKEEP;
