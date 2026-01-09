@@ -22,7 +22,8 @@ abstract public class Creature {
         FIGHT,
         MISSILE,
         TRAP,
-        CHEESE_MINE
+        CHEESE_MINE,
+        SACRIFICE, // navigate to summoning loc
     }
     protected RatState state = null;
     protected RatState prevState = null;
