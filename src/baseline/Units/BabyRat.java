@@ -65,7 +65,7 @@ public class BabyRat extends Creature {
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        nav.exploreBugNav(mapData, tg);
+        nav.directBugNav(mapData, tg);
     }
 
     // Current issue with picking cheese through dirt
