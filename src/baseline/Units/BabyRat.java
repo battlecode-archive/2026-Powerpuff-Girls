@@ -51,14 +51,16 @@ public class BabyRat extends Creature {
 
     private RatState determineState() {
         cheeseInfo = closestCheese();
+        
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
-                //System.out.println("fight state");
+                return RatState.FIGHT;
+            }
+            if (cheeseInfo == null) {
                 return RatState.FIGHT;
             }
         }
         if (cheeseInfo != null) {
-            System.out.println("gather state");
             return RatState.GATHER;
         }
 
@@ -105,6 +107,7 @@ public class BabyRat extends Creature {
     }
     
     private void fightState() throws GameActionException {
+
         // enemy 
         // attack closest enemy
         // get location of closest enemy rat
