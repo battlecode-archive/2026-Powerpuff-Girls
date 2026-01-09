@@ -91,7 +91,7 @@ public class BabyRat extends Creature {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 }
                 if (messageInfo != null) {
-                    int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
+                    int messageEncoded = Encoder.Encode(1, messageInfo.getMapLocation());
                     message = messageEncoded;
                     rc.squeak(message);
                     messageInfo = null;

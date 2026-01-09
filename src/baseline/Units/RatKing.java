@@ -43,7 +43,15 @@ public class RatKing extends Creature {
     }
 
     public void addMineLocation(int coords) throws GameActionException {
+        int[] cheeseMineInts = Comms.readCheeseMines(rc);
         Comms.addToGlobalArray(rc, coords);
+
+        String de = "";
+        int[] deb = Comms.readCheeseMines(rc);
+        for (int i = 0; i < 12; i++) {
+            de += deb[i] + " ";
+        }
+        System.out.println(de);
     }
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
