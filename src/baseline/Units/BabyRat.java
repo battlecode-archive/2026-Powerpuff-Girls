@@ -52,7 +52,7 @@ public class BabyRat extends Creature {
 
     private RatState determineState() throws GameActionException {
         int remainder = rc.getID() % 100;
-        if (remainder < 100) return fightingRatStates();
+        if (remainder < 50) return fightingRatStates();
         return gatheringRatStates();
     }
 
@@ -135,19 +135,27 @@ public class BabyRat extends Creature {
         // attack closest enemy
         // get location of closest enemy rat
         MapLocation enemyRatLocation = null;
+        RobotInfo enemyRat = null;
         MapLocation org = rc.getLocation();
 
         for (RobotInfo enemy: enemies) {
             if (enemyRatLocation == null) {
                 enemyRatLocation = enemy.getLocation();
+                enemyRat = enemy;
             }
             // if there is a closer rat to us, target that rat instead
             else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemy.getLocation())) {
                 enemyRatLocation = enemy.getLocation();
+                enemyRat = enemy;
             }
         }
         // if there is an enemy
         if (enemyRatLocation != null) {
+            if (enemyRat.type == UnitType.RAT_KING) {
+                Direction d = enemyRatLocation.directionTo(rc.getLocation());
+                // return the edge of the ratking
+                enemyRatLocation = enemyRatLocation.add(d);
+            }
             // head towards the enemy
             if (rc.getCarrying() != null) {
                 if (rc.canThrowRat()) {
@@ -155,7 +163,6 @@ public class BabyRat extends Creature {
                     rc.throwRat();
                 }
             }
-            // if next to the enemy, attack
             else if (org.isAdjacentTo(enemyRatLocation)) {
                 if (rc.canAttack(enemyRatLocation)) {
                     if (rc.canCarryRat(enemyRatLocation)) {
