@@ -63,6 +63,24 @@ public class BabyRat extends Creature {
     private RatState fightingRatStates() {
         cheeseInfo = closestCheese();
 
+        if (message != -1) return RatState.DELIVER;
+
+        for (RobotInfo enemy : enemies) {
+            if (enemy.type == UnitType.RAT_KING) {
+                messageType = 2;
+                messageInfo = mapData.mapInfos[enemy.getLocation().x][enemy.getLocation().y];
+                return RatState.DELIVER;
+            }
+        }
+
+        for (MapInfo mapInfo : mapInfos) {
+            if (mapInfo.hasCheeseMine()) {
+                messageType = 1;
+                messageInfo = mapInfo;
+                return RatState.DELIVER;
+            }
+        }
+        
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
                 return RatState.FIGHT;
@@ -107,17 +125,21 @@ public class BabyRat extends Creature {
 
     MapInfo messageInfo = null;
     private void deliverState() throws GameActionException {
+        if (message == -1) {
+            int messageEncoded = Encoder.Encode(messageType, messageInfo.getMapLocation());
+            message = messageEncoded;
+            messageInfo = null;
+        }
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
                 MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 }
-                if (messageInfo != null) {
-                    int messageEncoded = Encoder.Encode(1, messageInfo.getMapLocation());
-                    message = messageEncoded;
+                if (message != -1) {
                     rc.squeak(message);
-                    messageInfo = null;
+                    message = -1;
+                    messageType = -1;
                 }
                 
                 nav.bugNav(mapData, kingLoc);
