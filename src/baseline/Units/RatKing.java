@@ -14,6 +14,8 @@ public class RatKing extends Creature {
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
+    static final int SHARED_ARRAY_SLOTS = 64;
+
     static int mineIdx = 10;
     Message[] messages;
 
@@ -25,11 +27,17 @@ public class RatKing extends Creature {
 
     @Override
     public void turn() throws GameActionException {
+        senseNearby();
+        if (runAwayFromCats()) {
+            return;
+        }
+
         if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
         if (messages.length > 0) {
             addMineLocation(messages[0].getBytes());
         }
+        
         switch (state) {
             case SPAWN -> {
                 manageSpawning();
