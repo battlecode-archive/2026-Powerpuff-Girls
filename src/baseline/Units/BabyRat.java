@@ -33,9 +33,9 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("GATHER");
                 gatherState();
             }
-            case RatState.MESSAGE -> {
-                rc.setIndicatorString("MESSAGE");
-                messageState();
+            case RatState.INFORM -> {
+                rc.setIndicatorString("INFORM");
+                informState();
             }
             case RatState.DELIVER -> {
                 rc.setIndicatorString("DELIVER");
@@ -54,6 +54,7 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
+        if (message != -1) return RatState.INFORM;
         if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.DELIVER;
 
         for (MapInfo mapInfo : mapInfos) {
@@ -63,7 +64,7 @@ public class BabyRat extends Creature {
             }
             if (mapInfo.hasCheeseMine()) {
                 messageInfo = mapInfo;
-                return RatState.MESSAGE;
+                return RatState.INFORM;
             }
         }
         return RatState.EXPLORE;
@@ -71,7 +72,7 @@ public class BabyRat extends Creature {
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        nav.directBugNav(mapData, tg);
+        nav.exploreBugNav(mapData, tg);
     }
 
     MapInfo cheeseInfo = null;
@@ -88,7 +89,7 @@ public class BabyRat extends Creature {
     }
 
     MapInfo messageInfo = null;
-    private void messageState() throws GameActionException {
+    private void informState() throws GameActionException {
         if (message == -1) {
             int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
             message = messageEncoded;
@@ -101,10 +102,10 @@ public class BabyRat extends Creature {
                     rc.squeak(message);
                     message = -1;
                 } else {
-                    nav.simpleMove(rc.getLocation().directionTo(kingLoc));
+                    nav.directBugNav(mapData, kingLoc);
                 }
             }
-            nav.bugNav(mapData, spawnLocation);
+            nav.directBugNav(mapData, spawnLocation);
         }
     }
 
@@ -115,11 +116,11 @@ public class BabyRat extends Creature {
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 } else {
-                    nav.simpleMove(rc.getLocation().directionTo(kingLoc));
+                    nav.directBugNav(mapData, kingLoc);
                 }
             }
         }
-        nav.bugNav(mapData, spawnLocation);
+        nav.directBugNav(mapData, spawnLocation);
     }
     
     private void fightState() throws GameActionException {
