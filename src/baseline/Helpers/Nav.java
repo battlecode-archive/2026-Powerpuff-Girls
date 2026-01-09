@@ -15,8 +15,8 @@ public class Nav {
     int stuckTurns = 0;
     boolean jiggleRight = false;
 
-    int exploreBugNavCooldown = 3;
-    int directBugNavCooldown = 5;
+    int exploreBugNavCooldown = 8;
+    int directBugNavCooldown = 3;
 
     // Need to add dirt
     public Nav(RobotController rc) {

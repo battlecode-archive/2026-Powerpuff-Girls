@@ -1,6 +1,8 @@
 package baseline.Units;
 import baseline.Creature;
 import battlecode.common.*;
+import baseline.Helpers.Comms;
+import baseline.Utils.Encoder;
 
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
@@ -30,6 +32,7 @@ public class RatKing extends Creature {
             return;
         }
 
+        if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
         if (messages.length > 0) {
             addMineLocation(messages[0].getBytes());
@@ -48,84 +51,9 @@ public class RatKing extends Creature {
         }
     }
 
-    private boolean runAwayFromCats() throws GameActionException {
-        if (cats.length > 0) {
-            RobotInfo closestCat = null;
-            int closestDist = Integer.MAX_VALUE;
-
-            for (RobotInfo cat : cats) {
-                int dist = rc.getLocation().distanceSquaredTo(cat.location);
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closestCat = cat;
-                }
-            }
-
-            if (closestCat != null && rc.isMovementReady()) {
-                Direction awayDir = closestCat.location.directionTo(rc.getLocation());
-
-                if (tryMove(awayDir)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean tryMove(Direction dir) throws GameActionException {
-        if (rc.canMove(dir)) {
-            rc.move(dir);
-            return true;
-        }
-        if (rc.canMove(dir.rotateLeft())) {
-            rc.move(dir.rotateLeft());
-            return true;
-        }
-        if (rc.canMove(dir.rotateRight())) {
-            rc.move(dir.rotateRight());
-            return true;
-        }
-        return false;
-    }
-
-
-    // coords should be a combination of x and y 
-    // ex. 10, 01 -> 1001
-    // ex. 00, 01 -> 0001
-    // ex. 03, 30 -> 0330
     public void addMineLocation(int coords) throws GameActionException {
-        String str = Integer.toString(coords);
-        String[] parts = str.split("");
-        String x = "";
-        String y = "";
-        boolean addY = true;
-        for (int i = parts.length - 1; i >= 0; i--) {
-            if (y.length() >= 2 && addY) {
-                addY = false;
-            }
-            if (addY)
-                y = parts[i] + y;
-            else
-                x = parts[i] + x;
-        }
-        y = "0" + y;
-        x = "0" + x;
-        
-        int numX = Integer.parseInt(x);
-        int numY = Integer.parseInt(y);
-
-        // make sure we don't crash if array is full
-        if (mineIdx >= SHARED_ARRAY_SLOTS - 1) {
-            return;
-        }
-
-        for (int i = 10; i < mineIdx; i += 2) {
-            if (rc.readSharedArray(i) == numX && rc.readSharedArray(i + 1) == numY)
-                return;
-        }
-        rc.writeSharedArray(mineIdx, numX);
-        rc.writeSharedArray(mineIdx + 1, numY);
-        mineIdx += 2;  
+        int[] cheeseMineInts = Comms.readCheeseMines(rc);
+        Comms.addToGlobalArray(rc, coords);
     }
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);

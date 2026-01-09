@@ -33,10 +33,6 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("GATHER");
                 gatherState();
             }
-            case RatState.INFORM -> {
-                rc.setIndicatorString("INFORM");
-                informState();
-            }
             case RatState.DELIVER -> {
                 rc.setIndicatorString("DELIVER");
                 deliverState();
@@ -54,25 +50,24 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
-        if (message != -1) return RatState.INFORM;
-        if (rc.getRawCheese() >= CHEESE_LIMIT) return RatState.DELIVER;
-
-        for (MapInfo mapInfo : mapInfos) {
-            if (mapInfo.getCheeseAmount() > 0) {
-                cheeseInfo = mapInfo;
-                return RatState.GATHER;
-            }
-            if (mapInfo.hasCheeseMine()) {
-                messageInfo = mapInfo;
-                return RatState.INFORM;
+        cheeseInfo = closestCheese();
+        if (enemies.length != 0) {
+            if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
+                //System.out.println("fight state");
+                return RatState.FIGHT;
             }
         }
+        if (cheeseInfo != null) {
+            System.out.println("gather state");
+            return RatState.GATHER;
+        }
+
         return RatState.EXPLORE;
     }
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        nav.exploreBugNav(mapData, tg);
+        nav.directBugNav(mapData, tg);
     }
 
     MapInfo cheeseInfo = null;
@@ -89,35 +84,21 @@ public class BabyRat extends Creature {
     }
 
     MapInfo messageInfo = null;
-    private void informState() throws GameActionException {
-        if (message == -1) {
-            int messageEncoded = Encoder.Encode(messageInfo.getMapLocation());
-            message = messageEncoded;
-            messageInfo = null;
-        }
-        else {
-            for (RobotInfo ally : allies) {
-                MapLocation kingLoc = ally.getLocation();
-                if (ally.type == UnitType.RAT_KING) {
-                    rc.squeak(message);
-                    message = -1;
-                } else {
-                    nav.directBugNav(mapData, kingLoc);
-                }
-            }
-            nav.directBugNav(mapData, spawnLocation);
-        }
-    }
-
     private void deliverState() throws GameActionException {
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
                 MapLocation kingLoc = ally.getLocation();
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
-                } else {
-                    nav.directBugNav(mapData, kingLoc);
                 }
+                if (messageInfo != null) {
+                    int messageEncoded = Encoder.Encode(1, messageInfo.getMapLocation());
+                    message = messageEncoded;
+                    rc.squeak(message);
+                    messageInfo = null;
+                }
+                
+                nav.directBugNav(mapData, kingLoc);
             }
         }
         nav.directBugNav(mapData, spawnLocation);
@@ -126,7 +107,6 @@ public class BabyRat extends Creature {
     private void fightState() throws GameActionException {
         // enemy 
         // attack closest enemy
-
         // get location of closest enemy rat
         MapLocation enemyRatLocation = null;
         RobotInfo enemy = null;
@@ -180,6 +160,43 @@ public class BabyRat extends Creature {
         }
 
     }
+
     private void missileState() throws GameActionException {
+    }
+
+    private MapLocation closestRat() {
+        MapLocation enemyRatLocation = null;
+        RobotInfo enemy = null;
+        MapLocation org = rc.getLocation();
+
+        for (int i = 0; i < enemies.length; i ++) {
+            if (enemies[i] == null) {
+                continue;
+            }
+            if (enemyRatLocation == null) {
+                enemyRatLocation = enemies[i].getLocation();
+                enemy = enemies[i];
+            }
+            // if there is a closer rat to us, target that rat instead
+            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemies[i].getLocation())) {
+                enemyRatLocation = enemies[i].getLocation();
+                enemy = enemies[i];
+            }
+        }
+        return enemyRatLocation;
+    }
+
+    private MapInfo closestCheese() {
+        MapInfo cheeseLocation = null;
+        MapLocation org = rc.getLocation();
+
+        for (int i = 0; i < mapInfos.length; i ++) {
+            if (cheeseLocation == null && mapInfos[i].getCheeseAmount() != 0) {
+                cheeseLocation = mapInfos[i];
+            }
+            else if (mapInfos[i].getCheeseAmount() != 0 && org.distanceSquaredTo(cheeseLocation.getMapLocation()) > org.distanceSquaredTo(mapInfos[i].getMapLocation()))
+                cheeseLocation = mapInfos[i];
+        }
+        return cheeseLocation;
     }
 }

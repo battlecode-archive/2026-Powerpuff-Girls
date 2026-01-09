@@ -4,17 +4,20 @@ import battlecode.common.MapLocation;
 
 public class Encoder {
 
-    public static int Encode(MapLocation mapLoc) {
-        String x = "" + mapLoc.x;
-        String y = "" + mapLoc.y;
-        if (x.length() == 1)
-            x = "0" + x;
-        if (y.length() == 1)
-            y = "0" + y;
-        return Integer.parseInt(x + y);
+    public static int Encode(int type, MapLocation mapLoc) {
+        String location = "" + ((mapLoc.x * 100) + mapLoc.y);
+        String type_indicator = "" + type;
+        return Integer.parseInt(type_indicator + location);
     }
 
-    public static void Decode(int message) {
-        // todo
+    public static String Decode(int message) {
+        String s = Integer.toString(message);
+        int location = Integer.parseInt(s.substring(1));
+
+        int type = s.charAt(0) - '0';
+        int x = location / 100;
+        int y = location % 100;
+
+        return type + "." + x + "." + y;
     }
 }
