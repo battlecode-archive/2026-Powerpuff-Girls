@@ -1,6 +1,8 @@
 package baseline.Units;
 import baseline.Creature;
 import battlecode.common.*;
+import baseline.Helpers.Comms;
+import baseline.Utils.Encoder;
 
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
@@ -39,37 +41,9 @@ public class RatKing extends Creature {
             }
         }
     }
-    // coords should be a combination of x and y 
-    // ex. 10, 01 -> 1001
-    // ex. 00, 01 -> 0001
-    // ex. 03, 30 -> 0330
+
     public void addMineLocation(int coords) throws GameActionException {
-        String str = Integer.toString(coords);
-        String[] parts = str.split("");
-        String x = "";
-        String y = "";
-        boolean addY = true;
-        for (int i = parts.length - 1; i >= 0; i--) {
-            if (y.length() >= 2 && addY) {
-                addY = false;
-            }
-            if (addY)
-                y = parts[i] + y;
-            else
-                x = parts[i] + x;
-        }
-        y = "0" + y;
-        x = "0" + x;
-        
-        int numX = Integer.parseInt(x);
-        int numY = Integer.parseInt(y);
-        for (int i = 10; i < mineIdx; i ++) {
-            if (rc.readSharedArray(i) == numX && rc.readSharedArray(i + 1) == numY)
-                return;
-        }
-        rc.writeSharedArray(mineIdx, numX);
-        rc.writeSharedArray(mineIdx + 1, numY);
-        mineIdx += 2;  
+        Comms.addToGlobalArray(rc, coords);
     }
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
