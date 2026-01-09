@@ -10,6 +10,7 @@ abstract public class Creature {
     protected MapInfo[] mapInfos;
     protected RobotInfo[] allies;
     protected RobotInfo[] enemies;
+    protected RobotInfo[] cats;
 
     protected enum RatState {
         EXPLORE,
@@ -19,6 +20,8 @@ abstract public class Creature {
         GATHER, // gather cheese
         DELIVER, // deliver cheese to rat king
         MESSAGE, // send location of mine, king, etc
+        FIGHT,
+        MISSILE
     }
     protected RatState state = null;
     protected RatState prevState = null;
@@ -26,6 +29,7 @@ abstract public class Creature {
     protected Explore explore;
     protected MapData mapData;
     protected Nav nav;
+    protected Team team;
 
     protected int message = -1;
 
@@ -35,17 +39,17 @@ abstract public class Creature {
         explore = new Explore(rc);
         mapData = new MapData(rc.getMapWidth(), rc.getMapHeight());
         nav = new Nav(rc);
-
+        team = rc.getTeam();
         RNG.init(rc.getID());
     }
 
     protected void senseNearby() throws GameActionException {
         mapInfos = rc.senseNearbyMapInfos();
         mapData.updateMapData(mapInfos);
-        allies = rc.senseNearbyRobots(-1, rc.getTeam());
+        allies = rc.senseNearbyRobots(-1, team);
 
-        // NOT SURE IF THIS SENSE CATS PLEASE FIX
-        enemies = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        enemies = rc.senseNearbyRobots(-1, team.opponent());
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
     }
 
     abstract public void turn() throws GameActionException;

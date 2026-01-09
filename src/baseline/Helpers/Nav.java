@@ -86,26 +86,28 @@ public class Nav {
             int score2 = tileScore(mapData, rc.getLocation().add(dirToTarget.rotateLeft()));
             int score3 = tileScore(mapData, rc.getLocation().add(dirToTarget.rotateRight()));
 
-            // jiggle if cardinal
-            if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
-                if(rc.getRoundNum()%4 < 2) score2++;
-                else score3++;
-            }
-            if(rc.canMove(dirToTarget) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
+            // DO NOT DELETE jiggle if cardinal
+            // if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
+            //     if(rc.getRoundNum()%4 < 2) score2++;
+            //     else score3++;
+            // }
+            if((rc.canMove(dirToTarget) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget))) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
                 bestDir = dirToTarget;
                 bestScore = score1;
             }
-            if(rc.canMove(dirToTarget.rotateLeft()) && score2 > bestScore && !rc.getLocation().add(dirToTarget.rotateLeft()).equals(lastLocation)){
+            if((rc.canMove(dirToTarget.rotateLeft()) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateLeft()))) && score2 > bestScore && !rc.getLocation().add(dirToTarget.rotateLeft()).equals(lastLocation)){
                 bestDir = dirToTarget.rotateLeft();
                 bestScore = score2;
             }
-            if(rc.canMove(dirToTarget.rotateRight()) && score3 > bestScore && !rc.getLocation().add(dirToTarget.rotateRight()).equals(lastLocation)){
+            if((rc.canMove(dirToTarget.rotateRight()) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateRight()))) && score3 > bestScore && !rc.getLocation().add(dirToTarget.rotateRight()).equals(lastLocation)){
                 bestDir = dirToTarget.rotateRight();
                 bestScore = score3;
             }
 
-            if(bestDir != null && bestScore > -20){
-//                debugString.append("Direct Move");
+            if(bestDir != null && bestScore > -20) {
+                if (rc.canRemoveDirt(rc.getLocation().add(bestDir))) {
+                    rc.removeDirt(rc.getLocation().add(bestDir));
+                }         
                 rc.move(bestDir);
                 return;
             }
@@ -243,9 +245,8 @@ public class Nav {
         MapInfo info = mapData.getMapInfo(loc);
         if (info == null) return -9999;
         if (info.isWall()) return -9999;
-        if (info.isDirt()) return -9999;
-        int score = 0;
-        return score;
+        if (info.isDirt() && rc.getActionCooldownTurns() != 0) return -9999;
+        return 0;
     }
 
     public boolean badTile(MapLocation loc) {
