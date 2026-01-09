@@ -15,38 +15,13 @@ public class Nav {
     int stuckTurns = 0;
     boolean jiggleRight = false;
 
-    int exploreBugNavCooldown = 8;
-    int directBugNavCooldown = 3;
+    int exploreBugNavCooldown = 3;
+    int directBugNavCooldown = 2;
 
     // Need to add dirt
     public Nav(RobotController rc) {
         this.rc = rc;
         RIGHT = rc.getID() % 2 == 0;
-    }
-
-    public void exploreBugNav(MapData mapData, MapLocation loc) throws GameActionException {
-        if (rc.getRoundNum() % exploreBugNavCooldown == 0) {
-            Direction look = dirTo(loc);
-            if (rc.getRoundNum() % (2 * exploreBugNavCooldown) == 0) {
-                look = look.rotateLeft();
-            } else {
-                look = look.rotateRight();
-            }
-            if (rc.getDirection() != look) {
-                if (rc.canTurn()) rc.turn(look);
-            }
-        }
-        bugNav(mapData, loc);
-    }
-
-    public void directBugNav(MapData mapData, MapLocation loc) throws GameActionException {
-        if (rc.getRoundNum() % directBugNavCooldown == 0) {
-            Direction look = dirTo(loc);
-            if (rc.getDirection() != look) {
-                if (rc.canTurn()) rc.turn(look);
-            }
-        }
-        bugNav(mapData, loc);
     }
 
     public void bugNav(MapData mapData, MapLocation loc) throws GameActionException {
@@ -87,10 +62,10 @@ public class Nav {
             int score3 = tileScore(mapData, rc.getLocation().add(dirToTarget.rotateRight()));
 
             // DO NOT DELETE jiggle if cardinal
-            // if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
-            //     if(rc.getRoundNum()%4 < 2) score2++;
-            //     else score3++;
-            // }
+            if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
+                if(rc.getRoundNum()%4 < 2) score2++;
+                else score3++;
+            }
             if((rc.canMove(dirToTarget) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget))) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
                 bestDir = dirToTarget;
                 bestScore = score1;
@@ -107,7 +82,8 @@ public class Nav {
             if(bestDir != null && bestScore > -20) {
                 if (rc.canRemoveDirt(rc.getLocation().add(bestDir))) {
                     rc.removeDirt(rc.getLocation().add(bestDir));
-                }         
+                }
+                if (rc.canTurn(bestDir)) rc.turn(bestDir);
                 rc.move(bestDir);
                 return;
             }

@@ -50,24 +50,24 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
-        cheeseInfo = closestCheese();
-        if (enemies.length != 0) {
-            if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
-                //System.out.println("fight state");
-                return RatState.FIGHT;
-            }
-        }
-        if (cheeseInfo != null) {
-            System.out.println("gather state");
-            return RatState.GATHER;
-        }
+        // cheeseInfo = closestCheese();
+        // if (enemies.length != 0) {
+        //     if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
+        //         //System.out.println("fight state");
+        //         return RatState.FIGHT;
+        //     }
+        // }
+        // if (cheeseInfo != null) {
+        //     System.out.println("gather state");
+        //     return RatState.GATHER;
+        // }
 
         return RatState.EXPLORE;
     }
 
     private void exploreState() throws GameActionException {
         MapLocation tg = explore.getExploreTarget();
-        nav.directBugNav(mapData, tg);
+        nav.bugNav(mapData, tg);
     }
 
     MapInfo cheeseInfo = null;
@@ -98,10 +98,10 @@ public class BabyRat extends Creature {
                     messageInfo = null;
                 }
                 
-                nav.directBugNav(mapData, kingLoc);
+                nav.bugNav(mapData, kingLoc);
             }
         }
-        nav.directBugNav(mapData, spawnLocation);
+        nav.bugNav(mapData, spawnLocation);
     }
     
     private void fightState() throws GameActionException {
@@ -151,12 +151,12 @@ public class BabyRat extends Creature {
                 }
             }
             else
-                nav.directBugNav(mapData, enemyRatLocation);
+                nav.bugNav(mapData, enemyRatLocation);
         }
     }
     private void assassinState() throws GameActionException {
         if (enemies.length > 3 || cats.length > 0) {
-            nav.directBugNav(mapData, spawnLocation);
+            nav.bugNav(mapData, spawnLocation);
         }
 
     }
