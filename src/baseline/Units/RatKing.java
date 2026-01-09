@@ -12,6 +12,8 @@ public class RatKing extends Creature {
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
+    static final int SHARED_ARRAY_SLOTS = 64;
+
     static int mineIdx = 10;
     Message[] messages;
 
@@ -63,7 +65,13 @@ public class RatKing extends Creature {
         
         int numX = Integer.parseInt(x);
         int numY = Integer.parseInt(y);
-        for (int i = 10; i < mineIdx; i ++) {
+
+        // make sure we don't crash if array is full
+        if (mineIdx >= SHARED_ARRAY_SLOTS - 1) {
+            return;
+        }
+
+        for (int i = 10; i < mineIdx; i += 2) {
             if (rc.readSharedArray(i) == numX && rc.readSharedArray(i + 1) == numY)
                 return;
         }
