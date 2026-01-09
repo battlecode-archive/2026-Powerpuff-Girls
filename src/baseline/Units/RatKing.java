@@ -33,7 +33,7 @@ public class RatKing extends Creature {
         if (rc.getRoundNum() == 1) { Comms.initSharedArray(rc); }
         communicate();
         if (messages.length > 0) {
-            addMineLocation(messages[0].getBytes());
+            addLocation(messages[0].getBytes());
         }
         
         switch (state) {
@@ -49,8 +49,7 @@ public class RatKing extends Creature {
         }
     }
 
-    public void addMineLocation(int coords) throws GameActionException {
-        int[] cheeseMineInts = Comms.readCheeseMines(rc);
+    public void addLocation(int coords) throws GameActionException {
         Comms.addToGlobalArray(rc, coords);
     }
     private void communicate() {

@@ -7,6 +7,9 @@ public class Comms {
     public static final int OFFSET = 10;
     public static final int MAX_CHEESE_MINES = 15;
 
+    public static final int RATKING_OFFSET = MAX_CHEESE_MINES * 2 + OFFSET; // start is the prev intervals end
+    public static final int MAX_RATKINGS = 10;
+
     // Done in Rat King
     public static void initSharedArray(RobotController rc) throws GameActionException {
         for (int i = 0; i < 64; i++) {
@@ -15,10 +18,44 @@ public class Comms {
     }
 
     public static int[] readCheeseMines(RobotController rc) throws GameActionException {
-        int[] locations = new int[MAX_CHEESE_MINES * 2];
+        int start = OFFSET;
+        int end = OFFSET + MAX_CHEESE_MINES * 2;
+        return readFromGlobalArrayInterval(rc, start, end);
+    }
+
+    public static int[] readRatKings(RobotController rc) throws GameActionException {
+        int start = RATKING_OFFSET;
+        int end = RATKING_OFFSET + MAX_RATKINGS * 2;
+        return readFromGlobalArrayInterval(rc, start, end);
+    }
+
+    public static void addCheeseMines(RobotController rc, int x, int y) throws GameActionException {
+        int start = OFFSET;
+        int end = OFFSET + MAX_CHEESE_MINES * 2;
+        addToGlobalArrayInterval(rc, start, end, x, y);
+    }
+
+    public static void addRatKings(RobotController rc, int x, int y) throws GameActionException {
+        int start = RATKING_OFFSET;
+        int end = RATKING_OFFSET + MAX_RATKINGS * 2;
+        addToGlobalArrayInterval(rc, start, end, x, y);
+    }
+
+    private static void addToGlobalArrayInterval(RobotController rc, int start, int end, int x, int y) throws GameActionException {
+        for (int i = start; i < end; i += 2) {
+            if (rc.readSharedArray(i) == 1023 && rc.readSharedArray(i+1) == 1023) {
+                rc.writeSharedArray(i, x);
+                rc.writeSharedArray(i + 1, y);
+                return;
+            }
+        }
+    }
+
+    private static int[] readFromGlobalArrayInterval(RobotController rc, int start, int end) throws GameActionException {
+        int[] locations = new int[end - start];
         int idx = 0;
 
-        for (int i = OFFSET; i < OFFSET + MAX_CHEESE_MINES * 2; i += 2) {
+        for (int i = start; i < end; i += 2) {
             int x = rc.readSharedArray(i);
             int y = rc.readSharedArray(i+1);
 
@@ -30,15 +67,6 @@ public class Comms {
         return locations;
     }
 
-    public static void addCheeseMines(RobotController rc, int x, int y) throws GameActionException {
-        for (int i = OFFSET; i < OFFSET + MAX_CHEESE_MINES * 2; i += 2) {
-            if (rc.readSharedArray(i) == 1023 && rc.readSharedArray(i+1) == 1023) {
-                rc.writeSharedArray(i, x);
-                rc.writeSharedArray(i + 1, y);
-                return;
-            }
-        }
-    }
 
     public static void addToGlobalArray(RobotController rc, int message) throws GameActionException {
         String decoded_message = Encoder.Decode(message);
@@ -48,13 +76,22 @@ public class Comms {
         int y = Integer.parseInt(parts[2]);
 
         if (global_type == 1) { // cheese mine
+            int[] cheeseMineInts = readCheeseMines(rc);
             for (int i = 0; i < MAX_CHEESE_MINES * 2; i += 2) {
-                int[] cheeseMineInts = readCheeseMines(rc);
                 if (cheeseMineInts[i] == x && cheeseMineInts[i + 1] == y) {
                     return;
                 }
             }
             addCheeseMines(rc, x, y);
+        }
+        else if (global_type == 2) { // ratking loc
+            int[] cheeseMineInts = readCheeseMines(rc);
+            for (int i = 0; i < MAX_RATKINGS * 2; i += 2) {
+                if (cheeseMineInts[i] == x && cheeseMineInts[i + 1] == y) {
+                    return;
+                }
+            }
+            addRatKings(rc, x, y);
         }
     }
 }
