@@ -11,7 +11,7 @@ import battlecode.common.*;
 public class BabyRat extends Creature {
     int MAX_FIGHTING_RAT_CHEESE = 30;
     int MAX_GATHER_RAT_CHEESE = 30;
-    
+    int TRAP_CHANCE = 2;
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
         state = RatState.EXPLORE;
@@ -46,10 +46,6 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("MISSILE");
                 missileState();
             }
-            case RatState.TRAP -> {
-                rc.setIndicatorString("TRAP");
-                trapState();
-            }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
@@ -78,10 +74,6 @@ public class BabyRat extends Creature {
 
 
     private RatState gatheringRatStates() throws GameActionException {
-
-        // if (rc.getRawCheese() > 30) {
-        //     return RatState.TRAP;
-        // }
         if (enemies.length == 1) {
             if (enemies[0].type == UnitType.RAT_KING) {
                 return RatState.FIGHT;
@@ -108,6 +100,10 @@ public class BabyRat extends Creature {
 
             if (rc.canPickUpCheese(cheeseLoc)) {
                 rc.pickUpCheese(cheeseLoc);
+                int r = RNG.rng.nextInt(10);
+                if (rc.canPlaceRatTrap(cheeseLoc) && r < TRAP_CHANCE) {
+                    rc.placeRatTrap(cheeseLoc);
+                }
                 cheeseInfo = null;
             }
         }
@@ -198,52 +194,7 @@ public class BabyRat extends Creature {
     private void missileState() throws GameActionException {
     }
 
-    private boolean hasTrapLoc = false;
-    private void trapState() throws GameActionException {
-        MapLocation randTrapLoc = null;
-        int[] mineCoords = Comms.readCheeseMines(rc);
-        MapLocation closestMine = null;
-        MapLocation org = rc.getLocation();
-        int randX = 0;
-        int randY = 0;
-        // once you find a mine location, do not reset mine location to trap until that mine location has been trapped
-        if (!hasTrapLoc) {
-            // find the closest mine
-            for (int i = 10; i < 25; i +=2) {
-                int x = mineCoords[i];
-                int y = mineCoords[i+1];
-                // all the mines
-                if (x == 1023 || y == 1023)
-                    break;
-                // find the closest mine
-                if (closestMine == null || org.distanceSquaredTo(closestMine) > org.distanceSquaredTo(new MapLocation(x, y)))
-                    closestMine = new MapLocation(x, y);
-            }
-        
-            if (closestMine == null)
-                return;
-            randX = 1 + RNG.rng.nextInt(2);
-            randY = 1 + RNG.rng.nextInt(2);
-
-            int xAdd = RNG.rng.nextInt(1);
-            int yAdd = RNG.rng.nextInt(1);
-
-            if (xAdd == 0)
-                randX = -randX;
-            if (yAdd == 0)
-                randY = -randY;
-
-            hasTrapLoc = true;
-            randTrapLoc = closestMine.translate(randX, randY); 
-        }
-
-        nav.bugNav(mapData, randTrapLoc);
-        if (rc.canPlaceRatTrap(randTrapLoc)) {
-            rc.placeRatTrap(randTrapLoc);
-            hasTrapLoc = false;
-        }
-    }
-    
+ 
 
     private MapLocation closestRat() {
         MapLocation enemyRatLocation = null;
