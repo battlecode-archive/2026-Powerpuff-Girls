@@ -97,9 +97,8 @@ public class RatKing extends Creature {
                     closestCat = cat;
                 }
             }
-            if (closestCat != null && rc.isMovementReady()) {
-                Direction awayDir = closestCat.location.directionTo(rc.getLocation());
-                if (rc.canMove(awayDir)) rc.move(awayDir);
+            if (closestCat != null) {
+                nav.oppositeBugNav(mapData, closestCat.getLocation());
             }
             return true;
         } return false;

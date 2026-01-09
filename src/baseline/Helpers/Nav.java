@@ -145,7 +145,11 @@ public class Nav {
         }
     };
 
-    public void closeNav(MapLocation loc) {};
+    public void oppositeBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        Direction away = dirTo(loc).opposite();
+        MapLocation targetLoc = rc.getLocation().add(away).add(away).add(away);
+        bugNav(mapData, targetLoc);
+    }
 
     public void fuzzyMove(Direction dir) throws GameActionException {
         for(Direction d: fuzzyDirs(dir)){

@@ -9,7 +9,8 @@ import java.util.LinkedList;
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
-    int CHEESE_LIMIT = 30;
+    int MAX_FIGHTING_RAT_CHEESE = 30;
+    int MAX_GATHER_RAT_CHEESE = 30;
     
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
@@ -50,8 +51,13 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() {
+        int remainder = rc.getID() % 100;
+        if (remainder < 20) return fightingRatStates();
+        return gatheringRatStates();
+    }
+
+    private RatState fightingRatStates() {
         cheeseInfo = closestCheese();
-        
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
                 return RatState.FIGHT;
@@ -63,7 +69,15 @@ public class BabyRat extends Creature {
         if (cheeseInfo != null) {
             return RatState.GATHER;
         }
+        return RatState.EXPLORE;
+    }
 
+    private RatState gatheringRatStates() {
+        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        cheeseInfo = closestCheese();
+        if (cheeseInfo != null) {
+            return RatState.GATHER;
+        }
         return RatState.EXPLORE;
     }
 
@@ -132,8 +146,6 @@ public class BabyRat extends Creature {
         // if there is an enemy
         if (enemyRatLocation != null) {
             // head towards the enemy
-            
-
             if (rc.getCarrying() != null) {
                 if (rc.canThrowRat()) {
                     rc.turn(org.directionTo(enemyRatLocation));
@@ -145,6 +157,8 @@ public class BabyRat extends Creature {
                 if (rc.canAttack(enemyRatLocation)) {
                     if (rc.canCarryRat(enemyRatLocation)) {
                         rc.carryRat(enemyRatLocation);
+                        rc.turn(org.directionTo(enemyRatLocation));
+                        rc.throwRat();
                     }
                     else {
                         if (rc.getRawCheese() >= 10)
