@@ -4,9 +4,6 @@ import baseline.Helpers.*;
 import baseline.Utils.Encoder;
 import baseline.Utils.RNG;
 
-import java.util.LinkedList;
-import java.util.Map;
-
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
@@ -19,9 +16,15 @@ public class BabyRat extends Creature {
         enemies = new RobotInfo[22];
     }
 
+    MapInfo cheeseInfo = null;
+    private void startTurn() throws GameActionException {
+        senseNearby();
+        cheeseInfo = closestCheese();
+    }
+
     @Override
     public void turn() throws GameActionException {
-        senseNearby();
+        startTurn();
 
         prevState = state;
         state = determineState();
@@ -43,10 +46,6 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("FIGHT");
                 fightState();
             }
-            case RatState.MISSILE -> {
-                rc.setIndicatorString("MISSILE");
-                missileState();
-            }
             case RatState.CHEESE_MINE -> {
                 rc.setIndicatorString("CHEESE_MINE");
                 cheeseMineState();
@@ -58,19 +57,11 @@ public class BabyRat extends Creature {
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
 
-        remainingByteCode();
+        endTurn();
     }
 
-    private void remainingByteCode() {
+    private void endTurn() {
         mapData.updateSymmmetry(rc, mapInfos);
-        if (rc.getRoundNum() % 50 == 0) {
-            String x = "";
-            MapLocation[] refs = mapData.possibleReflections(rc.getLocation());
-            for (MapLocation ml: refs) {
-                x += "(" + ml.x + ", " + ml.y + ")" + " ";
-            }
-            System.out.println(x);
-        }
     }
 
     private RatState determineState() throws GameActionException {
@@ -80,8 +71,13 @@ public class BabyRat extends Creature {
         return gatheringRatStates();
     }
 
+    /*
+    ============================================================================================================================
+    STATE MACHINES
+    ============================================================================================================================
+    */
+
     private RatState fightingRatStates() {
-        cheeseInfo = closestCheese();
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
                 return RatState.FIGHT;
@@ -99,7 +95,6 @@ public class BabyRat extends Creature {
 
     private RatState exploringRatStates() throws GameActionException {
         if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        cheeseInfo = closestCheese();
         if (enemies.length != 0) {
             if (cheeseInfo != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(cheeseInfo.getMapLocation())) {
                 return RatState.FIGHT;
@@ -116,8 +111,7 @@ public class BabyRat extends Creature {
 
     private RatState gatheringRatStates() throws GameActionException {
         if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        if (canSacrifice()) return RatState.SACRIFICE;
-        cheeseInfo = closestCheese();
+        // if (canSacrifice()) return RatState.SACRIFICE;
         if (cheeseInfo == null) {
             if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
             if (targetCheeseMine.x == -1) return exploringRatStates();
@@ -127,12 +121,11 @@ public class BabyRat extends Creature {
         }
     }
 
-    private boolean canSacrifice() throws GameActionException {
-        int[] summonLocInts = Comms.readSummonLoc(rc);
-        if (summonLocInts[0] != 1023 || summonLocInts[1] != 1023)
-            return true;
-        return false;
-    }
+    /*
+    ============================================================================================================================
+    INDIVIDUAL STATES
+    ============================================================================================================================
+    */
 
     MapLocation targetCheeseMine = null;
     private void cheeseMineState() throws GameActionException {
@@ -146,7 +139,6 @@ public class BabyRat extends Creature {
         nav.bugNav(mapData, tg);
     }
 
-    MapInfo cheeseInfo = null;
     private void gatherState() throws GameActionException {
         if (cheeseInfo != null) {
             MapLocation cheeseLoc = cheeseInfo.getMapLocation();
@@ -256,17 +248,18 @@ public class BabyRat extends Creature {
         nav.bugNav(mapData, summonLoc);
     }
 
-    private void assassinState() throws GameActionException {
-        if (enemies.length > 3 || cats.length > 0) {
-            nav.bugNav(mapData, spawnLocation);
-        }
+    /*
+    ============================================================================================================================
+    HELPER FUNCTIONS
+    ============================================================================================================================
+    */
 
+    private boolean canSacrifice() throws GameActionException {
+        int[] summonLocInts = Comms.readSummonLoc(rc);
+        if (summonLocInts[0] != 1023 || summonLocInts[1] != 1023)
+            return true;
+        return false;
     }
-
-    private void missileState() throws GameActionException {
-    }
-
- 
 
     private MapLocation closestRat() {
         MapLocation enemyRatLocation = null;
