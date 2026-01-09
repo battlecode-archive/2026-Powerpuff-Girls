@@ -20,7 +20,8 @@ abstract public class Creature {
         GATHER, // gather cheese
         DELIVER, // deliver cheese to rat king
         FIGHT,
-        MISSILE
+        MISSILE,
+        TRAP
     }
     protected RatState state = null;
     protected RatState prevState = null;

@@ -2,14 +2,15 @@ package baseline.Units;
 import baseline.Creature;
 import baseline.Helpers.*;
 import baseline.Utils.Encoder;
-
+import baseline.Utils.RNG;
 
 import java.util.LinkedList;
 
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
-    int CHEESE_LIMIT = 30;
+    int MAX_FIGHTING_RAT_CHEESE = 30;
+    int MAX_GATHER_RAT_CHEESE = 30;
     
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
@@ -45,11 +46,21 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("MISSILE");
                 missileState();
             }
+            case RatState.TRAP -> {
+                rc.setIndicatorString("TRAP");
+                trapState();
+            }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
     }
 
     private RatState determineState() {
+        int remainder = rc.getID() % 100;
+        if (remainder < 20) return fightingRatStates();
+        return gatheringRatStates();
+    }
+
+    private RatState fightingRatStates() {
         cheeseInfo = closestCheese();
 
         if (message != -1) return RatState.DELIVER;
@@ -81,7 +92,16 @@ public class BabyRat extends Creature {
         if (cheeseInfo != null) {
             return RatState.GATHER;
         }
+        return RatState.EXPLORE;
+    }
 
+
+    private RatState gatheringRatStates() {
+        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        cheeseInfo = closestCheese();
+        if (cheeseInfo != null) {
+            return RatState.GATHER;
+        }
         return RatState.EXPLORE;
     }
 
@@ -154,8 +174,6 @@ public class BabyRat extends Creature {
         // if there is an enemy
         if (enemyRatLocation != null) {
             // head towards the enemy
-            
-
             if (rc.getCarrying() != null) {
                 if (rc.canThrowRat()) {
                     rc.turn(org.directionTo(enemyRatLocation));
@@ -167,6 +185,8 @@ public class BabyRat extends Creature {
                 if (rc.canAttack(enemyRatLocation)) {
                     if (rc.canCarryRat(enemyRatLocation)) {
                         rc.carryRat(enemyRatLocation);
+                        rc.turn(org.directionTo(enemyRatLocation));
+                        rc.throwRat();
                     }
                     else {
                         if (rc.getRawCheese() >= 10)
@@ -187,6 +207,45 @@ public class BabyRat extends Creature {
     }
 
     private void missileState() throws GameActionException {
+    }
+
+    private boolean hasTrapLoc = false;
+    private void trapState() throws GameActionException {
+        MapLocation randTrapLoc = null;
+        if (!hasTrapLoc) {
+            int[] mineCoords = Comms.readCheeseMines(rc);
+            MapLocation closestMine = null;
+            MapLocation org = rc.getLocation();
+            for (int i = 10; i < 25; i +=2) {
+                int x = mineCoords[i];
+                int y = mineCoords[i+1];
+                // all the mines
+                if (x == 1023 || y == 1023)
+                    break;
+                // find the closest mine
+                if (closestMine == null || org.distanceSquaredTo(closestMine) > org.distanceSquaredTo(new MapLocation(x, y)))
+                    closestMine = new MapLocation(x, y);
+            }
+            if (closestMine == null)
+                return;
+            int x = 1 + RNG.rng.nextInt(2);
+            int y = 1 + RNG.rng.nextInt(2);
+
+            int xAdd = RNG.rng.nextInt(1);
+            int yAdd = RNG.rng.nextInt(1);
+
+            if (xAdd == 0)
+                x = -x;
+            if (yAdd == 0)
+                y = -y;
+
+            randTrapLoc = closestMine.translate(x, y); 
+        }
+        nav.bugNav(mapData, randTrapLoc);
+        if (rc.canPlaceRatTrap(randTrapLoc)) {
+            rc.placeRatTrap(randTrapLoc);
+            hasTrapLoc = false;
+        }
     }
 
     private MapLocation closestRat() {
@@ -210,7 +269,6 @@ public class BabyRat extends Creature {
         }
         return enemyRatLocation;
     }
-
     private MapInfo closestCheese() {
         MapInfo cheeseLocation = null;
         MapLocation org = rc.getLocation();
