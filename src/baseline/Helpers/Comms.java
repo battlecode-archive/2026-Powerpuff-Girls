@@ -9,10 +9,8 @@ public class Comms {
 
     // Done in Rat King
     public static void initSharedArray(RobotController rc) throws GameActionException {
-        if (rc.getRoundNum() == 1) {
-            for (int i = 0; i < 64; i++) {
-                rc.writeSharedArray(i, 1023);
-            }
+        for (int i = 0; i < 64; i++) {
+            rc.writeSharedArray(i, 1023);
         }
     }
 
