@@ -25,10 +25,16 @@ public class RatKing extends Creature {
 
     @Override
     public void turn() throws GameActionException {
+        senseNearby();
+        if (runAwayFromCats()) {
+            return;
+        }
+
         communicate();
         if (messages.length > 0) {
             addMineLocation(messages[0].getBytes());
         }
+        
         switch (state) {
             case SPAWN -> {
                 manageSpawning();
@@ -41,6 +47,48 @@ public class RatKing extends Creature {
             }
         }
     }
+
+    private boolean runAwayFromCats() throws GameActionException {
+        if (cats.length > 0) {
+            RobotInfo closestCat = null;
+            int closestDist = Integer.MAX_VALUE;
+
+            for (RobotInfo cat : cats) {
+                int dist = rc.getLocation().distanceSquaredTo(cat.location);
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestCat = cat;
+                }
+            }
+
+            if (closestCat != null && rc.isMovementReady()) {
+                Direction awayDir = closestCat.location.directionTo(rc.getLocation());
+
+                if (tryMove(awayDir)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean tryMove(Direction dir) throws GameActionException {
+        if (rc.canMove(dir)) {
+            rc.move(dir);
+            return true;
+        }
+        if (rc.canMove(dir.rotateLeft())) {
+            rc.move(dir.rotateLeft());
+            return true;
+        }
+        if (rc.canMove(dir.rotateRight())) {
+            rc.move(dir.rotateRight());
+            return true;
+        }
+        return false;
+    }
+
+
     // coords should be a combination of x and y 
     // ex. 10, 01 -> 1001
     // ex. 00, 01 -> 0001
