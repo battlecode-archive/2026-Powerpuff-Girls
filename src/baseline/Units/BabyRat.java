@@ -52,7 +52,7 @@ public class BabyRat extends Creature {
 
     private RatState determineState() throws GameActionException {
         int remainder = rc.getID() % 100;
-        if (remainder < 70) return fightingRatStates();
+        if (remainder < 100) return fightingRatStates();
         return gatheringRatStates();
     }
 
@@ -131,26 +131,19 @@ public class BabyRat extends Creature {
     }
     
     private void fightState() throws GameActionException {
-
         // enemy 
         // attack closest enemy
         // get location of closest enemy rat
         MapLocation enemyRatLocation = null;
-        RobotInfo enemy = null;
         MapLocation org = rc.getLocation();
 
-        for (int i = 0; i < enemies.length; i ++) {
-            if (enemies[i] == null) {
-                continue;
-            }
+        for (RobotInfo enemy: enemies) {
             if (enemyRatLocation == null) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
+                enemyRatLocation = enemy.getLocation();
             }
             // if there is a closer rat to us, target that rat instead
-            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemies[i].getLocation())) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
+            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemy.getLocation())) {
+                enemyRatLocation = enemy.getLocation();
             }
         }
         // if there is an enemy
@@ -169,11 +162,9 @@ public class BabyRat extends Creature {
                         rc.carryRat(enemyRatLocation);
                         rc.turn(org.directionTo(enemyRatLocation));
                         rc.throwRat();
-                    }
-                    else {
-                        if (rc.getRawCheese() >= 10)
-                            rc.attack(enemyRatLocation, 10);
-                        rc.attack(enemyRatLocation);
+                    } else {
+                        if (rc.getRawCheese() >= 10) rc.attack(enemyRatLocation, 10);
+                        else rc.attack(enemyRatLocation);
                         if (rc.canMove(rc.getDirection().opposite())) {
                             rc.move(rc.getDirection().opposite());
                         }
