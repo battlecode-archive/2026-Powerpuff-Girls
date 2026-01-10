@@ -4,7 +4,6 @@ import baseline.Utils.Encoder;
 import battlecode.common.*;
 
 public class Comms {
-
     // Global array structure 
     // [ RATKING LOCATIONS | CHEESE MINE LOCATIONS | SUMMONING LOCATIONS | SYMMETRY ]
     //        10 idx                 30 idx                 2 idx           2 idx
@@ -19,7 +18,7 @@ public class Comms {
     public static final int SUMMON_OFFSET = OFFSET + MAX_CHEESE_MINES * 2;
 
     // Done in Rat King
-    public static void initSharedArray(RobotController rc) throws GameActionException {
+    public static void initGlobalArray(RobotController rc) throws GameActionException {
         for (int i = 0; i < 64; i++) {
             rc.writeSharedArray(i, 1023);
         }

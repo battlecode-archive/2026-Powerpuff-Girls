@@ -33,9 +33,6 @@ abstract public class Creature {
     protected Nav nav;
     protected Team team;
 
-    protected int messageType = -1;
-    protected int message = -1;
-
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
         spawnLocation = rc.getLocation();
