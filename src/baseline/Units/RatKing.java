@@ -34,20 +34,15 @@ public class RatKing extends Creature {
         Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
         senseNearby();
         runAwayFromCats();
-        if (canSummon())
-            summonRatKing(15, 15);
+
+        // if (canSummon()) summonRatKing(15, 15);
 
         communicate();
-        if (messages.length > 0) {
-            addLocation(messages[0].getBytes());
-        }
+        for (Message message: messages) addLocation(message.getBytes());
         
         switch (state) {
             case SPAWN -> {
                 manageSpawning();
-            }
-            case EXPLORE -> {
-                // Move to a better location if discovered
             }
             default -> {
                 manageSpawning();
