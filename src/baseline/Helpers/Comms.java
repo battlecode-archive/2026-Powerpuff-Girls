@@ -17,11 +17,14 @@ public class Comms {
     public static final int MAX_SUMMONS = 1;
     public static final int SUMMON_OFFSET = OFFSET + MAX_CHEESE_MINES * 2;
 
+    public static final int SYMMETRY = SUMMON_OFFSET + MAX_SUMMONS * 2;
+
     // Done in Rat King
     public static void initGlobalArray(RobotController rc) throws GameActionException {
         for (int i = 0; i < 64; i++) {
             rc.writeSharedArray(i, 1023);
         }
+        rc.writeSharedArray(SYMMETRY, 7);
     }
 
     public static int[] readCheeseMines(RobotController rc) throws GameActionException {
@@ -56,6 +59,10 @@ public class Comms {
 
     public static void writeToSummon(RobotController rc, int x, int y) throws GameActionException {
         editPair(rc, SUMMON_OFFSET, x, y);
+    }
+
+    public static int readSymmetry(RobotController rc) throws GameActionException {
+        return rc.readSharedArray(SYMMETRY);
     }
 
     public static void editPair(RobotController rc, int idx, int x, int y) throws GameActionException {
@@ -124,6 +131,11 @@ public class Comms {
                 }
             }
             writeToSummon(rc, x, y);
+        }
+        else if (global_type == 5) {
+            int currSymm = rc.readSharedArray(SYMMETRY);
+            if (currSymm != y) currSymm &= y;
+            rc.writeSharedArray(SYMMETRY, currSymm);
         }
     }
 }

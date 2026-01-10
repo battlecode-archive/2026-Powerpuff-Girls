@@ -31,6 +31,8 @@ public class RatKing extends Creature {
 
     @Override
     public void turn() throws GameActionException {
+        System.out.println(Comms.readSymmetry(rc));
+
         Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
         senseNearby();
         runAwayFromCats();

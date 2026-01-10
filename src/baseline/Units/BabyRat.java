@@ -16,6 +16,8 @@ public class BabyRat extends Creature {
     MapLocation targetCheeseMine = null;
     MapInfo closestCheese = null;
 
+    int globalArraySymmetry = 7;
+
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
         state = RatState.EXPLORE;
@@ -25,6 +27,9 @@ public class BabyRat extends Creature {
     private void startTurn() throws GameActionException {
         senseNearby();
         updateCheeseVariables();
+
+        globalArraySymmetry = Comms.readSymmetry(rc);
+        mapData.symmetry &= globalArraySymmetry;
 
         for (RobotInfo ally: allies) {
             if (ally.getType() == UnitType.RAT_KING) {
@@ -260,7 +265,13 @@ public class BabyRat extends Creature {
             rc.squeak(cheeseMineRelayMessage);
             cheeseMineRelayMessage = -1;
             targetCheeseMine = null;
-            System.out.println("LMAO");
+        }
+
+        //          1 0 1                 1 1 1
+        //          1 1 1                 1 0 1
+        if ((globalArraySymmetry & mapData.symmetry) < globalArraySymmetry) {
+            int symmMessage = Encoder.Encode(5, new MapLocation(99, mapData.symmetry));
+            rc.squeak(symmMessage);
         }
     }
 
