@@ -1,4 +1,6 @@
 package baseline.Units;
+import java.util.Random;
+
 import baseline.Creature;
 import baseline.Helpers.*;
 import baseline.Utils.Encoder;
@@ -51,6 +53,10 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("FIGHT");
                 fightState();
             }
+            case RatState.ASSASSINATE -> {
+                rc.setIndicatorString("ASSASSINATE");
+                assassinateState();
+            }
             case RatState.CHEESE_MINE -> {
                 rc.setIndicatorString("CHEESE_MINE");
                 cheeseMineState();
@@ -73,6 +79,7 @@ public class BabyRat extends Creature {
         int remainder = rc.getID() % 100;
         if (remainder < 10) return fightingRatStates();
         else if (remainder < 40) return exploringRatStates();
+        else if (remainder < 70) return assassinRatStates();
         return gatheringRatStates();
     }
 
@@ -126,6 +133,17 @@ public class BabyRat extends Creature {
         }
     }
 
+    private RatState assassinRatStates() throws GameActionException {
+        if (enemies.length != 0) {
+            for (RobotInfo enemy : enemies) {
+                if (enemy.type == UnitType.RAT_KING) {
+                    return RatState.FIGHT;
+                }
+            }
+        }
+        return RatState.ASSASSINATE;
+    }
+
     /*
     ============================================================================================================================
     INDIVIDUAL STATES
@@ -157,6 +175,28 @@ public class BabyRat extends Creature {
                 closestCheese = null;
             }
         }
+    }
+
+    MapLocation rushLocation = null;
+    private void assassinateState() throws GameActionException {
+        int[] ratKingLocs = Comms.readRatKings(rc);
+        MapLocation ratKingLoc = new MapLocation(ratKingLocs[0], ratKingLocs[1]);
+        MapLocation[] possibleRatKingLocations = mapData.possibleReflections(ratKingLoc);
+
+        boolean validLocation = false;
+        for (MapLocation location : possibleRatKingLocations) {
+            if (location.equals(rushLocation)) {
+                validLocation = true;
+                break;
+            }
+        }
+
+        if (rushLocation == null || !validLocation ) {
+            int randomNumber = (int) (Math.random() * (possibleRatKingLocations.length)); 
+            rushLocation = possibleRatKingLocations[randomNumber];
+        }
+
+        nav.bugNav(mapData, rushLocation);
     }
 
     MapInfo relayCheeseMineInfo = null;
