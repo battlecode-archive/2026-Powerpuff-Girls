@@ -48,7 +48,7 @@ public class BabyRat extends Creature {
 
         prevState = state;
         state = determineState();
-
+        //nav.indirectBugNav(mapData, new MapLocation(8, 6));
         switch (state) {
             case RatState.EXPLORE -> {
                 rc.setIndicatorString("EXPLORE");

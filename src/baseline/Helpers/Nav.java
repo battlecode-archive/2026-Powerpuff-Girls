@@ -2,6 +2,8 @@ package baseline.Helpers;
 
 import battlecode.common.*;
 
+import java.util.Map;
+
 import baseline.Creature;
 
 public class Nav {
@@ -237,5 +239,151 @@ public class Nav {
 
     public boolean badTile(MapLocation loc) {
         return false;
+    }
+
+
+    private enum Wall {
+        LEFT,
+        RIGHT,
+        TOP,
+        BOTTOM
+    }
+    private boolean isTracingWall = false;
+    Wall wall = null;
+    private boolean left = false;
+    private MapLocation closestLocation = null;
+    public void indirectBugNav(MapData mapData, MapLocation location) throws GameActionException {
+        if (rc.getLocation().equals(location))
+            isTracingWall = false;
+        if (rc.getLocation() == closestLocation)
+            isTracingWall = false;
+        if (closestLocation == null || closestLocation.distanceSquaredTo(location) > rc.getLocation().distanceSquaredTo(location)) {
+            closestLocation = rc.getLocation();
+        }
+        int x = Math.min(location.x, mapData.mapWidth - 1 - location.x);
+        int y = Math.min(location.y, mapData.mapHeight - 1 - location.y);
+        int leastDist = Math.min(x, y);
+        if (rc.getTurningCooldownTurns() != 0 || rc.getMovementCooldownTurns() != 0) {
+            return;
+        }
+        if (rc.getLocation().x == 0 || rc.getLocation().x == rc.getMapWidth() - 1) {
+            isTracingWall = true;
+        }
+        if (rc.getLocation().y == 0 || rc.getLocation().y == rc.getMapHeight() - 1) {
+            isTracingWall = true;
+        }
+        if (!isTracingWall) {
+            // closest wall
+            MapLocation wallLocation = null;
+            boolean bottomWall = false;
+            boolean leftWall = false; 
+            // if closer to bottom wall
+            int xDist = Math.abs(mapData.mapWidth - rc.getLocation().x);
+            int yDist = Math.abs(mapData.mapHeight - rc.getLocation().y);
+            // find closest wall
+            if (Math.abs(mapData.mapHeight - 1 - rc.getLocation().y) > Math.abs(0 - rc.getLocation().y)) { 
+                bottomWall = true;
+                yDist = Math.abs(0 - rc.getLocation().y);
+            }
+            if (Math.abs(mapData.mapWidth - 1 - rc.getLocation().x) > Math.abs(0 - rc.getLocation().x)) { 
+                leftWall = true;
+                xDist = Math.abs(0 - rc.getLocation().x);
+            } 
+
+            if (xDist <= yDist) {
+                if (leftWall) {
+                    wallLocation = new MapLocation(0, rc.getLocation().y);
+                    wall = Wall.LEFT;
+                } else {
+                    wallLocation = new MapLocation(mapData.mapWidth - 1, rc.getLocation().y);
+                    wall = Wall.RIGHT;
+                }
+            }
+            else {
+                if (bottomWall) {
+                    wallLocation = new MapLocation(rc.getLocation().x, 0);
+                    wall = Wall.BOTTOM;
+                } else {
+                    wallLocation = new MapLocation(rc.getLocation().x, mapData.mapHeight - 1);
+                    wall = Wall.TOP;
+                }
+            }
+            // if final location is closer than wall, just go to the location
+            if (rc.getLocation().distanceSquaredTo(wallLocation) < rc.getLocation().distanceSquaredTo(location))
+                bugNav(mapData, wallLocation);
+            else
+                bugNav(mapData, location);
+        } 
+        else if (rc.getLocation().distanceSquaredTo(location) <= Math.pow(leastDist + 4, 2)){
+            bugNav(mapData, location);
+        }
+        else {
+            switch (wall) {
+                case Wall.LEFT -> {
+                    if (location.y/(double)mapData.mapHeight > 0.5) {
+                        left = false;
+                    }
+                    else
+                        left = true;
+                }
+                case Wall.RIGHT -> {
+                    if (location.y/(double)mapData.mapHeight <= 0.5) {
+                        left = true;
+                    }
+                    else
+                        left = false;
+                }
+                case Wall.TOP -> {
+                    if (location.x/(double)mapData.mapWidth > 0.5) {
+                        left = false;
+                    }
+                    else
+                        left = true;
+                }
+                case Wall.BOTTOM -> {
+                    if (location.x/(double)mapData.mapWidth <= 0.5) {
+                        left = true;
+                    }
+                    else
+                        left = false;
+                }
+            }
+            if (left) {
+                if (!rc.canMove(rc.getDirection())) {
+                    while(!rc.canMove(rc.getDirection())) {
+                        if (rc.canTurn())
+                            rc.turn(rc.getDirection().rotateLeft());
+                    }
+                    rc.moveForward();
+                }
+                if (rc.canMove(rc.getDirection().rotateRight())) {
+                    if (rc.canTurn()) {
+                        rc.turn(rc.getDirection().rotateRight());
+                        rc.moveForward();
+                    }
+                }
+                else if (rc.canMove(rc.getDirection())) {
+                    rc.moveForward();
+                } 
+            }
+            else {
+                if (!rc.canMove(rc.getDirection())) {
+                    while(!rc.canMove(rc.getDirection())) {
+                        if (rc.canTurn())
+                            rc.turn(rc.getDirection().rotateRight());
+                    }
+                    rc.moveForward();
+                }
+                if (rc.canMove(rc.getDirection().rotateLeft())) {
+                    if (rc.canTurn()) {
+                        rc.turn(rc.getDirection().rotateLeft());
+                        rc.moveForward();
+                    }
+                }
+                else if (rc.canMove(rc.getDirection())) {
+                    rc.moveForward();
+                } 
+            }
+        }
     }
 }
