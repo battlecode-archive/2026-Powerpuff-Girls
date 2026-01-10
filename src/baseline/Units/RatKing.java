@@ -3,6 +3,7 @@ import baseline.Creature;
 import battlecode.common.*;
 import baseline.Helpers.Comms;
 import baseline.Utils.Encoder;
+import baseline.Utils.RNG;
 
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
@@ -71,6 +72,10 @@ public class RatKing extends Creature {
 
         if (rc.isActionReady() && wealthyEnough && armyNotTooBig) {
             MapLocation myCenter = rc.getLocation();
+            MapLocation mapCenter = new MapLocation(mapData.mapWidth / 2, mapData.mapHeight / 2);
+            MapLocation bestSpawnLoc = null;
+            double bestScore = Double.NEGATIVE_INFINITY;
+
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dy = -2; dy <= 2; dy++) {
                     if (Math.abs(dx) != 2 && Math.abs(dy) != 2) {
@@ -80,10 +85,21 @@ public class RatKing extends Creature {
                     MapLocation spawnLoc = myCenter.translate(dx, dy);
                     
                     if (rc.canBuildRat(spawnLoc)) {
-                        rc.buildRat(spawnLoc);
-                        return;
+                        int distToCenter = spawnLoc.distanceSquaredTo(mapCenter);
+                        double score = -distToCenter;
+                        // increase constant to favor non-center spwans more
+                        score += RNG.rng.nextDouble() * 10;
+
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestSpawnLoc = spawnLoc;
+                        }
                     }
                 }
+            }
+            if (bestSpawnLoc != null) {
+                rc.buildRat(bestSpawnLoc);
+                return;
             }
         }
     }
