@@ -12,6 +12,8 @@ public class BabyRat extends Creature {
     int MAX_FIGHTING_RAT_CHEESE = 30;
     int MAX_GATHER_RAT_CHEESE = 30;
     int TRAP_CHANCE = 2;
+    int BAIT_TURN;
+    int BAIT_MAX_TURNS = 20;
 
     int cheeseMineRelayMessage = -1;
 
@@ -76,6 +78,10 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("SACRIFICE");
                 sacrificeState();
             }
+            case RatState.BAIT -> {
+                rc.setIndicatorString("BAIT");
+                baitState();
+            }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
 
@@ -87,11 +93,22 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() throws GameActionException {
+        MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
+        if (cats.length != 0 && rc.getLocation().distanceSquaredTo(ratKingLocation) < 25) {
+            BAIT_TURN = rc.getRoundNum();
+            return RatState.BAIT;
+        }
+        if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
+            return RatState.BAIT;
         int remainder = rc.getID() % 100;
         if (remainder < 10) return fightingRatStates();
         else if (remainder < 40) return exploringRatStates();
-        else if (remainder < 70) return assassinRatStates();
         return gatheringRatStates();
+        // int remainder = rc.getID() % 100;
+        // if (remainder < 10) return fightingRatStates();
+        // else if (remainder < 40) return exploringRatStates();
+        // else if (remainder < 70) return assassinRatStates();
+        // return gatheringRatStates();
     }
 
     /*
@@ -279,6 +296,44 @@ public class BabyRat extends Creature {
             else
                 nav.bugNav(mapData, enemyRatLocation);
         }
+    }
+
+    private int possibleReflections = 0;
+    private int catLastSeen = 100;
+    private void baitState() throws GameActionException {
+        rc.squeak(41010);
+        MapLocation catLocation = null;
+        RobotInfo cat = null;
+        Direction toCat = null;
+        if (cats.length != 0) {
+            for (RobotInfo catEnemy : cats) {
+                cat = catEnemy;
+                catLocation = cat.getLocation();
+                toCat = rc.getLocation().directionTo(catLocation);
+            }
+            if (RNG.rng.nextInt(2) == 0) {
+                rc.turn(rc.getDirection().rotateRight().rotateRight());
+            }
+            else
+                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+
+            nav.bugNav(mapData, rc.getLocation().add(rc.getDirection()));
+            catLastSeen = rc.getRoundNum();
+        }
+        else {//(rc.getRoundNum() - catLastSeen < 8) {
+            if (rc.getRoundNum() % 2 != 0)
+                nav.bugNav(mapData, rc.getLocation().add(rc.getDirection()));
+        }
+        //}
+        // else {
+        //     MapLocation ratKingLoc = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
+        //     MapLocation[] enemyRatKingLoc = mapData.possibleReflections(ratKingLoc);
+        //     if (possibleReflections < enemyRatKingLoc.length) {
+        //         nav.bugNav(mapData, enemyRatKingLoc[possibleReflections]);
+        //         if (rc.getLocation() == enemyRatKingLoc[possibleReflections])
+        //             possibleReflections ++;
+        //     }
+        // }
     }
 
     private void sacrificeState() throws GameActionException {

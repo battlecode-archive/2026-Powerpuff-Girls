@@ -89,6 +89,7 @@ public class RatKing extends Creature {
     
     private boolean runAwayFromCats() throws GameActionException {
         if (cats.length > 0) {
+            spawnBaitRat();
             RobotInfo closestCat = null;
             int closestDist = Integer.MAX_VALUE;
             for (RobotInfo cat : cats) {
@@ -115,6 +116,27 @@ public class RatKing extends Creature {
         int ratCount = (rc.getCurrentRatCost() - 10) / 10 * 4;
         if (ratCount >= summonAtRatCount) {
             Comms.writeToSummon(rc, x, y);
+        }
+    }
+
+    private boolean spawnBait = false;
+    private void spawnBaitRat() throws GameActionException {
+        if (spawnBait == false) {
+            MapLocation catLoc = null;
+            if (cats.length != 0) {
+                catLoc = cats[0].getLocation();
+            }
+            rc.turn(rc.getLocation().directionTo(catLoc));
+            Direction d = rc.getLocation().directionTo(catLoc);
+            d = d.rotateRight();
+            System.out.println(rc.getLocation().add(d).add(d));
+            if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
+                rc.buildRat(rc.getLocation().add(d).add(d));
+                spawnBait = true;
+            }
+            else if (rc.canBuildRat(rc.getLocation().add(d.rotateLeft().rotateLeft()).add(d.rotateLeft().rotateLeft()))) {
+                spawnBait = true;
+            }
         }
     }
 }
