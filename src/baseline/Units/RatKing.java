@@ -35,7 +35,7 @@ public class RatKing extends Creature {
 
         Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
         senseNearby();
-        runAwayFromCats();
+        boolean running = runAwayFromCats();
 
         // if (canSummon()) summonRatKing(15, 15);
 
@@ -44,7 +44,8 @@ public class RatKing extends Creature {
         
         switch (state) {
             case SPAWN -> {
-                manageSpawning();
+                if (!running)
+                    manageSpawning();
             }
             default -> {
                 manageSpawning();
@@ -119,23 +120,26 @@ public class RatKing extends Creature {
         }
     }
 
-    private boolean spawnBait = false;
+    private int lastSpawnedBait = -100;
     private void spawnBaitRat() throws GameActionException {
-        if (spawnBait == false) {
+        if (rc.getRoundNum() - lastSpawnedBait > 6) {
             MapLocation catLoc = null;
             if (cats.length != 0) {
                 catLoc = cats[0].getLocation();
             }
+            if (catLoc == null)
+                return;
             rc.turn(rc.getLocation().directionTo(catLoc));
             Direction d = rc.getLocation().directionTo(catLoc);
             d = d.rotateRight();
             System.out.println(rc.getLocation().add(d).add(d));
             if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
                 rc.buildRat(rc.getLocation().add(d).add(d));
-                spawnBait = true;
+                lastSpawnedBait = rc.getRoundNum();
             }
             else if (rc.canBuildRat(rc.getLocation().add(d.rotateLeft().rotateLeft()).add(d.rotateLeft().rotateLeft()))) {
-                spawnBait = true;
+                rc.buildRat(rc.getLocation().add(d.rotateLeft().rotateLeft()).add(d.rotateLeft().rotateLeft()));
+                lastSpawnedBait = rc.getRoundNum();
             }
         }
     }
