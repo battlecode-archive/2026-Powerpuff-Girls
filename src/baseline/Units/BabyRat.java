@@ -106,13 +106,13 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() throws GameActionException {
-        // MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
-        // if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
-        //     return RatState.BAIT;
-        // if ((cats.length != 0 && rc.getLocation().distanceSquaredTo(ratKingLocation) < 25) && rc.getRoundNum() - spawnRound < 2) {
-        //     BAIT_TURN = rc.getRoundNum();
-        //     return RatState.BAIT;
-        // }
+        MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
+        if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
+            return RatState.BAIT;
+        if ((cats.length != 0 && rc.getLocation().distanceSquaredTo(ratKingLocation) < 25) && rc.getRoundNum() - spawnRound < 2) {
+            BAIT_TURN = rc.getRoundNum();
+            return RatState.BAIT;
+        }
 
         if (enemies.length != 0) {
             for (RobotInfo enemy : enemies) {
