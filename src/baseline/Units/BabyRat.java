@@ -11,7 +11,7 @@ public class BabyRat extends Creature {
     int MAX_GATHER_RAT_CHEESE = 30;
     int TRAP_CHANCE = 2;
 
-    int[] messagesToRelay = new int[2];
+    int cheeseMineRelayMessage = -1;
 
     MapLocation targetCheeseMine = null;
     MapInfo closestCheese = null;
@@ -25,6 +25,12 @@ public class BabyRat extends Creature {
     private void startTurn() throws GameActionException {
         senseNearby();
         updateCheeseVariables();
+
+        for (RobotInfo ally: allies) {
+            if (ally.getType() == UnitType.RAT_KING) {
+                communicate(); break;
+            }
+        }
     }
 
     @Override
@@ -159,7 +165,6 @@ public class BabyRat extends Creature {
         }
     }
 
-    MapInfo relayCheeseMineInfo = null;
     MapLocation kingLoc = spawnLocation;
     private void deliverState() throws GameActionException {
         if (rc.getRoundNum() % 5 == 1) {
@@ -171,13 +176,6 @@ public class BabyRat extends Creature {
                 if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
                     rc.transferCheese(kingLoc, rc.getRawCheese());
                 }
-                if (relayCheeseMineInfo != null) {
-                    int messageEncoded = Encoder.Encode(1, relayCheeseMineInfo.getMapLocation());
-                    rc.squeak(messageEncoded);
-                    relayCheeseMineInfo = null;
-                    targetCheeseMine = null;
-                }
-
                 nav.bugNav(mapData, kingLoc);
             }
         }
@@ -257,6 +255,15 @@ public class BabyRat extends Creature {
     ============================================================================================================================
     */
 
+    private void communicate() throws GameActionException {
+        if (cheeseMineRelayMessage != -1) {
+            rc.squeak(cheeseMineRelayMessage);
+            cheeseMineRelayMessage = -1;
+            targetCheeseMine = null;
+            System.out.println("LMAO");
+        }
+    }
+
     private boolean canSacrifice() throws GameActionException {
         int[] summonLocInts = Comms.readSummonLoc(rc);
         if (summonLocInts[0] != 1023 || summonLocInts[1] != 1023)
@@ -291,13 +298,22 @@ public class BabyRat extends Creature {
         MapLocation org = rc.getLocation();
 
         for (MapInfo mapInfo : mapInfos) {
-            if (mapInfo.hasCheeseMine()) relayCheeseMineInfo = mapInfo;
+            if (mapInfo.hasCheeseMine()) updateCheeseMineRelayMessage(mapInfo.getMapLocation());
             if (closestCheese == null && mapInfo.getCheeseAmount() != 0) {
                 closestCheese = mapInfo;
             }
             else if (mapInfo.getCheeseAmount() != 0 && org.distanceSquaredTo(closestCheese.getMapLocation()) > org.distanceSquaredTo(mapInfo.getMapLocation()))
                 closestCheese = mapInfo;
         }
+    }
+
+    private void updateCheeseMineRelayMessage(MapLocation loc) throws GameActionException {
+        int[] cheeseMines = Comms.readCheeseMines(rc);
+        for (int i = 0; i < cheeseMines.length; i += 2) {
+            if (cheeseMines[i] == loc.x && cheeseMines[i + 1] == loc.y) return;
+            if (cheeseMines[i] == 1023) break;
+        }
+        cheeseMineRelayMessage = Encoder.Encode(1, loc);
     }
 
     private MapLocation randomCheeseMine() throws GameActionException {
