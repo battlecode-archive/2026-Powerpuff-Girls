@@ -8,6 +8,7 @@ import battlecode.common.RobotController;
 public class Explore {
     int ROUNDS_TO_REACH_TARGET = 40;
     MapLocation[] sectors = new MapLocation[10];
+    MapData mapData;
 
     RobotController rc;
     int mapWidth;
@@ -19,8 +20,9 @@ public class Explore {
     MapLocation currentExploreTarget = null;
     int targetDecidedRound = 0;
 
-    public Explore(RobotController rc) {
+    public Explore(RobotController rc, MapData mapData) {
         this.rc = rc;
+        this.mapData = mapData;
 
         mapWidth = rc.getMapWidth();
         mapHeight = rc.getMapHeight();
@@ -52,16 +54,36 @@ public class Explore {
         if (currentExploreTarget == null) return true;
         if (rc.getLocation().distanceSquaredTo(currentExploreTarget) < 5) return true;
         if (rc.getRoundNum() - targetDecidedRound > ROUNDS_TO_REACH_TARGET) return true;
+        if (rc.canSenseLocation(currentExploreTarget)) return true;
+        if (mapData.getMapInfo(currentExploreTarget) != null) return true;
         return false;
     }
 
     public MapLocation getExploreTarget() {
         if (changeTargetCondition()) {
-            int idx = (int)(RNG.rng.nextInt(sectors.length));
-            targetDecidedRound = rc.getRoundNum();
-            currentExploreTarget = sectors[idx];
+            pickNewTarget();
         }
 
         return currentExploreTarget;
+    }
+
+    private void pickNewTarget() {
+        targetDecidedRound = rc.getRoundNum();
+
+        int offset = RNG.rng.nextInt(sectors.length);
+
+        for (int i = 0; i < sectors.length; i++) {
+            int idx = (offset + i) % sectors.length;
+            MapLocation potentialTarget = sectors[idx];
+
+            if (mapData.getMapInfo(potentialTarget) == null) {
+                currentExploreTarget = potentialTarget;
+                return;
+            }
+        }
+
+        // Map is fully explored
+        int idx = RNG.rng.nextInt(sectors.length);
+        currentExploreTarget = sectors[idx];
     }
 }

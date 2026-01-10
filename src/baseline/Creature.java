@@ -35,12 +35,12 @@ abstract public class Creature {
 
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
+        RNG.init(rc.getID());
         spawnLocation = rc.getLocation();
-        explore = new Explore(rc);
-        mapData = new MapData(rc.getMapWidth(), rc.getMapHeight());
+        mapData = new MapData(rc.getMapHeight(), rc.getMapWidth());
+        explore = new Explore(rc, mapData);
         nav = new Nav(rc);
         team = rc.getTeam();
-        RNG.init(rc.getID());
     }
 
     protected void senseNearby() throws GameActionException {
