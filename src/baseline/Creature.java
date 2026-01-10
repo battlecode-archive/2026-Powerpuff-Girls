@@ -24,6 +24,7 @@ abstract public class Creature {
         TRAP,
         CHEESE_MINE,
         SACRIFICE, // navigate to summoning loc
+        ASSASSINATE, // rush the ratking
     }
     protected RatState state = null;
     protected RatState prevState = null;
