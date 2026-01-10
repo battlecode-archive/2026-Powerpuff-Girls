@@ -27,6 +27,7 @@ public class RatKing extends Creature {
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
         if (rc.getRoundNum() == 1) Global.initializeGlobalArray(rc);
+        Global.updateGlobalArray(rc);
         ratKingIdx = Global.addRatKing(robot, rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
     }
