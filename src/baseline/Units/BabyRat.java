@@ -13,7 +13,7 @@ public class BabyRat extends Creature {
     int MAX_GATHER_RAT_CHEESE = 30;
     int TRAP_CHANCE = 2;
     int BAIT_TURN;
-    int BAIT_MAX_TURNS = 12;
+    int BAIT_MAX_TURNS = 6;
     int spawnRound = -100;
     MapLocation cheeseMineRelayLoc = null;
 
@@ -144,6 +144,8 @@ public class BabyRat extends Creature {
         if (enemies.length == 0 && rc.canThrowRat()) {
             rc.throwRat();
         }
+        if (behavior == Behavior.FIGHTING_RAT)
+            return fightingRatStates();
         if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
             return RatState.TRAP;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
@@ -326,9 +328,13 @@ public class BabyRat extends Creature {
     }
     private void enhancedFightState() throws GameActionException {
         RobotInfo rb = closestRatInfo();
+        System.out.println(rb);
         if (rb == null)
             return;
+        System.out.println(rb);
+        
         if (closestRatInfo().type == UnitType.RAT_KING) {
+            rc.setIndicatorLine(rc.getLocation(), closestRatInfo().getLocation(), 255, 0, 0);
             Direction dirRatKing = rc.getLocation().directionTo(rb.getLocation());
             MapLocation ratKingAdj = rb.getLocation().add(dirRatKing.opposite());
             if (rc.getLocation().isAdjacentTo(ratKingAdj)) {
@@ -517,7 +523,7 @@ public class BabyRat extends Creature {
 
         for (RobotInfo enemy : enemies) {
             if (enemy == null) continue;
-            if (enemy.type != UnitType.BABY_RAT) continue;
+            //if (enemy.type != UnitType.BABY_RAT) continue;
 
             int d = here.distanceSquaredTo(enemy.getLocation());
             if (d < bestDist) {
