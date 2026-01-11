@@ -239,11 +239,6 @@ public class BabyRat extends Creature {
         }
         else if (localCheese >= 10 && closestCheese == null) return RatState.DELIVER;
 
-<<<<<<< HEAD
-=======
-        if (rc.getRawCheese() >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        // if (canSacrifice()) return RatState.SACRIFICE;
->>>>>>> 4562660e841b2462254f24ca7b6799da4e6cec99
         if (closestCheese != null) {
             return RatState.GATHER;
         }
