@@ -1,11 +1,8 @@
 package baseline.Units;
-import java.util.Arrays;
-
 import baseline.Creature;
 import battlecode.common.*;
 import baseline.Helpers.Comms;
 import baseline.Helpers.Global;
-import baseline.Utils.RNG;
 
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
