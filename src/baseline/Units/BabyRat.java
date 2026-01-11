@@ -118,6 +118,10 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("STATE: TRACK | " + "BEHAVIOR: " + behavior);
                 trackState();
             }
+            case RatState.CAT -> {
+                rc.setIndicatorString("STATE: CAT | " + "BEHAVIOR: " + behavior);
+                attackCatState();
+            }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
         }
 
@@ -143,6 +147,11 @@ public class BabyRat extends Creature {
 
 
     private RatState determineState() throws GameActionException {
+        // RobotInfo cat = Combat.closestCat(cats, rc);
+        // if (cat != null && Combat.facingAwayCat(cat, rc.getLocation())) {
+        //     return RatState.CAT;
+        // }
+
         if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
         if (enemies.length > 0) 
@@ -281,7 +290,13 @@ public class BabyRat extends Creature {
     INDIVIDUAL STATES
     ============================================================================================================================
     */
-
+    private void attackCatState() throws GameActionException {
+        // RobotInfo cat = Combat.closestCat(cats, rc);
+        // if (Combat.facingAway(cat, rc.getLocation())) {
+        //     Combat.attackCat(nav, mapData, rc);
+        // }
+        Combat.attackCat(nav, mapData, rc);
+    }
     private void cheeseMineState() throws GameActionException {
         if (targetCheeseMine != null) {
             nav.bugNav(mapData, targetCheeseMine);

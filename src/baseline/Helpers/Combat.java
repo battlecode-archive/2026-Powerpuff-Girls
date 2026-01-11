@@ -30,6 +30,25 @@ public class Combat {
         alliesInVision = rc.senseNearbyRobots(-1, rc.getTeam());
         catsInVision = rc.senseNearbyRobots(-1, Team.NEUTRAL);
     }
+    public static void attackCat(Nav nav, MapData mapData, RobotController rc) throws GameActionException {
+        updateVariables(rc);
+        RobotInfo closestCat = closestCat(catsInVision, rc);
+        if (closestCat == null)
+            return;
+        MapLocation loc = rc.getLocation();
+        if (facingAwayCat(closestCat, loc)) {
+            Direction toCat = loc.directionTo(closestCat.getLocation());
+            MapLocation catAdj = closestCat.getLocation().add(toCat.opposite());
+            if (rc.canAttack(closestCat.getLocation())){
+                rc.attack(closestCat.getLocation());
+            }
+            else if (catAdj.isAdjacentTo(closestCat.getLocation()) && rc.canAttack(catAdj) && rc.isLocationOccupied(catAdj)){
+                rc.attack(catAdj);
+            }
+            else 
+                nav.bugNav(mapData, closestCat.getLocation());
+        }
+    }
     // do the most ideal action (use after moving into a square)
     public static void doAction(RobotController rc) throws GameActionException {
         MapLocation location = rc.getLocation();
@@ -241,6 +260,24 @@ public class Combat {
             return false;
         
         return true;
+    }
+    public static boolean facingAwayCat(RobotInfo enemy, MapLocation location) {
+        if (enemy.getDirection() == location.directionTo(enemy.getLocation()))
+            return true;
+        if (enemy.getDirection().rotateLeft() == location.directionTo(enemy.getLocation()))
+            return true;
+        if (enemy.getDirection().rotateRight() == location.directionTo(enemy.getLocation()))
+            return true;
+        return false;
+    }
+    public static RobotInfo closestCat(RobotInfo[] cats, RobotController rc) throws GameActionException {
+        RobotInfo closestCat = null;
+        MapLocation loc = rc.getLocation();
+        for (RobotInfo cat : cats) {
+            if (closestCat == null || loc.distanceSquaredTo(cat.getLocation()) < loc.distanceSquaredTo(closestCat.getLocation()))
+                closestCat = cat;
+        }
+        return closestCat;
     }
     // return closest enemy to this square, returns NULL if no nearest enemy
     public static RobotInfo squareClosestEnemy(RobotInfo[] enemies, MapLocation location) {
