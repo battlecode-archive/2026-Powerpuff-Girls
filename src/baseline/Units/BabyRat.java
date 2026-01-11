@@ -1,5 +1,7 @@
 package baseline.Units;
 
+import java.lang.management.GarbageCollectorMXBean;
+
 import baseline.Creature;
 import baseline.Helpers.*;
 import baseline.Utils.RNG;
@@ -75,39 +77,43 @@ public class BabyRat extends Creature {
 
         switch (state) {
             case RatState.EXPLORE -> {
-                rc.setIndicatorString("EXPLORE");
+                rc.setIndicatorString("STATE: EXPLORE | " + "BEHAVIOR: " + behavior);
                 exploreState();
             }
             case RatState.GATHER -> {
-                rc.setIndicatorString("GATHER");
+                rc.setIndicatorString("STATE: GATHER | " + "BEHAVIOR: " + behavior);
                 gatherState();
             }
             case RatState.DELIVER -> {
-                rc.setIndicatorString("DELIVER");
+                rc.setIndicatorString("STATE: DELIVER | " + "BEHAVIOR: " + behavior);
                 deliverState();
             }
             case RatState.FIGHT -> {
-                rc.setIndicatorString("FIGHT");
+                rc.setIndicatorString("STATE: FIGHT | " + "BEHAVIOR: " + behavior);
                 enhancedFightState();
             }
+            case RatState.TRAP -> {
+                rc.setIndicatorString("STATE: TRAP | " + "BEHAVIOR: " + behavior);
+                trapState();
+            }
             case RatState.ASSASSINATE -> {
-                rc.setIndicatorString("ASSASSINATE");
+                rc.setIndicatorString("STATE: ASSASSINATE | " + "BEHAVIOR: " + behavior);
                 assassinateState();
             }
             case RatState.CHEESE_MINE -> {
-                rc.setIndicatorString("CHEESE_MINE");
+                rc.setIndicatorString("STATE: CHEESE_MINE | " + "BEHAVIOR: " + behavior);
                 cheeseMineState();
             }
             case RatState.SACRIFICE -> {
-                rc.setIndicatorString("SACRIFICE");
+                rc.setIndicatorString("STATE: SACRIFICE | " + "BEHAVIOR: " + behavior);
                 sacrificeState();
             }
             case RatState.BAIT -> {
-                rc.setIndicatorString("BAIT");
+                rc.setIndicatorString("STATE: BAIT | " + "BEHAVIOR: " + behavior);
                 baitState();
             }
             case RatState.TRACK -> {
-                rc.setIndicatorString("TRACK");
+                rc.setIndicatorString("STATE: TRACK | " + "BEHAVIOR: " + behavior);
                 trackState();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
@@ -135,6 +141,8 @@ public class BabyRat extends Creature {
 
 
     private RatState determineState() throws GameActionException {
+        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
+            return RatState.TRAP;
         if (enemies.length == 0 && rc.canThrowRat()) {
             rc.throwRat();
         }
@@ -419,6 +427,33 @@ public class BabyRat extends Creature {
 
         nav.oppositeBugNav(mapData, allyKingLoc);
     }
+
+    private void trapState() throws GameActionException {
+        RobotInfo closestRat = closestRatInfo();
+
+        if (closestRat != null) {
+            MapLocation currentLoc = rc.getLocation();
+            Direction toRat = currentLoc.directionTo(closestRat.getLocation());
+
+            Direction[] dirs = {
+                toRat,
+                toRat.rotateLeft(),
+                toRat.rotateRight(),
+            };
+
+            for (Direction dir : dirs) {
+                if (dir == Direction.CENTER) continue;
+
+                MapLocation target = currentLoc.add(dir);
+                if (rc.canPlaceRatTrap(target)) {
+                    rc.placeRatTrap(target);
+                    return;
+            }
+            nav.bugNav(mapData, closestRat.getLocation());
+        }
+
+        }
+    }
     
     private void sacrificeState() throws GameActionException {
         int[] summonLocInts = Global.readSummonInts();
@@ -476,25 +511,21 @@ public class BabyRat extends Creature {
     }
 
     private RobotInfo closestRatInfo() {
-        MapLocation enemyRatLocation = null;
-        RobotInfo enemy = null;
-        MapLocation org = rc.getLocation();
+        RobotInfo closest = null;
+        int bestDist = Integer.MAX_VALUE;
+        MapLocation here = rc.getLocation();
 
-        for (int i = 0; i < enemies.length; i ++) {
-            if (enemies[i] == null) {
-                continue;
-            }
-            if (enemyRatLocation == null) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
-            }
-            // if there is a closer rat to us, target that rat instead
-            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemies[i].getLocation())) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
+        for (RobotInfo enemy : enemies) {
+            if (enemy == null) continue;
+            if (enemy.type != UnitType.BABY_RAT) continue;
+
+            int d = here.distanceSquaredTo(enemy.getLocation());
+            if (d < bestDist) {
+                bestDist = d;
+                closest = enemy;
             }
         }
-        return enemy;
+        return closest;
     }
 
     private void updateCheeseVariables() throws GameActionException {
