@@ -330,9 +330,9 @@ public class BabyRat extends Creature {
             if (rc.canPickUpCheese(cheeseLoc)) {
                 rc.pickUpCheese(cheeseLoc);
                 int r = RNG.rng.nextInt(10);
-                // if (rc.canPlaceRatTrap(cheeseLoc) && r < TRAP_CHANCE) {
-                //     rc.placeRatTrap(cheeseLoc);
-                // }
+                if (rc.canPlaceRatTrap(cheeseLoc) && r < TRAP_CHANCE) {
+                    rc.placeRatTrap(cheeseLoc);
+                }
                 closestCheese = null;
             }
         }

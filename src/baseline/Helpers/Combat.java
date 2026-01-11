@@ -79,14 +79,14 @@ public class Combat {
                 rc.throwRat();
             }
         }
-        // for if lowestEnemy is null
-        if (rc.getGlobalCheese() > 300) {
-            int placeTrap = RNG.rng.nextInt(2);
-            if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && lowestEnemy == null) {
-                if (placeTrap == 0)
-                    rc.placeRatTrap(location.add(rc.getDirection()));
-            }
-        }
+        // // for if lowestEnemy is null
+        // if (rc.getGlobalCheese() > 300) {
+        //     int placeTrap = RNG.rng.nextInt(2);
+        //     if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && lowestEnemy == null) {
+        //         if (placeTrap == 0)
+        //             rc.placeRatTrap(location.add(rc.getDirection()));
+        //     }
+        // }
         if (lowestEnemy == null)
             return;
         
