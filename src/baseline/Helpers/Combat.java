@@ -1,5 +1,6 @@
 package baseline.Helpers;
 
+import baseline.Utils.RNG;
 import battlecode.common.*;
 
 public class Combat {
@@ -70,7 +71,6 @@ public class Combat {
         if (allVisionLowestEnemy == null)
             return;
         
-        
         // if carrying rat, throw it
         if (rc.getCarrying() != null) {
             Direction directionToRat = location.directionTo(allVisionLowestEnemy.getLocation());
@@ -79,17 +79,30 @@ public class Combat {
                 rc.throwRat();
             }
         }
+        // for if lowestEnemy is null
+        if (rc.getGlobalCheese() > 750) {
+            int placeTrap = RNG.rng.nextInt(2);
+            if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && lowestEnemy == null) {
+                if (placeTrap == 0)
+                    rc.placeRatTrap(location.add(rc.getDirection()));
+            }
+        }
         if (lowestEnemy == null)
             return;
+        if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && !rc.getLocation().isAdjacentTo(lowestEnemy.getLocation())) {
+            rc.placeRatTrap(location.add(rc.getDirection()));
+        }
 
         else if (10 < lowestEnemy.getHealth() && lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
+            
             rc.attack(lowestEnemy.getLocation(), 10);
         }
         else if (rc.canCarryRat(lowestEnemy.getLocation())) {
             rc.carryRat(lowestEnemy.getLocation());
         }
         else if (rc.canAttack(lowestEnemy.getLocation())) {
-                rc.attack(lowestEnemy.getLocation());
+            System.out.println("attacking");
+            rc.attack(lowestEnemy.getLocation());
         }
     }
     // move to the highest score square thats movable
