@@ -156,10 +156,10 @@ public class BabyRat extends Creature {
     private RatState determineState() throws GameActionException {
         if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
-        if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT) 
-            return RatState.FIGHT;
         if (Global.readAlarm() >= 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE)
             return RatState.DEFEND;
+        if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT)
+            return RatState.FIGHT;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS && behavior != Behavior.GATHERING_RAT)
             return RatState.BAIT;
         if ((
@@ -487,11 +487,24 @@ public class BabyRat extends Creature {
             Direction d = DIRECTIONS[Global.readAlarm() - 3].rotateLeft().rotateLeft().rotateLeft();
             System.out.println("RAT BABY " + d);
             MapLocation defLoc = allyKingLoc.add(d);
-            if (rc.canTurn(nav.dirTo(defLoc))) rc.turn(nav.dirTo(defLoc));
-            nav.bugNav(mapData, defLoc);
+            nav.directBugNav(mapData, defLoc);
         } else {
             nav.bugNav(mapData, allyKingLoc);
         }
+
+        RobotInfo closestEnemy = closestRatInfo();
+        if (closestEnemy != null) {
+            if (10 < closestEnemy.getHealth() && closestEnemy.getHealth() <= 14 && rc.canAttack(closestEnemy.getLocation(), 10)) {
+                rc.attack(closestEnemy.getLocation(), 10);
+            }
+            else if (rc.canCarryRat(closestEnemy.getLocation())) {
+                rc.carryRat(closestEnemy.getLocation());
+            }
+            else if (rc.canAttack(closestEnemy.getLocation())) {
+                rc.attack(closestEnemy.getLocation());
+            }
+        }
+            
     }
     
     private void sacrificeState() throws GameActionException {
