@@ -12,14 +12,15 @@ public class RatKing extends Creature {
     // 110 is about 40 rats
     int MAX_COST_CAP;
     static final int LOW_MAX_COST_CAP = 35;
-    static final int HIGH_MAX_COST_CAP = 62;
+    static final int HIGH_MAX_COST_CAP = 50;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
     static final int SHARED_ARRAY_SLOTS = 64;
 
     public static final int LOW_CHEESE_THRESHOLD = 400;
-    public static final int HIGH_CHEESE_THRESHOLD = 1800;
+    public static final int HIGH_CHEESE_THRESHOLD = 2000;
+    MapLocation mine = null;
 
     static int mineIdx = 10;
     Message[] messages;
@@ -68,8 +69,9 @@ public class RatKing extends Creature {
             spawnRatInDefense(rc.getLocation().directionTo(cats[0].getLocation()));
             Global.writeAlarm(rc, 1);
         } 
-         else {
+        else {
             Global.writeAlarm(rc, 0);
+            moveTowardClosestMine();
         }
 
         // if (canSummon()) summonRatKing(15, 15);
@@ -79,6 +81,7 @@ public class RatKing extends Creature {
             }
             default -> {
                 manageSpawning();
+                moveTowardClosestMine();
             }
         }
 
@@ -236,5 +239,22 @@ public class RatKing extends Creature {
         // if (rc.canPlaceRatTrap(right)) {
         //     rc.placeCatTrap(right);
         // }
+    }
+    private void moveTowardClosestMine() throws GameActionException {
+
+        if (mine == null) {
+            getClosestMine();
+        }
+        if (mine == null)
+            return;
+        if (rc.getLocation().distanceSquaredTo(mine) >= 25)
+            nav.bugNav(mapData, mine);
+    }
+    private void getClosestMine() throws GameActionException {
+        MapLocation[] mines = Global.readCheeseMineLocations();
+        for (MapLocation m : mines) {
+            if (mine == null || rc.getLocation().distanceSquaredTo(m) < rc.getLocation().distanceSquaredTo(mine))
+                mine = m;
+        }
     }
 }
