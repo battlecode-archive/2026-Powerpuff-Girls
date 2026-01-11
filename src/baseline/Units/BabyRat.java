@@ -141,11 +141,11 @@ public class BabyRat extends Creature {
 
 
     private RatState determineState() throws GameActionException {
-        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
-            return RatState.TRAP;
         if (enemies.length == 0 && rc.canThrowRat()) {
             rc.throwRat();
         }
+        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
+            return RatState.TRAP;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
         if (
