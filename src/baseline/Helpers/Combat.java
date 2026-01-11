@@ -89,10 +89,7 @@ public class Combat {
         }
         if (lowestEnemy == null)
             return;
-        if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && !rc.getLocation().isAdjacentTo(lowestEnemy.getLocation())) {
-            rc.placeRatTrap(location.add(rc.getDirection()));
-        }
-
+        
         else if (10 < lowestEnemy.getHealth() && lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
             
             rc.attack(lowestEnemy.getLocation(), 10);
@@ -103,6 +100,9 @@ public class Combat {
         else if (rc.canAttack(lowestEnemy.getLocation())) {
             System.out.println("attacking");
             rc.attack(lowestEnemy.getLocation());
+        }
+        else if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && !rc.getLocation().isAdjacentTo(lowestEnemy.getLocation())) {
+            rc.placeRatTrap(location.add(rc.getDirection()));
         }
     }
     // move to the highest score square thats movable
