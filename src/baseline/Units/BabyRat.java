@@ -401,7 +401,7 @@ public class BabyRat extends Creature {
         rc.squeak(41111);
         updateRushLocation();
 
-        if (rushLocation != null) {
+        if (rushLocation != null && nav.dirTo(rushLocation) != nav.dirTo(allyKingLoc)) {
             nav.baitBugNav(mapData, rushLocation);
         }
 
@@ -410,7 +410,7 @@ public class BabyRat extends Creature {
             nav.baitBugNav(mapData, enemyRatLoc);
         }
 
-        nav.baitBugNav(mapData, allyKingLoc);
+        nav.oppositeBugNav(mapData, allyKingLoc);
     }
     
     private void sacrificeState() throws GameActionException {
