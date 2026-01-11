@@ -10,7 +10,7 @@ public class RatKing extends Creature {
     static final int SAFETY_BUFFER_ROUNDS = 70;
     // prevents overspending on new rats
     // 110 is about 40 rats
-    static final int MAX_COST_CAP = 45;
+    static final int MAX_COST_CAP = 40;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
@@ -32,11 +32,13 @@ public class RatKing extends Creature {
     @Override
     public void turn() throws GameActionException {
         // System.out.println(Arrays.toString(Global.globalArray));
-        System.out.println(Global.readAlarm());
         Global.updateGlobalArray(rc);
 
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
+
+        System.out.println(threatTracker.getDangerLevelEnemies());
+        if (threatTracker.getDangerLevelEnemies() > 22) {
         if (rc.getGlobalCheese() > 750) {
             placeCatTrap(Direction.NORTHEAST);
             placeCatTrap(Direction.NORTHWEST);
@@ -56,7 +58,9 @@ public class RatKing extends Creature {
             }
             if (closestEnemyLoc != null) {
                 Direction toEnemy = rc.getLocation().directionTo(closestEnemyLoc);
+                System.out.println(toEnemy);
                 Global.writeAlarm(rc, 3 + toEnemy.getDirectionOrderNum());
+                System.out.println("ALARM " + Global.readAlarm());
                 spawnRatInDefense(toEnemy);
             }
             else
@@ -162,16 +166,15 @@ public class RatKing extends Creature {
 
     private int lastSpawnedBait = -100;
     private void spawnRatInDefense(Direction d) throws GameActionException {
-        if (rc.getRoundNum() - lastSpawnedBait > 4) {
+        if (rc.getRoundNum() - lastSpawnedBait > 0) {
             // rc.turn(rc.getLocation().directionTo(catLoc));
-            d = d.rotateRight();
             // System.out.println(rc.getLocation().add(d).add(d));
-            if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
-                rc.buildRat(rc.getLocation().add(d).add(d));
+            if (rc.canBuildRat(rc.getLocation().add(d).add(d.rotateLeft()))) {
+                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft()));
                 lastSpawnedBait = rc.getRoundNum();
             }
-            else if (rc.canBuildRat(rc.getLocation().add(d.rotateLeft().rotateLeft()).add(d.rotateLeft().rotateLeft()))) {
-                rc.buildRat(rc.getLocation().add(d.rotateLeft().rotateLeft()).add(d.rotateLeft().rotateLeft()));
+            else if (rc.canBuildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()))) {
+                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()));
                 lastSpawnedBait = rc.getRoundNum();
             }
         }
