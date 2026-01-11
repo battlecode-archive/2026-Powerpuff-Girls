@@ -34,8 +34,7 @@ public class BabyRat extends Creature {
         state = RatState.EXPLORE;
         enemies = new RobotInfo[22];
 
-        MapLocation ratKingLoc = Global.readRatKingLoc(0);
-        possibleKingLocations = mapData.possibleReflections(ratKingLoc);
+        possibleKingLocations = mapData.possibleReflections(Global.readRatKingLoc(0));
         spawnRound = rc.getRoundNum();
     }
 
@@ -202,6 +201,7 @@ public class BabyRat extends Creature {
             return RatState.GATHER;
         }
     }
+
     private RatState assassinRatStates() throws GameActionException {
         if (enemies.length != 0) {
             for (RobotInfo enemy : enemies) {
@@ -256,39 +256,8 @@ public class BabyRat extends Creature {
 
     MapLocation rushLocation = null;
     private void assassinateState() throws GameActionException {
-        boolean validLocation = false;
-        boolean remainingLocation = false;
-        for (MapLocation loc : possibleKingLocations) {
-            if (loc == rushLocation) validLocation = true;
-            if (loc != null) remainingLocation = true;
-        }
-
-        if (!validLocation) {
-            if (remainingLocation) {
-                while (true) {
-                    int rndm = RNG.rng.nextInt(3);
-                    rushLocation = possibleKingLocations[rndm];
-                    if (rushLocation != null) break;
-                }
-                validLocation = true;
-            }
-        }
-
-        if (validLocation) {
-            if (rc.canSenseLocation(rushLocation)) {
-                RobotInfo robot = rc.senseRobotAtLocation(rushLocation);
-                if (robot == null) {
-                    for (int i = 0; i < possibleKingLocations.length; i ++) {
-                        if (rushLocation == possibleKingLocations[i]) {
-                            possibleKingLocations[i] = null;
-                            validLocation = false;
-                        }
-                    }
-                }
-            }
-
-            nav.bugNav(mapData, rushLocation);
-        }
+        updateRushLocation();
+        if (rushLocation != null) nav.bugNav(mapData, rushLocation);
     }
 
     MapInfo relayCheeseMineInfo = null;
@@ -373,35 +342,18 @@ public class BabyRat extends Creature {
 
     private void baitState() throws GameActionException {
         rc.squeak(41111);
-        MapLocation catLocation = null;
-        RobotInfo cat = null;
-        if (cats.length != 0) {
-            for (RobotInfo catEnemy : cats) {
-                cat = catEnemy;
-                catLocation = cat.getLocation();
-            }
-            if (RNG.rng.nextInt(2) == 0) {
-                rc.turn(rc.getDirection().rotateRight().rotateRight());
-            }
-            else
-                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+        updateRushLocation();
 
-            nav.bugNav(mapData, rc.getLocation().add(rc.getDirection()));
+        if (rushLocation != null) {
+            nav.baitBugNav(mapData, rushLocation);
         }
-        else {
-            if (rc.getRoundNum() % 2 != 0)
-                nav.bugNav(mapData, rc.getLocation().add(rc.getDirection()));
+
+        MapLocation enemyRatLoc = closestRat();
+        if (enemyRatLoc != null) {
+            nav.baitBugNav(mapData, enemyRatLoc);
         }
-        //}
-        // else {
-        //     MapLocation ratKingLoc = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
-        //     MapLocation[] enemyRatKingLoc = mapData.possibleReflections(ratKingLoc);
-        //     if (possibleReflections < enemyRatKingLoc.length) {
-        //         nav.bugNav(mapData, enemyRatKingLoc[possibleReflections]);
-        //         if (rc.getLocation() == enemyRatKingLoc[possibleReflections])
-        //             possibleReflections ++;
-        //     }
-        // }
+
+        nav.baitBugNav(mapData, kingLoc);
     }
     
     private void sacrificeState() throws GameActionException {
@@ -445,23 +397,17 @@ public class BabyRat extends Creature {
 
     private MapLocation closestRat() {
         MapLocation enemyRatLocation = null;
-        RobotInfo enemy = null;
         MapLocation org = rc.getLocation();
 
-        for (int i = 0; i < enemies.length; i ++) {
-            if (enemies[i] == null) {
-                continue;
-            }
+        for (RobotInfo enemy: enemies) {
             if (enemyRatLocation == null) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
+                enemyRatLocation = enemy.getLocation();
             }
-            // if there is a closer rat to us, target that rat instead
-            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemies[i].getLocation())) {
-                enemyRatLocation = enemies[i].getLocation();
-                enemy = enemies[i];
+            else if (org.distanceSquaredTo(enemyRatLocation) > org.distanceSquaredTo(enemy.getLocation())) {
+                enemyRatLocation = enemy.getLocation();
             }
         }
+
         return enemyRatLocation;
     }
 
@@ -513,5 +459,43 @@ public class BabyRat extends Creature {
         MapLocation[] cheeseMines = Global.readCheeseMineLocations();
         if (cheeseMines.length == 0) return null;
         return cheeseMines[RNG.rng.nextInt(cheeseMines.length)];
+    }
+
+    private void updateRushLocation() throws GameActionException {
+        boolean validLocation = false;
+        boolean remainingLocation = false;
+        for (MapLocation loc : possibleKingLocations) {
+            if (loc != null) {
+                if (rushLocation == loc) validLocation = true;
+                remainingLocation = true;
+            }
+        }
+
+        if (!validLocation) {
+            rushLocation = null;
+            if (remainingLocation) {
+                while (true) {
+                    int rndm = RNG.rng.nextInt(3);
+                    rushLocation = possibleKingLocations[rndm];
+                    if (rushLocation != null) break;
+                }
+                validLocation = true;
+            }
+        }
+
+        if (validLocation) {
+            if (rc.canSenseLocation(rushLocation)) {
+                RobotInfo robot = rc.senseRobotAtLocation(rushLocation);
+                if (robot == null) {
+                    for (int i = 0; i < possibleKingLocations.length; i ++) {
+                        if (rushLocation == possibleKingLocations[i]) {
+                            possibleKingLocations[i] = null;
+                            validLocation = false;
+                            rushLocation = null;
+                        }
+                    }
+                }
+            }
+        }
     }
 }
