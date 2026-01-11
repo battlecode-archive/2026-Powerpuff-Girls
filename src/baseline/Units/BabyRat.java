@@ -28,6 +28,8 @@ public class BabyRat extends Creature {
 
     int SQUEAK_DISTANCE_SQUARED = 16;
 
+    Direction[] DIRECTIONS = Direction.values();
+
     private enum Behavior {
         FIGHTING_RAT,
         GATHERING_RAT,
@@ -91,9 +93,9 @@ public class BabyRat extends Creature {
                 rc.setIndicatorString("STATE: FIGHT | " + "BEHAVIOR: " + behavior);
                 enhancedFightState();
             }
-            case RatState.TRAP -> {
+            case RatState.DEFEND -> {
                 rc.setIndicatorString("STATE: TRAP | " + "BEHAVIOR: " + behavior);
-                trapState();
+                defendState();
             }
             case RatState.ASSASSINATE -> {
                 rc.setIndicatorString("STATE: ASSASSINATE | " + "BEHAVIOR: " + behavior);
@@ -142,10 +144,10 @@ public class BabyRat extends Creature {
     private RatState determineState() throws GameActionException {
         if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
-        if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT) 
+        if (enemies.length > 0) 
             return RatState.FIGHT;
-        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16 && rc.isActionReady())
-            return RatState.TRAP;
+        if (Global.readAlarm() >= 3 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16 && rc.isActionReady())
+            return RatState.DEFEND;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
         if (
@@ -207,7 +209,7 @@ public class BabyRat extends Creature {
 
 
     private RatState exploringRatStates() throws GameActionException {
-        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        if (rc.getRawCheese() >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
         if (enemies.length != 0) {
             if (closestCheese != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation())) {
                 return RatState.FIGHT;
@@ -237,13 +239,18 @@ public class BabyRat extends Creature {
         }
         else if (localCheese >= 10 && closestCheese == null) return RatState.DELIVER;
 
+<<<<<<< HEAD
+=======
+        if (rc.getRawCheese() >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        // if (canSacrifice()) return RatState.SACRIFICE;
+>>>>>>> 4562660e841b2462254f24ca7b6799da4e6cec99
         if (closestCheese != null) {
             return RatState.GATHER;
         }
 
         if (targetCheeseMine != null) {
-            if (rc.canSenseLocation(targetCheeseMine) && threatTracker.getSafetyLevel() >= 2) {
-                reevaluateBehavior(Behavior.GATHERING_RAT);
+            if (rc.canSenseLocation(targetCheeseMine) && threatTracker.getSafetyLevel() >= 3) {
+                targetCheeseMine = null;
             }
         }
 
@@ -325,10 +332,8 @@ public class BabyRat extends Creature {
     }
     private void enhancedFightState() throws GameActionException {
         RobotInfo rb = closestRatInfo();
-        System.out.println(rb);
         if (rb == null)
             return;
-        System.out.println(rb);
         
         if (closestRatInfo().type == UnitType.RAT_KING) {
             rc.setIndicatorLine(rc.getLocation(), closestRatInfo().getLocation(), 255, 0, 0);
@@ -434,31 +439,36 @@ public class BabyRat extends Creature {
         nav.oppositeBugNav(mapData, allyKingLoc);
     }
 
-    private void trapState() throws GameActionException {
-        RobotInfo closestRat = closestRatInfo();
-
-        if (closestRat != null) {
-            MapLocation currentLoc = rc.getLocation();
-            Direction toRat = currentLoc.directionTo(closestRat.getLocation());
-
+    private void defendState() throws GameActionException {
+        if (rc.getRawCheese() > 30) {
+            Direction facing = rc.getDirection();
+    
             Direction[] dirs = {
-                toRat,
-                toRat.rotateLeft(),
-                toRat.rotateRight(),
+                facing,
+                facing.rotateLeft(),
+                facing.rotateRight(),
             };
-
+    
             for (Direction dir : dirs) {
                 if (dir == Direction.CENTER) continue;
-
-                MapLocation target = currentLoc.add(dir);
+    
+                MapLocation target = rc.getLocation().add(dir);
                 if (rc.canPlaceRatTrap(target)) {
                     rc.placeRatTrap(target);
                     return;
                 }
-                nav.bugNav(mapData, closestRat.getLocation());
             }
-        } else {
+        }
 
+        // Direction known
+        if (Global.readAlarm() > 2) {
+            Direction d = DIRECTIONS[Global.readAlarm() - 3];
+            MapLocation defLoc = allyKingLoc.add(d);
+            MapLocation defLoc2 = defLoc.add(d);
+            if (rc.onTheMap(defLoc2)) defLoc = defLoc2;
+            nav.bugNav(mapData, defLoc2);
+        } else {
+            nav.bugNav(mapData, allyKingLoc);
         }
     }
     

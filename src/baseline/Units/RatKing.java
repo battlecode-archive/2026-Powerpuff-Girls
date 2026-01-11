@@ -10,7 +10,7 @@ public class RatKing extends Creature {
     static final int SAFETY_BUFFER_ROUNDS = 70;
     // prevents overspending on new rats
     // 110 is about 40 rats
-    static final int MAX_COST_CAP = 110;
+    static final int MAX_COST_CAP = 45;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
@@ -32,16 +32,30 @@ public class RatKing extends Creature {
     @Override
     public void turn() throws GameActionException {
         // System.out.println(Arrays.toString(Global.globalArray));
+        System.out.println(Global.readAlarm());
         Global.updateGlobalArray(rc);
 
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
 
-        if (threatTracker.getDangerLevelEnemies() >= 1.0 || rc.getHealth() <= 400) {
-            Global.writeAlarm(rc, 2);
+        if (threatTracker.getDangerLevelEnemies() >= 0.7 || rc.getHealth() <= 400) {
+            MapLocation closestEnemyLoc = null;
+            for (RobotInfo enemy: enemies) {
+                if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
+                else if (rc.getLocation().distanceSquaredTo(enemy.getLocation()) < rc.getLocation().distanceSquaredTo(closestEnemyLoc)) 
+                    closestEnemyLoc = enemy.getLocation();
+            }
+            if (closestEnemyLoc != null) {
+                Direction toEnemy = rc.getLocation().directionTo(closestEnemyLoc);
+                Global.writeAlarm(rc, 3 + toEnemy.getDirectionOrderNum());
+                spawnRatInDefense(toEnemy);
+            }
+            else
+                Global.writeAlarm(rc, 2);
         }
         else if (cats.length > 0) {
             runAwayFromCats();
+            spawnRatInDefense(rc.getLocation().directionTo(cats[0].getLocation()));
             Global.writeAlarm(rc, 1);
         } 
         else {
@@ -110,7 +124,6 @@ public class RatKing extends Creature {
     }
     
     private void runAwayFromCats() throws GameActionException {
-        spawnBaitRat();
         RobotInfo closestCat = null;
         int closestDist = Integer.MAX_VALUE;
         for (RobotInfo cat : cats) {
@@ -139,16 +152,9 @@ public class RatKing extends Creature {
     }
 
     private int lastSpawnedBait = -100;
-    private void spawnBaitRat() throws GameActionException {
-        if (rc.getRoundNum() - lastSpawnedBait > 6) {
-            MapLocation catLoc = null;
-            if (cats.length != 0) {
-                catLoc = cats[0].getLocation();
-            }
-            if (catLoc == null)
-                return;
-            rc.turn(rc.getLocation().directionTo(catLoc));
-            Direction d = rc.getLocation().directionTo(catLoc);
+    private void spawnRatInDefense(Direction d) throws GameActionException {
+        if (rc.getRoundNum() - lastSpawnedBait > 4) {
+            // rc.turn(rc.getLocation().directionTo(catLoc));
             d = d.rotateRight();
             // System.out.println(rc.getLocation().add(d).add(d));
             if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {

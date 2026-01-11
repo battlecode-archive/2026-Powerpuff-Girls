@@ -12,6 +12,7 @@ public class Global {
     public static final int OFFSET_SUMMONS = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;
     public static final int OFFSET_SYMMETRY = OFFSET_SUMMONS + MAX_SUMMONS * 2;
     public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;
+    public static final int OFFSET_ENEMY_RAT_COORDS = OFFSET_ALARM + 1;
 
     public static int[] globalArray = new int[64];
 
@@ -95,7 +96,6 @@ public class Global {
     public static int readAlarm() throws GameActionException {
         return globalArray[OFFSET_ALARM];
     }
-
 
     // ==============================================================================
     private static void editPair(RobotController rc, int idx, int x, int y) throws GameActionException {

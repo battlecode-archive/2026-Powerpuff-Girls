@@ -21,7 +21,7 @@ abstract public class Creature {
         DELIVER, // deliver cheese to rat king
         FIGHT,
         MISSILE,
-        TRAP,
+        DEFEND,
         CHEESE_MINE,
         SACRIFICE, // navigate to summoning loc
         ASSASSINATE, // rush the ratking
