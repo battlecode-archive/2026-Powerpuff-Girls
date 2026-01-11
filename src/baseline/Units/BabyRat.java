@@ -224,6 +224,9 @@ public class BabyRat extends Creature {
 
     private RatState gatheringRatStates() throws GameActionException {
         updateCheeseVariables();
+        int localCheese = rc.getRawCheese();
+        if (localCheese >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+
         if (enemies.length != 0) {
             if (
                 closestCheese != null &&
@@ -232,9 +235,8 @@ public class BabyRat extends Creature {
             ) 
             return RatState.FIGHT;
         }
+        else if (localCheese >= 10 && closestCheese == null) return RatState.DELIVER;
 
-        if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        // if (canSacrifice()) return RatState.SACRIFICE;
         if (closestCheese != null) {
             return RatState.GATHER;
         }
