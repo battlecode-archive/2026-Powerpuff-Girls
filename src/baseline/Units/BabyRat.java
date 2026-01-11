@@ -88,7 +88,7 @@ public class BabyRat extends Creature {
             }
             case RatState.FIGHT -> {
                 rc.setIndicatorString("FIGHT");
-                fightState();
+                enhancedFightState();
             }
             case RatState.ASSASSINATE -> {
                 rc.setIndicatorString("ASSASSINATE");
@@ -184,7 +184,7 @@ public class BabyRat extends Creature {
     */
 
     private RatState fightingRatStates() {
-        if (enemies.length != 0) {
+        if (enemies.length != 0 || rc.getCarrying() != null) {
             if (closestCheese != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation())) {
                 return RatState.FIGHT;
             }
@@ -313,7 +313,11 @@ public class BabyRat extends Creature {
         }
         nav.bugNav(mapData, allyKingLoc);
     }
-    
+    private void enhancedFightState() throws GameActionException {
+        Combat.updateVariables(rc);
+        Combat.move(rc);
+        Combat.doAction(rc);
+    }
     private void fightState() throws GameActionException {
         // enemy 
         // attack closest enemy

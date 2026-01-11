@@ -3,60 +3,88 @@ package baseline.Helpers;
 import battlecode.common.*;
 
 public class Combat {
-    private static int ENEMY_SCORE;
-    private static int ALLY_SCORE;
-    private static double CHEESE_MULTIPLIER;
-    private static int ACTION_SCORE;
-    private static int CARRY_BONUS;
-    private static int HP_CARRY_BONUS;
-    private static double DISTANCE_MULTIPLIER;
-    private static int CARDINAL_SCORE;
-    private static int DIRT_SCORE;
-    private static int TRAP_SCORE;
-
+    private static int ENEMY_SCORE = 75;
+    private static int ALLY_SCORE = 50;
+    private static double CHEESE_MULTIPLIER = 0.2;
+    private static int ACTION_SCORE = 200;
+    private static int CARRY_BONUS = 40;
+    private static int HP_CARRY_BONUS = 45;
+    private static double DISTANCE_MULTIPLIER = 0.2;
+    private static int CARDINAL_SCORE = 10;
+    private static int DIRT_SCORE = 50;
+    private static int TRAP_SCORE = 20;
+    private static int FACING_AWAY_SCORE = 50;
+    private static int RAT_KING_SCORE = 1000;
 
     private static RobotInfo[] enemiesInVision;
     private static RobotInfo[] alliesInVision;
+
+    private static RobotInfo closestRat;
     private static MapInfo[] mapInfoVision;
     private static Direction[] directions = Direction.values();
 
+    // update static variables, should be called before everything else
+    public static void updateVariables(RobotController rc) throws GameActionException{
+        enemiesInVision = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        alliesInVision = rc.senseNearbyRobots(-1, rc.getTeam());
+    }
     // do the most ideal action (use after moving into a square)
     public static void doAction(RobotController rc) throws GameActionException {
-        enemiesInVision = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        RobotInfo[] nearbyEnemies = squareNearbyEnemies(enemiesInVision, rc.getLocation());
-
+        MapLocation location = rc.getLocation();
+        RobotInfo[] nearbyEnemies = squareNearbyEnemies(enemiesInVision, location);
         // get the lowest nearby health enemy
         RobotInfo lowestEnemy = null;
-        for (RobotInfo enemy : nearbyEnemies) {
-            if (lowestEnemy == null || enemy.getHealth() < lowestEnemy.getHealth())
-                lowestEnemy = enemy;
-            // if hp is tied, determine by who has more cheese
-            if (enemy.getHealth() == lowestEnemy.getHealth()) {
-                if (enemy.getRawCheeseAmount() > lowestEnemy.getRawCheeseAmount())
+        if (nearbyEnemies.length != 0) {
+            for (RobotInfo enemy : nearbyEnemies) {
+                if (lowestEnemy == null ||
+                    enemy.getHealth() < lowestEnemy.getHealth() ||
+                    (enemy.getHealth() == lowestEnemy.getHealth() &&
+                    enemy.getRawCheeseAmount() > lowestEnemy.getRawCheeseAmount())) {
                     lowestEnemy = enemy;
+                }
             }
         }
         // get lowest enemy in all of vision
         RobotInfo allVisionLowestEnemy = null;
-        for (RobotInfo enemy : enemiesInVision) {
-            if (allVisionLowestEnemy == null || enemy.getHealth() < allVisionLowestEnemy.getHealth())
-                allVisionLowestEnemy = enemy;
-            // if hp is tied, determine by who has more cheese
-            if (enemy.getHealth() == allVisionLowestEnemy.getHealth()) {
-                if (enemy.getRawCheeseAmount() > allVisionLowestEnemy.getRawCheeseAmount())
+        if (enemiesInVision.length != 0) {
+            for (RobotInfo enemy : enemiesInVision) {
+                if (allVisionLowestEnemy == null ||
+                    enemy.getHealth() < allVisionLowestEnemy.getHealth() ||
+                    (enemy.getHealth() == allVisionLowestEnemy.getHealth() &&
+                    enemy.getRawCheeseAmount() > allVisionLowestEnemy.getRawCheeseAmount())) {
                     allVisionLowestEnemy = enemy;
+                }
             }
         }
-
+        // if no enemies but carrying a rat, throw it
+        if (rc.getCarrying() != null) {
+            if (allVisionLowestEnemy != null && rc.canTurn())
+                rc.turn(location.directionTo(allVisionLowestEnemy.getLocation()));
+            if (rc.canThrowRat())
+                rc.throwRat();
+        }
+        
         // if there is somehow no enemies in vision
-        if (lowestEnemy == null || allVisionLowestEnemy == null)
+        if (allVisionLowestEnemy == null)
             return;
+        
+        
         // if carrying rat, throw it
         if (rc.getCarrying() != null) {
-            Direction directionToRat = rc.getLocation().directionTo(allVisionLowestEnemy.getLocation());
+            Direction directionToRat = location.directionTo(allVisionLowestEnemy.getLocation());
             if (rc.canThrowRat() && rc.canTurn(directionToRat)) {
                 rc.turn(directionToRat);
                 rc.throwRat();
+            }
+        }
+        // if rat king is closest
+        else if (lowestEnemy.type == UnitType.RAT_KING) {
+            // attack edge of rat king, instead of center
+            System.out.println("ratking");
+            Direction dirRatKing = location.directionTo(lowestEnemy.getLocation());
+            if (rc.canAttack(lowestEnemy.getLocation().add(dirRatKing.opposite()))) {
+                System.out.println("can attack");
+                rc.attack(lowestEnemy.getLocation().add(dirRatKing.opposite()), 10);
             }
         }
         // if we can kill enemy rat with a bite buffed by 10 cheese // MAYBE JUST CHANGE THIS TO CARRYING THEM
@@ -75,32 +103,39 @@ public class Combat {
     }
     // move to the highest score square thats movable
     public static void move(RobotController rc) throws GameActionException {
+        if (!rc.isMovementReady()) return;
+
         int[] scores = getAllScores(rc);
-        MapLocation here = rc.getLocation();
 
         int bestIdx = -1;
         int bestScore = Integer.MIN_VALUE;
 
         for (int i = 0; i < scores.length; i++) {
             Direction d = directions[i];
-            if (d == Direction.CENTER) continue;
-            if (!rc.canMove(d)) continue;
 
+            // Skip illegal moves EXCEPT center
+            if (d != Direction.CENTER && !rc.canMove(d)) continue;
+
+            System.out.println(scores[i]);
             if (scores[i] > bestScore) {
                 bestScore = scores[i];
                 bestIdx = i;
             }
         }
 
-        if (bestIdx != -1) {
-            rc.move(directions[bestIdx]);
-        }
+        if (bestIdx == -1) return;
+
+        Direction bestDir = directions[bestIdx];
+
+        // If center wins, do nothing
+        if (bestDir == Direction.CENTER) return;
+        // try to turn towards enemy
+        rc.turn(rc.getLocation().directionTo(squareClosestEnemy(enemiesInVision, rc.getLocation()).getLocation()));
+        rc.move(bestDir);
     }
     // return all scores of surrounding squares
     public static int[] getAllScores(RobotController rc) throws GameActionException {
-        enemiesInVision = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        alliesInVision = rc.senseNearbyRobots(-1, rc.getTeam());
-        mapInfoVision = rc.senseNearbyMapInfos();
+        //mapInfoVision = rc.senseNearbyMapInfos();
         int[] scores = new int[9];
         for (int i = 0; i < 9; i ++) {
             scores[i] = calculateScoreOfSquare(rc, rc.getLocation().add(directions[i]));
@@ -109,14 +144,16 @@ public class Combat {
     }
     // get the highest score square in movable distance
     public static MapLocation getHighestScoreSquare(RobotController rc) throws GameActionException {
-        enemiesInVision = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        alliesInVision = rc.senseNearbyRobots(-1, rc.getTeam());
-        mapInfoVision = rc.senseNearbyMapInfos();
+
+        //mapInfoVision = rc.senseNearbyMapInfos();
         int highestScore = Integer.MIN_VALUE;
         MapLocation highscoreSquare = null;
         for (Direction direction : directions) {
             // check if location is within bounds
             if (!rc.onTheMap(rc.getLocation().add(direction)))
+                continue;
+            // check if can even move to location
+            if (direction != Direction.CENTER && !rc.canMove(direction)) 
                 continue;
             if (highestScore == Integer.MIN_VALUE || highestScore < calculateScoreOfSquare(rc, rc.getLocation().add(direction))) {
                 highestScore = calculateScoreOfSquare(rc, rc.getLocation().add(direction));
@@ -126,56 +163,65 @@ public class Combat {
         return highscoreSquare;
     }
     // calculate the score of this square on known information
-    public static int calculateScoreOfSquare(RobotController rc, MapLocation location) throws GameActionException{
+    public static int calculateScoreOfSquare(RobotController rc, MapLocation location) throws GameActionException {
         int squareScore = 0;
-
         //surrounding information of a square
         RobotInfo[] nearbyEnemies = squareNearbyEnemies(enemiesInVision, location);
         RobotInfo[] nearbyAllies = squareNearbyAllies(alliesInVision, location);
-        MapInfo[] nearbyMapInfos = squareNearbyMapInfos(mapInfoVision, location);
-        MapInfo centerMapInfo = mapInfoOnSquare(nearbyMapInfos, location);
-        RobotInfo closestRat = squareClosestEnemy(nearbyEnemies, location);
-
+        //MapInfo[] nearbyMapInfos = squareNearbyMapInfos(mapInfoVision, location);
+        //MapInfo centerMapInfo = mapInfoOnSquare(nearbyMapInfos, location);
+        RobotInfo closestRat = squareClosestEnemy(enemiesInVision, location);
+        if (closestRat == null)
+            return Integer.MIN_VALUE;
         // decrease score for number of enemies around the square
         squareScore -= nearbyEnemies.length * ENEMY_SCORE;
         // increase score for number of allies around the square
         squareScore += nearbyAllies.length * ALLY_SCORE;
         // increase score proportional to amount of cheese on closest enemy rat
         squareScore += closestRat.getRawCheeseAmount() * CHEESE_MULTIPLIER;
-        // increase score based on distance from closest enemy
+        // decrease score based on distance from closest enemy
         squareScore += location.distanceSquaredTo(closestRat.getLocation()) * DISTANCE_MULTIPLIER; 
 
+
         // decrease score if dirt is on square
-        if (centerMapInfo.isDirt())
-            squareScore -= DIRT_SCORE;
-        // decrease score if ally trap is on square (we want enemies to walk on square)
-        if (centerMapInfo.getTrap() == TrapType.RAT_TRAP)
-            squareScore -= TRAP_SCORE;
+        // if (centerMapInfo.isDirt())
+        //     squareScore -= DIRT_SCORE;
+        // // decrease score if ally trap is on square (we want enemies to walk on square)
+        // if (centerMapInfo.getTrap() == TrapType.RAT_TRAP)
+        //     squareScore -= TRAP_SCORE;
+
+        if (closestRat.type == UnitType.RAT_KING) {
+            squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestRat.getLocation()));
+        }
+        // increase score if closest enemy is facing away from the square
+        if (facingAway(closestRat, location)) {
+            squareScore += FACING_AWAY_SCORE;
+        }
         // decrease score for no action
         if (!rc.isActionReady()) {
             squareScore -= ACTION_SCORE;
         }
         // action score (only raise if enemies are nearby, since we want to attack enemies)
-        if (rc.isActionReady() && enemiesInVision.length != 0) {
+        if (rc.isActionReady() && nearbyEnemies.length != 0) {
             squareScore += ACTION_SCORE;
-            if (rc.canCarryRat(closestRat.getLocation())) {
-                // if we can carry the closest rat, raise score again
-                if (facingAway(closestRat, location)) {
-                    squareScore += CARRY_BONUS;
-                }
-                if (closestRat.getHealth() < rc.getHealth()) {
-                    // try to grab lower hp rats
-                    squareScore += HP_CARRY_BONUS;
-                }
+            //if (rc.canCarryRat(closestRat.getLocation())) {
+            // if we can carry the closest rat, raise score again
+            if (facingAway(closestRat, location)) {
+                squareScore += CARRY_BONUS;
             }
-            if (rc.getCarrying() == null) {
+            if (closestRat.getHealth() < rc.getHealth()) {
+                // try to grab lower hp rats
+                squareScore += HP_CARRY_BONUS;
+            }
+            //}
+            if (rc.getCarrying() == null && rc.canThrowRat()) {
                 // if carrying a rat, increase scores based on distance from closest enemy again
                 squareScore += location.distanceSquaredTo(closestRat.getLocation()) * DISTANCE_MULTIPLIER;
                 // if perfect cardinal direction, increase score (because you can only throw in the cardinal directions)
                 int x = Math.abs(location.x - closestRat.getLocation().x);
                 int y = Math.abs(location.y - closestRat.getLocation().y);
                 if (x == y || (x == 0 || y ==0)) {
-                    squareScore += CARDINAL_SCORE;
+                    squareScore += CARDINAL_SCORE * 2;
                 }
             }
         }
@@ -192,7 +238,7 @@ public class Combat {
         
         return true;
     }
-    // return closest enemy to this square
+    // return closest enemy to this square, returns NULL if no nearest enemy
     public static RobotInfo squareClosestEnemy(RobotInfo[] enemies, MapLocation location) {
         RobotInfo enemy = null;
         int distance = 0;
