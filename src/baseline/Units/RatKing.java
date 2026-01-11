@@ -32,13 +32,13 @@ public class RatKing extends Creature {
     @Override
     public void turn() throws GameActionException {
         // System.out.println(Arrays.toString(Global.globalArray));
-        System.out.println(Global.readAlarm());
         Global.updateGlobalArray(rc);
 
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
 
-        if (threatTracker.getDangerLevelEnemies() >= 0.7 || rc.getHealth() <= 400) {
+        System.out.println(threatTracker.getDangerLevelEnemies());
+        if (threatTracker.getDangerLevelEnemies() > 22) {
             MapLocation closestEnemyLoc = null;
             for (RobotInfo enemy: enemies) {
                 if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
@@ -47,7 +47,9 @@ public class RatKing extends Creature {
             }
             if (closestEnemyLoc != null) {
                 Direction toEnemy = rc.getLocation().directionTo(closestEnemyLoc);
+                System.out.println(toEnemy);
                 Global.writeAlarm(rc, 3 + toEnemy.getDirectionOrderNum());
+                System.out.println("ALARM " + Global.readAlarm());
                 spawnRatInDefense(toEnemy);
             }
             else
@@ -153,7 +155,7 @@ public class RatKing extends Creature {
 
     private int lastSpawnedBait = -100;
     private void spawnRatInDefense(Direction d) throws GameActionException {
-        if (rc.getRoundNum() - lastSpawnedBait > 4) {
+        if (rc.getRoundNum() - lastSpawnedBait > 1) {
             // rc.turn(rc.getLocation().directionTo(catLoc));
             d = d.rotateRight();
             // System.out.println(rc.getLocation().add(d).add(d));

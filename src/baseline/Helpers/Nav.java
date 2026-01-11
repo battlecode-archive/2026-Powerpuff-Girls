@@ -2,8 +2,6 @@ package baseline.Helpers;
 
 import battlecode.common.*;
 
-import java.util.Map;
-
 import baseline.Creature;
 
 public class Nav {
@@ -249,7 +247,7 @@ public class Nav {
         if (info.isWall()) return -9999;
         if (info.isDirt()) {
             if (rc.getActionCooldownTurns() != 0) return -9999;
-            else score -= 8000;
+            else score -= 5;
         }
         if (rc.canSenseLocation(loc)) {
             RobotInfo robot = rc.senseRobotAtLocation(loc);
