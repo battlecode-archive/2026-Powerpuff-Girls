@@ -135,14 +135,21 @@ public class BabyRat extends Creature {
             if (rand < 50) behavior = Behavior.GATHERING_RAT;
             else behavior = Behavior.EXPLORING_RAT;
         } else if (rc.getAllCheese() < RatKing.HIGH_CHEESE_THRESHOLD) {
-            if (rand < 10) behavior = Behavior.FIGHTING_RAT;
-            else if (rand < 26) behavior = Behavior.ASSASIN_RAT;
-            else if (rand < 37) behavior = Behavior.EXPLORING_RAT;
-            else behavior = Behavior.GATHERING_RAT;
+            if (rc.getMapWidth() >= 45) {
+                if (rand < 15) behavior = Behavior.FIGHTING_RAT;
+                if (rand < 5) behavior = Behavior.ASSASIN_RAT;
+                else if (rand < 60) behavior = Behavior.EXPLORING_RAT;
+                else behavior = Behavior.GATHERING_RAT;
+            } else {
+                if (rand < 5) behavior = Behavior.FIGHTING_RAT;
+                if (rand < 35) behavior = Behavior.ASSASIN_RAT;
+                else if (rand < 64) behavior = Behavior.EXPLORING_RAT;
+                else behavior = Behavior.GATHERING_RAT;
+            }
         } else {
-            if (rand < 50) behavior = Behavior.ASSASIN_RAT;
-            else if (rand < 60) behavior = Behavior.FIGHTING_RAT;
-            else if (rand < 80) behavior = Behavior.EXPLORING_RAT;
+            if (rand < 35) behavior = Behavior.ASSASIN_RAT;
+            else if (rand < 50) behavior = Behavior.FIGHTING_RAT;
+            else if (rand < 25) behavior = Behavior.EXPLORING_RAT;
             else behavior = Behavior.GATHERING_RAT;
         }
     }
@@ -163,9 +170,9 @@ public class BabyRat extends Creature {
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS && behavior != Behavior.GATHERING_RAT)
             return RatState.BAIT;
         if ((
-            ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
-            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
-            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
+            ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE) && rc.getRoundNum() - spawnRound < 2) ||
+            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE) ||
+            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < DEFENSE_RANGE)
         ) && Behavior.GATHERING_RAT != behavior
         ) {
             BAIT_TURN = rc.getRoundNum();
@@ -335,7 +342,9 @@ public class BabyRat extends Creature {
     private void assassinateState() throws GameActionException {
         updateRushLocation();
         if (rushLocation != null) nav.bugNav(mapData, rushLocation);
-        rc.squeak(41111);
+
+        if (threatTracker.getDangerLevelEnemies() > 40 && rc.getLocation().distanceSquaredTo(allyKingLoc) > 80)
+            rc.squeak(41111);
     }
 
     MapInfo relayCheeseMineInfo = null;

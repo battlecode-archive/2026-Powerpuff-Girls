@@ -152,8 +152,8 @@ public class BabyRat extends Creature {
             return RatState.BAIT;
         if ((
             ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
-            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
-            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
+            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 14) ||
+            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 14)
         ) && Behavior.GATHERING_RAT != behavior
         ){
             BAIT_TURN = rc.getRoundNum();
