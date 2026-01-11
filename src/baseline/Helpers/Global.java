@@ -7,10 +7,11 @@ public class Global {
     public static final int MAX_CHEESE_MINES = 15;
     public static final int MAX_SUMMONS = 1;
 
-    public static final int START_RAT_KINGS = 0;
-    public static final int START_CHEESE_MINES = MAX_RAT_KINGS * 2;
-    public static final int START_SUMMONS = MAX_RAT_KINGS * 2 + MAX_CHEESE_MINES * 2;
-    public static final int START_SYMMETRY = MAX_RAT_KINGS * 2 + MAX_CHEESE_MINES * 2 + MAX_SUMMONS * 2;
+    public static final int OFFSET_RAT_KINGS = 0;
+    public static final int OFFSET_CHEESE_MINES = OFFSET_RAT_KINGS + MAX_RAT_KINGS * 2;
+    public static final int OFFSET_SUMMONS = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;
+    public static final int OFFSET_SYMMETRY = OFFSET_SUMMONS + MAX_SUMMONS * 2;
+    public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;
 
     public static int[] globalArray = new int[64];
 
@@ -19,7 +20,7 @@ public class Global {
             rc.writeSharedArray(i, 1023);
             globalArray[i] = 1023;
         }
-        rc.writeSharedArray(START_SYMMETRY, 7);
+        editPair(rc, OFFSET_SYMMETRY, 7, 0);
     }
 
     public static void updateGlobalArray(RobotController rc) throws GameActionException {
@@ -29,20 +30,20 @@ public class Global {
 
     // Returns success of operation
     public static boolean addCheeseMine(RobotController rc, int x, int y) throws GameActionException {
-        int idx = firstEmptyInRange(START_CHEESE_MINES, START_SUMMONS);
-        if (idx == START_SUMMONS) return false;
+        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SUMMONS);
+        if (idx == OFFSET_SUMMONS) return false;
         editPair(rc, idx, x, y);
         return true;
     }
 
     public static MapLocation[] readCheeseMineLocations() throws GameActionException {
-        int idx = firstEmptyInRange(START_CHEESE_MINES, START_SUMMONS);
-        int cheeseMineCount = (idx - START_CHEESE_MINES) / 2;
+        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SUMMONS);
+        int cheeseMineCount = (idx - OFFSET_CHEESE_MINES) / 2;
         MapLocation[] res = new MapLocation[cheeseMineCount];
         for (int i = 0; i < cheeseMineCount; i++) {
             res[i] = new MapLocation(
-                globalArray[START_CHEESE_MINES + i * 2],
-                globalArray[START_CHEESE_MINES + i * 2 + 1]
+                globalArray[OFFSET_CHEESE_MINES + i * 2],
+                globalArray[OFFSET_CHEESE_MINES + i * 2 + 1]
             );
         }
         return res;
@@ -50,7 +51,7 @@ public class Global {
 
     // Returns index in the global array
     public static int addRatKing(RobotController rc, int x, int y) throws GameActionException {
-        int idx = firstEmptyInRange(START_RAT_KINGS, START_CHEESE_MINES);
+        int idx = firstEmptyInRange(OFFSET_RAT_KINGS, OFFSET_CHEESE_MINES);
         // System.out.println("RAHH " + idx);
         editPair(rc, idx, x, y);
         return idx;
@@ -58,33 +59,41 @@ public class Global {
 
     // RatKing number goes from 1-5
     public static MapLocation readRatKingLoc(int ratKingNumber) throws GameActionException {
-        int x = globalArray[START_RAT_KINGS + ratKingNumber * 2];
-        int y = globalArray[START_RAT_KINGS + ratKingNumber * 2 + 1];
+        int x = globalArray[OFFSET_RAT_KINGS + ratKingNumber * 2];
+        int y = globalArray[OFFSET_RAT_KINGS + ratKingNumber * 2 + 1];
         if (x == 1023) return null;
         return new MapLocation(x, y);
     }
 
     // RatKing number goes from 1-5
     public static void editRatKingLoc(RobotController rc, int ratKingNumber, MapLocation loc) throws GameActionException {
-        editPair(rc, START_RAT_KINGS + ratKingNumber * 2, loc.x, loc.y);
+        editPair(rc, OFFSET_RAT_KINGS + ratKingNumber * 2, loc.x, loc.y);
     }
 
     public static void writeToSummon(RobotController rc, int x, int y) throws GameActionException {
-        editPair(rc, START_SUMMONS, x, y);
+        editPair(rc, OFFSET_SUMMONS, x, y);
     }
 
     public static int[] readSummonInts() throws GameActionException {
-       int[] res = { globalArray[START_SUMMONS], globalArray[START_SUMMONS + 1] };
+       int[] res = { globalArray[OFFSET_SUMMONS], globalArray[OFFSET_SUMMONS + 1] };
        return res;
     }
 
     // Returns index in global array
     public static void writeSymmetry(RobotController rc, int symmetry) throws GameActionException {
-        editPair(rc, START_SYMMETRY, symmetry, globalArray[START_SYMMETRY + 1]);
+        editPair(rc, OFFSET_SYMMETRY, symmetry, globalArray[OFFSET_SYMMETRY + 1]);
     }
 
     public static int readSymmetry() throws GameActionException {
-        return globalArray[START_SYMMETRY];
+        return globalArray[OFFSET_SYMMETRY];
+    }
+
+    public static void writeAlarm(RobotController rc, int alarm) throws GameActionException {
+        editPair(rc, OFFSET_ALARM, alarm, globalArray[OFFSET_SYMMETRY + 1]);
+    }
+
+    public static int readAlarm() throws GameActionException {
+        return globalArray[OFFSET_ALARM];
     }
 
 

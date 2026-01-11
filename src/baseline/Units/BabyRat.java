@@ -43,7 +43,7 @@ public class BabyRat extends Creature {
         senseNearby();
         updateCheeseVariables();
 
-        kingLoc = Global.readRatKingLoc(0); // <- Fix this because you have to deliver to multiple rat kings
+        allyKingLoc = Global.readRatKingLoc(0); // <- Fix this because you have to deliver to multiple rat kings
         globalArraySymmetry = Global.readSymmetry();
         mapData.symmetry &= globalArraySymmetry;
 
@@ -109,10 +109,12 @@ public class BabyRat extends Creature {
     }
 
     private RatState determineState() throws GameActionException {
-        MapLocation ratKingLocation = new MapLocation(rc.readSharedArray(0), rc.readSharedArray(1));
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
-        if ((cats.length != 0 && rc.getLocation().distanceSquaredTo(ratKingLocation) < 25) && rc.getRoundNum() - spawnRound < 2) {
+        if (
+            ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
+            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
+        ) {
             BAIT_TURN = rc.getRoundNum();
             return RatState.BAIT;
         }
@@ -134,14 +136,7 @@ public class BabyRat extends Creature {
         if (remainder < 10) return fightingRatStates();
         else if (remainder < 30) return assassinRatStates();
         else if (remainder < 70) return exploringRatStates();
-        return gatheringRatStates();
-
-        // int remainder = rc.getID() % 100;
-        // if (remainder < 10) return fightingRatStates();
-        // else if (remainder < 40) return exploringRatStates();
-        // else if (remainder < 70) return assassinRatStates();
-        // return gatheringRatStates();
-        
+        return gatheringRatStates();        
     }
 
     /*
@@ -261,17 +256,17 @@ public class BabyRat extends Creature {
     }
 
     MapInfo relayCheeseMineInfo = null;
-    MapLocation kingLoc = spawnLocation;
+    MapLocation allyKingLoc = spawnLocation;
     private void deliverState() throws GameActionException {
         for (RobotInfo ally : allies) {
             if (ally.type == UnitType.RAT_KING) {
-                if (rc.canTransferCheese(kingLoc, rc.getRawCheese())) {
-                    rc.transferCheese(kingLoc, rc.getRawCheese());
+                if (rc.canTransferCheese(allyKingLoc, rc.getRawCheese())) {
+                    rc.transferCheese(allyKingLoc, rc.getRawCheese());
                 }
-                nav.bugNav(mapData, kingLoc);
+                nav.bugNav(mapData, allyKingLoc);
             }
         }
-        nav.bugNav(mapData, kingLoc);
+        nav.bugNav(mapData, allyKingLoc);
     }
     
     private void fightState() throws GameActionException {
@@ -353,7 +348,7 @@ public class BabyRat extends Creature {
             nav.baitBugNav(mapData, enemyRatLoc);
         }
 
-        nav.baitBugNav(mapData, kingLoc);
+        nav.baitBugNav(mapData, allyKingLoc);
     }
     
     private void sacrificeState() throws GameActionException {

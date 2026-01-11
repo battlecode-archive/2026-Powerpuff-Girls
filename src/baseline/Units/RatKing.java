@@ -39,7 +39,13 @@ public class RatKing extends Creature {
 
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
-        boolean running = runAwayFromCats();
+
+        if (cats.length > 1) {
+            runAwayFromCats();
+            Global.writeAlarm(rc, 1);
+        } else {
+            Global.writeAlarm(rc, 0);
+        }
 
         // if (canSummon()) summonRatKing(15, 15);
 
@@ -48,8 +54,7 @@ public class RatKing extends Creature {
         
         switch (state) {
             case SPAWN -> {
-                if (!running)
-                    manageSpawning();
+                manageSpawning();
             }
             default -> {
                 manageSpawning();
@@ -104,23 +109,20 @@ public class RatKing extends Creature {
         }
     }
     
-    private boolean runAwayFromCats() throws GameActionException {
-        if (cats.length > 0) {
-            spawnBaitRat();
-            RobotInfo closestCat = null;
-            int closestDist = Integer.MAX_VALUE;
-            for (RobotInfo cat : cats) {
-                int dist = rc.getLocation().distanceSquaredTo(cat.location);
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closestCat = cat;
-                }
+    private void runAwayFromCats() throws GameActionException {
+        spawnBaitRat();
+        RobotInfo closestCat = null;
+        int closestDist = Integer.MAX_VALUE;
+        for (RobotInfo cat : cats) {
+            int dist = rc.getLocation().distanceSquaredTo(cat.location);
+            if (dist < closestDist) {
+                closestDist = dist;
+                closestCat = cat;
             }
-            if (closestCat != null) {
-                nav.oppositeBugNav(mapData, closestCat.getLocation());
-            }
-            return true;
-        } return false;
+        }
+        if (closestCat != null) {
+            nav.oppositeBugNav(mapData, closestCat.getLocation());
+        }
     }
 
     private boolean canSummon() throws GameActionException {
