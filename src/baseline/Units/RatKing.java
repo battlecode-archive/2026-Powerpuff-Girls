@@ -42,6 +42,17 @@ public class RatKing extends Creature {
 
         System.out.println(threatTracker.getDangerLevelEnemies());
         if (threatTracker.getDangerLevelEnemies() > 22) {
+        if (rc.getGlobalCheese() > 750) {
+            placeCatTrap(Direction.NORTHEAST);
+            placeCatTrap(Direction.NORTHWEST);
+            placeCatTrap(Direction.SOUTHEAST);
+            placeCatTrap(Direction.SOUTHWEST);
+            placeRatTrap(Direction.NORTH);
+            placeRatTrap(Direction.WEST);
+            placeRatTrap(Direction.SOUTH);
+            placeRatTrap(Direction.EAST);
+        }
+        if (threatTracker.getDangerLevelEnemies() >= 0.7 || rc.getHealth() <= 400) {
             MapLocation closestEnemyLoc = null;
             for (RobotInfo enemy: enemies) {
                 if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
@@ -170,5 +181,33 @@ public class RatKing extends Creature {
                 lastSpawnedBait = rc.getRoundNum();
             }
         }
+    }
+    private void placeRatTrap(Direction d) throws GameActionException {
+        MapLocation center = rc.getLocation().add(d).add(d);
+        MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
+        MapLocation right = rc.getLocation().add(d).add(d.rotateRight());
+        if (rc.canPlaceRatTrap(center)) {
+            rc.placeRatTrap(center);
+        }
+        if (rc.canPlaceRatTrap(left)) {
+            rc.placeRatTrap(left);
+        }
+        if (rc.canPlaceRatTrap(right)) {
+            rc.placeRatTrap(right);
+        }
+    }
+    private void placeCatTrap(Direction d) throws GameActionException {
+        MapLocation center = rc.getLocation().add(d).add(d);
+        // MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
+        // MapLocation right = rc.getLocation().add(d).add(d.rotateRight());
+        if (rc.canPlaceCatTrap(center)) {
+            rc.placeCatTrap(center);
+        }
+        // if (rc.canPlaceRatTrap(left)) {
+        //     rc.placeCatTrap(left);
+        // }
+        // if (rc.canPlaceRatTrap(right)) {
+        //     rc.placeCatTrap(right);
+        // }
     }
 }

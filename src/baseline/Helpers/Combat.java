@@ -81,25 +81,14 @@ public class Combat {
         }
         if (lowestEnemy == null)
             return;
-        // if rat king is closest
-        
-        // else if (lowestEnemy.type == UnitType.RAT_KING) {
-        //     // attack edge of rat king, instead of center
-        //     Direction dirRatKing = location.directionTo(lowestEnemy.getLocation());
-        //     if (rc.canAttack(lowestEnemy.getLocation().add(dirRatKing.opposite()))) {
-        //         rc.attack(lowestEnemy.getLocation().add(dirRatKing.opposite()), 10);
-        //     }
-        // }
 
-        // if we can kill enemy rat with a bite buffed by 10 cheese // MAYBE JUST CHANGE THIS TO CARRYING THEM
         else if (10 < lowestEnemy.getHealth() && lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
             rc.attack(lowestEnemy.getLocation(), 10);
         }
         else if (rc.canCarryRat(lowestEnemy.getLocation())) {
             rc.carryRat(lowestEnemy.getLocation());
         }
-        else {
-            if (rc.canAttack(lowestEnemy.getLocation()))
+        else if (rc.canAttack(lowestEnemy.getLocation())) {
                 rc.attack(lowestEnemy.getLocation());
         }
     }
