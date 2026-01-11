@@ -10,7 +10,7 @@ public class RatKing extends Creature {
     static final int SAFETY_BUFFER_ROUNDS = 70;
     // prevents overspending on new rats
     // 110 is about 40 rats
-    static final int MAX_COST_CAP = 40;
+    static final int MAX_COST_CAP = 35;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 

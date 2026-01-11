@@ -129,8 +129,8 @@ public class BabyRat extends Creature {
 
     private void determineBehavior() {
         int rand = RNG.rng.nextInt(100);
-        if (rand < 15) behavior = Behavior.FIGHTING_RAT;
-        else if (rand < 45) behavior = Behavior.ASSASIN_RAT;
+        if (rand < 10) behavior = Behavior.FIGHTING_RAT;
+        else if (rand < 30) behavior = Behavior.ASSASIN_RAT;
         else if (rand < 70) behavior = Behavior.EXPLORING_RAT;
         else behavior = Behavior.GATHERING_RAT;
     }
@@ -144,17 +144,18 @@ public class BabyRat extends Creature {
     private RatState determineState() throws GameActionException {
         if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
-        if (enemies.length > 0) 
+        if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT) 
             return RatState.FIGHT;
         if (Global.readAlarm() >= 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE)
             return RatState.DEFEND;
-        if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
+        if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS && behavior != Behavior.GATHERING_RAT)
             return RatState.BAIT;
-        if (
+        if ((
             ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
             (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
             (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
-        ) {
+        ) && Behavior.GATHERING_RAT != behavior
+        ){
             BAIT_TURN = rc.getRoundNum();
             return RatState.BAIT;
         }
@@ -209,10 +210,10 @@ public class BabyRat extends Creature {
 
 
     private RatState exploringRatStates() throws GameActionException {
-        if (rc.getRawCheese() >= MAX_GATHER_RAT_CHEESE) return gatheringRatStates();
         if (closestCheese != null) {
             return RatState.GATHER;
         }
+        if (rc.getRawCheese() >= 20) return RatState.DELIVER;
         if (enemies.length > 0) {
             if (closestCheese != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation())) {
                 return RatState.FIGHT;
@@ -224,7 +225,13 @@ public class BabyRat extends Creature {
         return RatState.EXPLORE;
     }
 
+    public int exploreRounds = 0;
     private RatState gatheringRatStates() throws GameActionException {
+        if (exploreRounds > 0) {
+            exploreRounds--;
+            return exploringRatStates();
+        }
+
         updateCheeseVariables();
         RobotInfo er = closestRatInfo();
         int localCheese = rc.getRawCheese();
@@ -246,6 +253,7 @@ public class BabyRat extends Creature {
         if (targetCheeseMine != null) {
             if (rc.canSenseLocation(targetCheeseMine) && closestCheese == null) {
                 targetCheeseMine = null;
+                exploreRounds = 15;
             }
         }
         // if no target cheese mine
