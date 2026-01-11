@@ -10,7 +10,9 @@ public class RatKing extends Creature {
     static final int SAFETY_BUFFER_ROUNDS = 70;
     // prevents overspending on new rats
     // 110 is about 40 rats
-    static final int MAX_COST_CAP = 35;
+    int MAX_COST_CAP;
+    static final int LOW_MAX_COST_CAP = 35;
+    static final int HIGH_MAX_COST_CAP = 45;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
@@ -27,6 +29,7 @@ public class RatKing extends Creature {
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
         if (rc.getRoundNum() == 1) Global.initializeGlobalArray(rc);
+        MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         Global.updateGlobalArray(rc);
         ratKingIdx = Global.addRatKing(robot, rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
@@ -38,21 +41,13 @@ public class RatKing extends Creature {
         Global.updateGlobalArray(rc);
 
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
+        rc.setIndicatorString("" + rc.getAllCheese());
+
         senseNearby();
 
         System.out.println(threatTracker.getDangerLevelEnemies());
+
         if (threatTracker.getDangerLevelEnemies() > 22) {
-        if (rc.getGlobalCheese() > 750) {
-            placeCatTrap(Direction.NORTHEAST);
-            placeCatTrap(Direction.NORTHWEST);
-            placeCatTrap(Direction.SOUTHEAST);
-            placeCatTrap(Direction.SOUTHWEST);
-            placeRatTrap(Direction.NORTH);
-            placeRatTrap(Direction.WEST);
-            placeRatTrap(Direction.SOUTH);
-            placeRatTrap(Direction.EAST);
-        }
-        if (threatTracker.getDangerLevelEnemies() >= 0.7 || rc.getHealth() <= 400) {
             MapLocation closestEnemyLoc = null;
             for (RobotInfo enemy: enemies) {
                 if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
@@ -68,25 +63,35 @@ public class RatKing extends Creature {
             }
             else
                 Global.writeAlarm(rc, 2);
-        }
-        else if (cats.length > 0) {
+        } else if (cats.length > 0) {
             runAwayFromCats();
             spawnRatInDefense(rc.getLocation().directionTo(cats[0].getLocation()));
             Global.writeAlarm(rc, 1);
         } 
-        else {
+         else {
             Global.writeAlarm(rc, 0);
         }
 
         // if (canSummon()) summonRatKing(15, 15);
         switch (state) {
-            case SPAWN -> {
+            case RatState.SPAWN -> {
                 manageSpawning();
             }
             default -> {
                 manageSpawning();
             }
         }
+
+        // if (rc.getGlobalCheese() > 750) {
+        //     placeCatTrap(Direction.NORTHEAST);
+        //     placeCatTrap(Direction.NORTHWEST);
+        //     placeCatTrap(Direction.SOUTHEAST);
+        //     placeCatTrap(Direction.SOUTHWEST);
+        //     placeRatTrap(Direction.NORTH);
+        //     placeRatTrap(Direction.WEST);
+        //     placeRatTrap(Direction.SOUTH);
+        //     placeRatTrap(Direction.EAST);
+        // }
 
         communicate();
         for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
@@ -105,7 +110,7 @@ public class RatKing extends Creature {
         boolean wealthyEnough = currentCheese > (currentSpawnCost + safetyReserves);
         boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
 
-        if (rc.isActionReady() && wealthyEnough && armyNotTooBig || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD) {
+        if (rc.isActionReady() && ((wealthyEnough && armyNotTooBig) || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD)) {
             MapLocation myLoc = rc.getLocation();
             MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
             Direction toCenter = myLoc.directionTo(center);
@@ -176,9 +181,29 @@ public class RatKing extends Creature {
                 rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft()));
                 lastSpawnedBait = rc.getRoundNum();
             }
-            else if (rc.canBuildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()))) {
-                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()));
+            else if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
+                rc.buildRat(rc.getLocation().add(d).add(d));
                 lastSpawnedBait = rc.getRoundNum();
+            }
+            else{
+                Direction right = d.rotateRight();
+                Direction left = d.rotateLeft();
+                for (int i = 0; i < 4; i++) {
+                    MapLocation locRight = rc.getLocation().add(right).add(right);
+                    if (rc.canBuildRat(locRight)) {
+                        rc.buildRat(locRight);
+                        lastSpawnedBait = rc.getRoundNum();
+                        return;
+                    }
+                    MapLocation locLeft = rc.getLocation().add(left).add(left);
+                    if (rc.canBuildRat(locLeft)) {
+                        rc.buildRat(locLeft);
+                        lastSpawnedBait = rc.getRoundNum();
+                        return;
+                    }
+                    right = right.rotateRight();
+                    left = left.rotateLeft();
+                }
             }
         }
     }
