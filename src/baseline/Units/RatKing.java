@@ -16,6 +16,9 @@ public class RatKing extends Creature {
 
     static final int SHARED_ARRAY_SLOTS = 64;
 
+    public static final int LOW_CHEESE_THRESHOLD = 400;
+    public static final int HIGH_CHEESE_THRESHOLD = 2000;
+
     static int mineIdx = 10;
     Message[] messages;
 
@@ -91,7 +94,7 @@ public class RatKing extends Creature {
         boolean wealthyEnough = currentCheese > (currentSpawnCost + safetyReserves);
         boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
 
-        if (rc.isActionReady() && wealthyEnough && armyNotTooBig) {
+        if (rc.isActionReady() && wealthyEnough && armyNotTooBig || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD) {
             MapLocation myLoc = rc.getLocation();
             MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
             Direction toCenter = myLoc.directionTo(center);

@@ -28,6 +28,7 @@ public class BabyRat extends Creature {
 
     int SQUEAK_DISTANCE_SQUARED = 16;
 
+
     Direction[] DIRECTIONS = Direction.values();
 
     private enum Behavior {
@@ -50,7 +51,7 @@ public class BabyRat extends Creature {
         possibleKingLocations = mapData.possibleReflections(Global.readRatKingLoc(0));
         spawnRound = rc.getRoundNum();
 
-        determineBehavior();
+        determineBehavior(rc);
     }
 
     private void startTurn() throws GameActionException {
@@ -127,16 +128,27 @@ public class BabyRat extends Creature {
         mapData.updateSymmmetry(rc, mapInfos);
     }
 
-    private void determineBehavior() {
+    private void determineBehavior(RobotController rc) {
         int rand = RNG.rng.nextInt(100);
-        if (rand < 10) behavior = Behavior.FIGHTING_RAT;
-        else if (rand < 30) behavior = Behavior.ASSASIN_RAT;
-        else if (rand < 70) behavior = Behavior.EXPLORING_RAT;
-        else behavior = Behavior.GATHERING_RAT;
+
+        if (rc.getAllCheese() < RatKing.LOW_CHEESE_THRESHOLD) {
+            if (rand < 50) behavior = Behavior.GATHERING_RAT;
+            else behavior = Behavior.EXPLORING_RAT;
+        } else if (rc.getAllCheese() < RatKing.HIGH_CHEESE_THRESHOLD) {
+            if (rand < 10) behavior = Behavior.FIGHTING_RAT;
+            else if (rand < 26) behavior = Behavior.ASSASIN_RAT;
+            else if (rand < 37) behavior = Behavior.EXPLORING_RAT;
+            else behavior = Behavior.GATHERING_RAT;
+        } else {
+            if (rand < 50) behavior = Behavior.ASSASIN_RAT;
+            else if (rand < 60) behavior = Behavior.FIGHTING_RAT;
+            else if (rand < 80) behavior = Behavior.EXPLORING_RAT;
+            else behavior = Behavior.GATHERING_RAT;
+        }
     }
 
     private void reevaluateBehavior(Behavior exclude) throws GameActionException {
-        while (behavior == exclude) { determineBehavior(); }
+        while (behavior == exclude) { determineBehavior(rc); }
         turn();
     }
 
@@ -155,7 +167,7 @@ public class BabyRat extends Creature {
             (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
             (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
         ) && Behavior.GATHERING_RAT != behavior
-        ){
+        ) {
             BAIT_TURN = rc.getRoundNum();
             return RatState.BAIT;
         }
@@ -227,6 +239,9 @@ public class BabyRat extends Creature {
 
     public int exploreRounds = 0;
     private RatState gatheringRatStates() throws GameActionException {
+        if (rc.getRawCheese() > 0 && cats.length > 0)
+            return RatState.DELIVER;
+
         if (exploreRounds > 0) {
             exploreRounds--;
             return exploringRatStates();
