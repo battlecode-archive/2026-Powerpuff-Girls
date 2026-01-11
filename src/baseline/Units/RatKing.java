@@ -110,7 +110,7 @@ public class RatKing extends Creature {
         boolean wealthyEnough = currentCheese > (currentSpawnCost + safetyReserves);
         boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
 
-        if (rc.isActionReady() && wealthyEnough && armyNotTooBig || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD) {
+        if (rc.isActionReady() && ((wealthyEnough && armyNotTooBig) || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD)) {
             MapLocation myLoc = rc.getLocation();
             MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
             Direction toCenter = myLoc.directionTo(center);
@@ -181,9 +181,29 @@ public class RatKing extends Creature {
                 rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft()));
                 lastSpawnedBait = rc.getRoundNum();
             }
-            else if (rc.canBuildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()))) {
-                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft().rotateRight()));
+            else if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
+                rc.buildRat(rc.getLocation().add(d).add(d));
                 lastSpawnedBait = rc.getRoundNum();
+            }
+            else{
+                Direction right = d.rotateRight();
+                Direction left = d.rotateLeft();
+                for (int i = 0; i < 4; i++) {
+                    MapLocation locRight = rc.getLocation().add(right).add(right);
+                    if (rc.canBuildRat(locRight)) {
+                        rc.buildRat(locRight);
+                        lastSpawnedBait = rc.getRoundNum();
+                        return;
+                    }
+                    MapLocation locLeft = rc.getLocation().add(left).add(left);
+                    if (rc.canBuildRat(locLeft)) {
+                        rc.buildRat(locLeft);
+                        lastSpawnedBait = rc.getRoundNum();
+                        return;
+                    }
+                    right = right.rotateRight();
+                    left = left.rotateLeft();
+                }
             }
         }
     }
