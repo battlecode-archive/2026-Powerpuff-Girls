@@ -15,10 +15,11 @@ public class Combat {
     private static int TRAP_SCORE = 20;
     private static int FACING_AWAY_SCORE = 50;
     private static int RAT_KING_SCORE = 1000;
+    private static int CAT_SCORE = 500;
 
     private static RobotInfo[] enemiesInVision;
     private static RobotInfo[] alliesInVision;
-
+    private static RobotInfo[] catsInVision;
     private static RobotInfo closestRat;
     private static MapInfo[] mapInfoVision;
     private static Direction[] directions = Direction.values();
@@ -27,6 +28,7 @@ public class Combat {
     public static void updateVariables(RobotController rc) throws GameActionException{
         enemiesInVision = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         alliesInVision = rc.senseNearbyRobots(-1, rc.getTeam());
+        catsInVision = rc.senseNearbyRobots(-1, Team.NEUTRAL);
     }
     // do the most ideal action (use after moving into a square)
     public static void doAction(RobotController rc) throws GameActionException {
@@ -193,6 +195,9 @@ public class Combat {
 
         if (closestRat.type == UnitType.RAT_KING) {
             squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestRat.getLocation()));
+        }
+        if (catsInVision.length != 0) {
+            squareScore -= CAT_SCORE + (DISTANCE_MULTIPLIER * location.distanceSquaredTo(catsInVision[0].getLocation()));
         }
         // increase score if closest enemy is facing away from the square
         if (facingAway(closestRat, location)) {

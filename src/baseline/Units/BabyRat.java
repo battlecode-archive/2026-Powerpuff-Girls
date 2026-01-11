@@ -135,6 +135,9 @@ public class BabyRat extends Creature {
 
 
     private RatState determineState() throws GameActionException {
+        if (enemies.length == 0 && rc.canThrowRat()) {
+            rc.throwRat();
+        }
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
         if (
@@ -315,12 +318,16 @@ public class BabyRat extends Creature {
     }
     private void enhancedFightState() throws GameActionException {
         RobotInfo rb = closestRatInfo();
+        if (rb == null)
+            return;
         if (closestRatInfo().type == UnitType.RAT_KING) {
             Direction dirRatKing = rc.getLocation().directionTo(rb.getLocation());
             MapLocation ratKingAdj = rb.getLocation().add(dirRatKing.opposite());
             if (rc.getLocation().isAdjacentTo(ratKingAdj)) {
-                if (rc.canAttack(ratKingAdj))
+                if (rc.canAttack(ratKingAdj, 10))
                     rc.attack(ratKingAdj, 10);
+                else if (rc.canAttack(ratKingAdj))
+                    rc.attack(ratKingAdj);
             }
             else
                 nav.bugNav(mapData, rb.getLocation());
