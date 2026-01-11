@@ -54,7 +54,7 @@ abstract public class Creature {
         allies = rc.senseNearbyRobots(-1, team);
         enemies = rc.senseNearbyRobots(-1, team.opponent());
         cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        threatTracker.update(enemies, cats);
+        threatTracker.updateThreat(enemies, cats, allies);
     }
 
     abstract public void turn() throws GameActionException;
