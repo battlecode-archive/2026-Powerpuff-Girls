@@ -249,7 +249,11 @@ public class Nav {
         if (info.isWall()) return -9999;
         if (info.isDirt()) {
             if (rc.getActionCooldownTurns() != 0) return -9999;
-            else score -= 5;
+            else score -= 8000;
+        }
+        if (rc.canSenseLocation(loc)) {
+            RobotInfo robot = rc.senseRobotAtLocation(loc);
+            if (robot != null && robot.type == UnitType.RAT_KING && robot.getTeam() == rc.getTeam()) score -= 3;
         }
         return score;
     }
