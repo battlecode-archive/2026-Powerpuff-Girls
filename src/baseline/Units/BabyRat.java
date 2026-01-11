@@ -421,21 +421,21 @@ public class BabyRat extends Creature {
     }
 
     private void baitState() throws GameActionException {
-        rc.squeak(41111);
+        
+        if (threatTracker.getSafetyLevel() < 50)
+            rc.squeak(41111);
         updateRushLocation();
 
-        if (rc.getRoundNum() % 3 > 0) {
-            if (rushLocation != null && nav.dirTo(rushLocation) != nav.dirTo(allyKingLoc)) {
-                nav.baitBugNav(mapData, rushLocation);
-            }
-    
-            MapLocation enemyRatLoc = closestRat();
-            if (enemyRatLoc != null) {
-                nav.baitBugNav(mapData, enemyRatLoc);
-            }
-    
-            nav.oppositeBugNav(mapData, allyKingLoc);
+        if (rushLocation != null && nav.dirTo(rushLocation) != nav.dirTo(allyKingLoc)) {
+            nav.baitBugNav(mapData, rushLocation);
         }
+
+        MapLocation enemyRatLoc = closestRat();
+        if (enemyRatLoc != null) {
+            nav.baitBugNav(mapData, enemyRatLoc);
+        }
+
+        nav.oppositeBugNav(mapData, allyKingLoc);
     }
 
     private void defendState() throws GameActionException {
@@ -464,10 +464,8 @@ public class BabyRat extends Creature {
             Direction d = DIRECTIONS[Global.readAlarm() - 3].rotateLeft().rotateLeft().rotateLeft();
             System.out.println("RAT BABY " + d);
             MapLocation defLoc = allyKingLoc.add(d);
-            MapLocation defLoc2 = defLoc.add(d);
-            if (rc.onTheMap(defLoc2)) defLoc = defLoc2;
             if (rc.canTurn(nav.dirTo(defLoc))) rc.turn(nav.dirTo(defLoc));
-            nav.bugNav(mapData, defLoc2);
+            nav.bugNav(mapData, defLoc);
         } else {
             nav.bugNav(mapData, allyKingLoc);
         }
