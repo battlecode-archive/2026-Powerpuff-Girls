@@ -156,10 +156,10 @@ public class BabyRat extends Creature {
     private RatState determineState() throws GameActionException {
         if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
-        if (Global.readAlarm() >= 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE)
-            return RatState.DEFEND;
         if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT)
             return RatState.FIGHT;
+        if (Global.readAlarm() >= 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < DEFENSE_RANGE)
+            return RatState.DEFEND;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS && behavior != Behavior.GATHERING_RAT)
             return RatState.BAIT;
         if ((
@@ -335,6 +335,7 @@ public class BabyRat extends Creature {
     private void assassinateState() throws GameActionException {
         updateRushLocation();
         if (rushLocation != null) nav.bugNav(mapData, rushLocation);
+        rc.squeak(41111);
     }
 
     MapInfo relayCheeseMineInfo = null;
