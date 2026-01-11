@@ -37,10 +37,14 @@ public class RatKing extends Creature {
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
 
-        if (cats.length > 0) {
+        if (threatTracker.getDangerLevelEnemies() >= 1.0 || rc.getHealth() <= 400) {
+            Global.writeAlarm(rc, 2);
+        }
+        else if (cats.length > 0) {
             runAwayFromCats();
             Global.writeAlarm(rc, 1);
-        } else {
+        } 
+        else {
             Global.writeAlarm(rc, 0);
         }
 
