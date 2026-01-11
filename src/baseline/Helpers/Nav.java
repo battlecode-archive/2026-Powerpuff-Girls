@@ -27,20 +27,24 @@ public class Nav {
     }
     
     public void bugNav(MapData mapData, MapLocation loc) throws GameActionException {
-        bugNavImpl(mapData, loc, true, 0);
+        bugNavImpl(mapData, loc, true, 0, 1);
     }
 
     public void oppositeBugNav(MapData mapData, MapLocation loc) throws GameActionException {
         Direction away = dirTo(loc).opposite();
         MapLocation targetLoc = rc.getLocation().add(away).add(away).add(away);
-        bugNavImpl(mapData, targetLoc, false, 0);
+        bugNavImpl(mapData, targetLoc, false, 0, 1);
     }
 
     public void baitBugNav(MapData mapData, MapLocation loc) throws GameActionException {
-        bugNavImpl(mapData, loc, true, 1);
+        bugNavImpl(mapData, loc, true, 1, 1);
     }
 
-    private void bugNavImpl(MapData mapData, MapLocation loc, boolean unclump, int badTileType) throws GameActionException {
+    public void directBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        bugNavImpl(mapData, loc, true, 0, 0);
+    }
+
+    private void bugNavImpl(MapData mapData, MapLocation loc, boolean unclump, int badTileType, int moveType) throws GameActionException {
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
 
         if(!rc.isMovementReady()){
@@ -99,7 +103,7 @@ public class Nav {
                 if (rc.canRemoveDirt(rc.getLocation().add(bestDir))) {
                     rc.removeDirt(rc.getLocation().add(bestDir));
                 }
-                simpleMove(bestDir);
+                typeMove(moveType, bestDir);
                 return;
             }
 
@@ -111,7 +115,7 @@ public class Nav {
             locCheck = rc.getLocation().add(dirToTarget.rotateRight());
             boolean checkRightRobot = rc.onTheMap(locCheck) && rc.canSenseRobotAtLocation(locCheck);
             if(Creature.allies.length >= 2 || (checkFrontRobot && checkLeftRobot && checkRightRobot)){
-                fuzzyMove(dirToTarget.opposite());
+                fuzzyMove(moveType, dirToTarget.opposite());
                 return;
             }
 
@@ -133,7 +137,7 @@ public class Nav {
                     bugStackIndex++;
                 } else {
 //                    debugString.append("Wall Following ");
-                    simpleMove(dir);
+                    typeMove(moveType, dir);
                     return;
                 }
                 dir = dir.rotateRight();
@@ -152,7 +156,7 @@ public class Nav {
                     bugStackIndex++;
                 } else {
 //                    debugString.append("Wall Following ");
-                    simpleMove(dir);;
+                    typeMove(moveType, dir);;
                     return;
                 }
                 dir = dir.rotateLeft();
@@ -160,18 +164,23 @@ public class Nav {
         }
     };
 
-    public void fuzzyMove(Direction dir) throws GameActionException {
+    public void fuzzyMove(int moveType, Direction dir) throws GameActionException {
         for(Direction d: fuzzyDirs(dir)){
-            simpleMove(d);
+            typeMove(moveType, d);
         }
     }
 
-    public void fuzzyMove(MapLocation loc) throws GameActionException{
-        fuzzyMove(dirTo(loc));
+    public void fuzzyMove(int moveType, MapLocation loc) throws GameActionException{
+        fuzzyMove(moveType, dirTo(loc));
+    }
+
+    public void typeMove(int type, Direction d) throws GameActionException {
+        if (type == 0) simpleMove(d);
+        if (type == 1) strafeMove(d);
     }
 
     private boolean turnRight = true;
-    public void simpleMove(Direction d) throws GameActionException {
+    public void strafeMove(Direction d) throws GameActionException {
         Direction currDir = rc.getDirection();
         if (rc.canMove(d)) {
             if (rc.canTurn()) {
@@ -188,6 +197,13 @@ public class Nav {
                 rc.move(d);
             }
         }
+    }
+
+    public void simpleMove(Direction d) throws GameActionException {
+        if (rc.canTurn() && rc.getDirection() != d) {
+            rc.turn(d);
+        }
+        if (rc.canMove(d)) rc.move(d);
     }
 
     public Direction[] fuzzyDirs(Direction dir) throws GameActionException{

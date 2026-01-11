@@ -12,7 +12,7 @@ public class RatKing extends Creature {
     // 110 is about 40 rats
     int MAX_COST_CAP;
     static final int LOW_MAX_COST_CAP = 35;
-    static final int HIGH_MAX_COST_CAP = 45;
+    static final int HIGH_MAX_COST_CAP = 50;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
@@ -207,6 +207,7 @@ public class RatKing extends Creature {
             }
         }
     }
+
     private void placeRatTrap(Direction d) throws GameActionException {
         MapLocation center = rc.getLocation().add(d).add(d);
         MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
@@ -221,6 +222,7 @@ public class RatKing extends Creature {
             rc.placeRatTrap(right);
         }
     }
+
     private void placeCatTrap(Direction d) throws GameActionException {
         MapLocation center = rc.getLocation().add(d).add(d);
         // MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
