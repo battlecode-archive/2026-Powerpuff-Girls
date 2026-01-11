@@ -9,8 +9,7 @@ import baseline.Utils.RNG;
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
-    int MAX_FIGHTING_RAT_CHEESE = 30;
-    int MAX_GATHER_RAT_CHEESE = 30;
+    int MAX_GATHER_RAT_CHEESE = 20;
     int TRAP_CHANCE = 2;
     int BAIT_TURN;
     int BAIT_MAX_TURNS = 6;
@@ -141,12 +140,11 @@ public class BabyRat extends Creature {
 
 
     private RatState determineState() throws GameActionException {
-        if (enemies.length == 0 && rc.canThrowRat()) {
+        if (enemies.length == 0 && rc.canThrowRat()) 
             rc.throwRat();
-        }
-        if (behavior == Behavior.FIGHTING_RAT)
-            return fightingRatStates();
-        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
+        if (enemies.length > 0 && behavior != Behavior.GATHERING_RAT) 
+            return RatState.FIGHT;
+        if (Global.readAlarm() == 2 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16 && rc.isActionReady())
             return RatState.TRAP;
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
@@ -186,7 +184,6 @@ public class BabyRat extends Creature {
                 return gatheringRatStates();
             }
             default -> throw new IllegalArgumentException("Unexpected value: " + state);
-
         }      
     }
 
@@ -204,9 +201,6 @@ public class BabyRat extends Creature {
             if (closestCheese == null) {
                 return RatState.FIGHT;
             }
-        }
-        if (closestCheese != null) {
-            return RatState.GATHER;
         }
         return RatState.EXPLORE;
     }
@@ -229,13 +223,14 @@ public class BabyRat extends Creature {
     }
 
     private RatState gatheringRatStates() throws GameActionException {
+        updateCheeseVariables();
         if (enemies.length != 0) {
-            updateCheeseVariables();
-            if (closestCheese != null && rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation()) <= rc.getLocation().distanceSquaredTo(closestRat())) {
-
-            }
-            else if (closestRatInfo().type == UnitType.RAT_KING)
-                return RatState.FIGHT;
+            if (
+                closestCheese != null &&
+                closestRatInfo().type == UnitType.RAT_KING && 
+                rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation()) > rc.getLocation().distanceSquaredTo(closestRat())
+            ) 
+            return RatState.FIGHT;
         }
 
         if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
@@ -352,6 +347,8 @@ public class BabyRat extends Creature {
             Combat.doAction(rc);
         }
     }
+
+    /*
     private void fightState() throws GameActionException {
         // enemy 
         // attack closest enemy
@@ -404,6 +401,7 @@ public class BabyRat extends Creature {
                 nav.bugNav(mapData, enemyRatLocation);
         }
     }
+    */
 
     // move forward and look for king
     private void trackState() throws GameActionException{
@@ -454,9 +452,10 @@ public class BabyRat extends Creature {
                 if (rc.canPlaceRatTrap(target)) {
                     rc.placeRatTrap(target);
                     return;
+                }
+                nav.bugNav(mapData, closestRat.getLocation());
             }
-            nav.bugNav(mapData, closestRat.getLocation());
-        }
+        } else {
 
         }
     }
