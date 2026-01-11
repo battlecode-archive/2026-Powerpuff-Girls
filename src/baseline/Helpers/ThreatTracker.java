@@ -55,6 +55,10 @@ public class ThreatTracker {
         return dangerLevelCats;
     }
 
+    public int getDangerLevelEnemies() {
+        return dangerLevelEnemies;
+    }
+
     public int getSafetyLevel() {
         return safetyLevel;
     }
