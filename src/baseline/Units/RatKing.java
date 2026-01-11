@@ -40,7 +40,7 @@ public class RatKing extends Creature {
         Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
 
-        if (cats.length > 1) {
+        if (cats.length > 0) {
             runAwayFromCats();
             Global.writeAlarm(rc, 1);
         } else {
@@ -48,10 +48,6 @@ public class RatKing extends Creature {
         }
 
         // if (canSummon()) summonRatKing(15, 15);
-
-        communicate();
-        for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
-        
         switch (state) {
             case SPAWN -> {
                 manageSpawning();
@@ -60,6 +56,9 @@ public class RatKing extends Creature {
                 manageSpawning();
             }
         }
+
+        communicate();
+        for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
     }
 
     private void communicate() {

@@ -244,12 +244,12 @@ public class Nav {
         return score;
     }
 
-    public boolean badTile(MapLocation loc, int condition) {
+    public boolean badTile(MapLocation loc, int condition) throws GameActionException {
         if (condition == 1) {
+            if (Global.readRatKingLoc(0).isWithinDistanceSquared(loc, 20)) return false;
             if (Creature.enemies.length > Creature.allies.length) return true;
             if (Creature.allies.length > 2) return false;
             if (Creature.cats.length > 0) return false;
-            return true;
         }
         return false;
     }

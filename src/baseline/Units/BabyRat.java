@@ -27,6 +27,16 @@ public class BabyRat extends Creature {
 
     int SQUEAK_DISTANCE_SQUARED = 16;
 
+    private enum Behavior {
+        FIGHTING_RAT,
+        GATHERING_RAT,
+        EXPLORING_RAT,
+        ASSASIN_RAT
+    };
+    Behavior[] behaviorArr = Behavior.values();
+
+    public Behavior behavior;
+
     public BabyRat(RobotController robot) throws GameActionException {
         super(robot);
         Global.updateGlobalArray(rc);
@@ -36,6 +46,8 @@ public class BabyRat extends Creature {
 
         possibleKingLocations = mapData.possibleReflections(Global.readRatKingLoc(0));
         spawnRound = rc.getRoundNum();
+
+        determineBehavior();
     }
 
     private void startTurn() throws GameActionException {
@@ -60,7 +72,7 @@ public class BabyRat extends Creature {
 
         prevState = state;
         state = determineState();
-        //nav.indirectBugNav(mapData, new MapLocation(8, 6));
+
         switch (state) {
             case RatState.EXPLORE -> {
                 rc.setIndicatorString("EXPLORE");
@@ -108,12 +120,27 @@ public class BabyRat extends Creature {
         mapData.updateSymmmetry(rc, mapInfos);
     }
 
+    private void determineBehavior() {
+        int rand = RNG.rng.nextInt(100);
+        if (rand < 15) behavior = Behavior.FIGHTING_RAT;
+        else if (rand < 45) behavior = Behavior.ASSASIN_RAT;
+        else if (rand < 70) behavior = Behavior.EXPLORING_RAT;
+        else behavior = Behavior.GATHERING_RAT;
+    }
+
+    private void reevaluateBehavior(Behavior exclude) throws GameActionException {
+        while (behavior == exclude) { determineBehavior(); }
+        turn();
+    }
+
+
     private RatState determineState() throws GameActionException {
         if (state == RatState.BAIT && rc.getRoundNum() - BAIT_TURN < BAIT_MAX_TURNS)
             return RatState.BAIT;
         if (
             ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
-            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16)
+            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
+            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
         ) {
             BAIT_TURN = rc.getRoundNum();
             return RatState.BAIT;
@@ -132,11 +159,22 @@ public class BabyRat extends Creature {
             return RatState.TRACK;
         }
 
-        int remainder = rc.getID() % 100;
-        if (remainder < 10) return fightingRatStates();
-        else if (remainder < 30) return assassinRatStates();
-        else if (remainder < 70) return exploringRatStates();
-        return gatheringRatStates();        
+        switch (behavior) {
+            case Behavior.FIGHTING_RAT -> {
+                return fightingRatStates();
+            }
+            case Behavior.ASSASIN_RAT -> {
+                return assassinRatStates();
+            }
+            case Behavior.EXPLORING_RAT -> {
+                return exploringRatStates();
+            }
+            case Behavior.GATHERING_RAT -> {
+                return gatheringRatStates();
+            }
+            default -> throw new IllegalArgumentException("Unexpected value: " + state);
+
+        }      
     }
 
     /*
@@ -186,15 +224,22 @@ public class BabyRat extends Creature {
             else if (closestRatInfo().type == UnitType.RAT_KING)
                 return RatState.FIGHT;
         }
+
         if (rc.getRawCheese() > MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
         // if (canSacrifice()) return RatState.SACRIFICE;
-        if (closestCheese == null) {
-            if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
-            if (targetCheeseMine == null) return exploringRatStates();
-            return RatState.CHEESE_MINE;
-        } else {
+        if (closestCheese != null) {
             return RatState.GATHER;
         }
+
+        if (targetCheeseMine != null) {
+            if (rc.canSenseLocation(targetCheeseMine) && threatTracker.getSafetyLevel() >= 2) {
+                reevaluateBehavior(Behavior.GATHERING_RAT);
+            }
+        }
+
+        if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
+        if (targetCheeseMine == null) return exploringRatStates();
+        return RatState.CHEESE_MINE;
     }
 
     private RatState assassinRatStates() throws GameActionException {
