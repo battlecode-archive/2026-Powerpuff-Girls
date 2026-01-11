@@ -50,7 +50,7 @@ public class RatKing extends Creature {
         // if (canSummon()) summonRatKing(15, 15);
 
         communicate();
-        for (Message message: messages) Comms.parseMessage(rc, message.getBytes());
+        for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
         
         switch (state) {
             case SPAWN -> {

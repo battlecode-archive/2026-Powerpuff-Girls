@@ -21,7 +21,7 @@ public class Comms {
         rc.squeak(message);
     }
 
-    public static void parseMessage(RobotController rc, int msg) throws GameActionException {
+    public static void ratKingParse(RobotController rc, int msg) throws GameActionException {
         String decoded_message = Encoder.Decode(msg);
         String[] parts = decoded_message.split("\\.");
         int type = Integer.parseInt(parts[0]);
