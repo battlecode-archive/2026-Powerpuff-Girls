@@ -22,11 +22,9 @@ public class Comms {
     }
 
     public static void ratKingParse(RobotController rc, int msg) throws GameActionException {
-        String decoded_message = Encoder.Decode(msg);
-        String[] parts = decoded_message.split("\\.");
-        int type = Integer.parseInt(parts[0]);
-        int x = Integer.parseInt(parts[1]);
-        int y = Integer.parseInt(parts[2]);
+        int type = Encoder.getType(msg);
+        int x = Encoder.getX(msg);
+        int y = Encoder.getY(msg);
 
         if (type == CHEESE_MINE_VALUE) {
             MapLocation[] cheeseMineLocs = Global.readCheeseMineLocations();
