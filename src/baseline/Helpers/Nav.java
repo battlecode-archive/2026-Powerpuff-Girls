@@ -178,7 +178,7 @@ public class Nav {
         if (rc.canMove(d)) {
             if (rc.canTurn()) {
                 if (currDir == d) {
-                    Direction turnDir = (turnRight) ? d.rotateRight().rotateRight() : d.rotateLeft().rotateLeft();
+                    Direction turnDir = (turnRight) ? d.rotateRight() : d.rotateLeft();
                     rc.move(d);
                     rc.turn(turnDir);
                     turnRight = !turnRight;

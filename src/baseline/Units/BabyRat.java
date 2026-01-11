@@ -9,7 +9,7 @@ import baseline.Utils.RNG;
 import battlecode.common.*;
 
 public class BabyRat extends Creature {
-    int MAX_GATHER_RAT_CHEESE = 20;
+    int MAX_GATHER_RAT_CHEESE = 40;
     int TRAP_CHANCE = 2;
     int BAIT_TURN;
     int BAIT_MAX_TURNS = 6;
@@ -17,6 +17,7 @@ public class BabyRat extends Creature {
     MapLocation cheeseMineRelayLoc = null;
 
     MapLocation targetCheeseMine = null;
+    MapInfo[] cheeseInVision= null;
     MapInfo closestCheese = null;
     
     int globalArraySymmetry = 7;
@@ -226,35 +227,29 @@ public class BabyRat extends Creature {
 
     private RatState gatheringRatStates() throws GameActionException {
         updateCheeseVariables();
-        int localCheese = rc.getRawCheese();
-        if (localCheese >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-
-        if (enemies.length != 0) {
-            if (
-                closestCheese != null &&
-                closestRatInfo().type == UnitType.RAT_KING && 
-                rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation()) > rc.getLocation().distanceSquaredTo(closestRat())
-            ) 
+        RobotInfo er = closestRatInfo();
+        if (er != null && er.getType() == UnitType.RAT_KING)
             return RatState.FIGHT;
-        }
-        else if (localCheese >= 10 && closestCheese == null) return RatState.DELIVER;
-
-<<<<<<< HEAD
-=======
-        if (rc.getRawCheese() >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        // if (canSacrifice()) return RatState.SACRIFICE;
->>>>>>> 4562660e841b2462254f24ca7b6799da4e6cec99
-        if (closestCheese != null) {
-            return RatState.GATHER;
-        }
-
+        // local cheese on rat
+        int localCheese = rc.getRawCheese();
+        // if equal or more than cheese limit, always deliver cheese back to king
+        if (localCheese >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
+        // if there are enemies
+        if (enemies.length != 0)
+            return RatState.FIGHT;
+        // if cheese in vision, gather the cheese
+        if (cheeseInVision.length != 0) return RatState.GATHER;
+        // if more than 10 cheese and no cheese in sight, deliver cheese back to king
+        else if (localCheese >= 20 && closestCheese == null) return RatState.DELIVER;
+        // if cheese mine has no cheese around it
         if (targetCheeseMine != null) {
-            if (rc.canSenseLocation(targetCheeseMine) && threatTracker.getSafetyLevel() >= 3) {
+            if (rc.canSenseLocation(targetCheeseMine) && closestCheese == null) {
                 targetCheeseMine = null;
             }
         }
-
+        // if no target cheese mine
         if (targetCheeseMine == null) targetCheeseMine = randomCheeseMine();
+        // if no cheese mines discovered, go explore
         if (targetCheeseMine == null) return exploringRatStates();
         return RatState.CHEESE_MINE;
     }
@@ -548,14 +543,24 @@ public class BabyRat extends Creature {
     private void updateCheeseVariables() throws GameActionException {
         closestCheese = null;
         MapLocation org = rc.getLocation();
-
+        int cheeseNum = 0;
         for (MapInfo mapInfo : mapInfos) {
+            if (mapInfo.getCheeseAmount() > 0)
+                cheeseNum ++;
             if (mapInfo.hasCheeseMine()) updateCheeseMineRelayLoc(mapInfo.getMapLocation());
             if (closestCheese == null && mapInfo.getCheeseAmount() != 0) {
                 closestCheese = mapInfo;
             }
             else if (mapInfo.getCheeseAmount() != 0 && org.distanceSquaredTo(closestCheese.getMapLocation()) > org.distanceSquaredTo(mapInfo.getMapLocation()))
                 closestCheese = mapInfo;
+        }
+        cheeseInVision = new MapInfo[cheeseNum];
+        int j = 0;
+        for (int i = 0; i < mapInfos.length; i ++) {
+            if (mapInfos[i].getCheeseAmount() != 0) {
+                cheeseInVision[j] = mapInfos[i];
+                j ++;
+            }
         }
     }
 
