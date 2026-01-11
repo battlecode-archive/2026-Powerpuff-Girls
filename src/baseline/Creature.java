@@ -35,6 +35,7 @@ abstract public class Creature {
     protected MapData mapData;
     protected Nav nav;
     protected Team team;
+    protected ThreatTracker threatTracker;
 
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
@@ -44,6 +45,7 @@ abstract public class Creature {
         explore = new Explore(rc, mapData);
         nav = new Nav(rc);
         team = rc.getTeam();
+        threatTracker = new ThreatTracker(rc);
     }
 
     protected void senseNearby() throws GameActionException {
@@ -52,6 +54,7 @@ abstract public class Creature {
         allies = rc.senseNearbyRobots(-1, team);
         enemies = rc.senseNearbyRobots(-1, team.opponent());
         cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        threatTracker.update(enemies, cats);
     }
 
     abstract public void turn() throws GameActionException;

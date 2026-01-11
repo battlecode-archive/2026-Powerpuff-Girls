@@ -27,9 +27,22 @@ public class Nav {
         this.rc = rc;
         RIGHT = rc.getID() % 2 == 0;
     }
-
-    // AVOIDS CLUMPING
+    
     public void bugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        bugNavImpl(mapData, loc, true, 0);
+    }
+
+    public void oppositeBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        Direction away = dirTo(loc).opposite();
+        MapLocation targetLoc = rc.getLocation().add(away).add(away).add(away);
+        bugNavImpl(mapData, targetLoc, false, 0);
+    }
+
+    public void baitBugNav(MapData mapData, MapLocation loc) throws GameActionException {
+        bugNavImpl(mapData, loc, true, 1);
+    }
+
+    private void bugNavImpl(MapData mapData, MapLocation loc, boolean unclump, int badTileType) throws GameActionException {
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
 
         if(!rc.isMovementReady()){
@@ -48,7 +61,7 @@ public class Nav {
         }
 
         // pop directions off of the stack
-        while(bugStackIndex != 0 && (rc.canMove(bugStack[bugStackIndex-1]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-1])) || (bugStackIndex > 1 && rc.canMove(bugStack[bugStackIndex-2]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-2])) && !rc.getLocation().add(bugStack[bugStackIndex-2]).equals(lastLocation)))){
+        while(bugStackIndex != 0 && (rc.canMove(bugStack[bugStackIndex-1]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-1]), badTileType) || (bugStackIndex > 1 && rc.canMove(bugStack[bugStackIndex-2]) && !badTile(rc.getLocation().add(bugStack[bugStackIndex-2]), badTileType) && !rc.getLocation().add(bugStack[bugStackIndex-2]).equals(lastLocation)))){
             bugStackIndex--;
         }
 
@@ -112,7 +125,7 @@ public class Nav {
         if(RIGHT) {
             Direction dir = bugStack[bugStackIndex - 1].rotateRight();
             for (int i = 0; i < 8; i++) {
-                if (!rc.canMove(dir) || badTile(rc.getLocation().add(dir))) {
+                if (!rc.canMove(dir) || badTile(rc.getLocation().add(dir), badTileType)) {
                     if(!rc.onTheMap(rc.getLocation().add(dir))){
                         bugStack = new Direction[MAX_STACK_SIZE];
                         bugStackIndex = 0;
@@ -131,7 +144,7 @@ public class Nav {
         }else{
             Direction dir = bugStack[bugStackIndex - 1].rotateLeft();
             for (int i = 0; i < 8; i++) {
-                if (!rc.canMove(dir) || badTile(rc.getLocation().add(dir))) {
+                if (!rc.canMove(dir) || badTile(rc.getLocation().add(dir), badTileType)) {
                     if(!rc.onTheMap(rc.getLocation().add(dir))){
                         bugStack = new Direction[MAX_STACK_SIZE];
                         bugStackIndex = 0;
@@ -149,12 +162,6 @@ public class Nav {
             }
         }
     };
-
-    public void oppositeBugNav(MapData mapData, MapLocation loc) throws GameActionException {
-        Direction away = dirTo(loc).opposite();
-        MapLocation targetLoc = rc.getLocation().add(away).add(away).add(away);
-        bugNav(mapData, targetLoc);
-    }
 
     public void fuzzyMove(Direction dir) throws GameActionException {
         for(Direction d: fuzzyDirs(dir)){
@@ -208,14 +215,14 @@ public class Nav {
     }
 
     public boolean reachableFrom(MapData mapData, MapLocation loc, MapLocation target) throws GameActionException {
-        MapInfo targetInfo = mapData.mapInfos[target.x][target.y];
+        MapInfo targetInfo = mapData.getMapInfo(target);
         if (targetInfo == null || targetInfo.isWall()) {
             return false;
         }
         MapLocation checkLoc = loc;
         while(!checkLoc.equals(target)){
-            MapInfo info = mapData.mapInfos[checkLoc.x][checkLoc.y];
-            if(!rc.onTheMap(checkLoc) || (info == null || mapData.mapInfos[checkLoc.x][checkLoc.y].isWall())){
+            MapInfo info = mapData.getMapInfo(checkLoc);
+            if(!rc.onTheMap(checkLoc) || (info == null || info.isWall())){
                 return false;
             }
             checkLoc = checkLoc.add(checkLoc.directionTo(target));
@@ -237,10 +244,15 @@ public class Nav {
         return score;
     }
 
-    public boolean badTile(MapLocation loc) {
+    public boolean badTile(MapLocation loc, int condition) {
+        if (condition == 1) {
+            if (Creature.enemies.length > Creature.allies.length) return true;
+            if (Creature.allies.length > 2) return false;
+            if (Creature.cats.length > 0) return false;
+            return true;
+        }
         return false;
     }
-
 
     private enum Wall {
         LEFT,

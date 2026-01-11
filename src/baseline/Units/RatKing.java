@@ -1,8 +1,11 @@
 package baseline.Units;
+import java.util.Arrays;
+
 import baseline.Creature;
 import battlecode.common.*;
 import baseline.Helpers.Comms;
-import baseline.Utils.Encoder;
+import baseline.Helpers.Global;
+import baseline.Utils.RNG;
 
 public class RatKing extends Creature {
     // ADJUSTABLE VARIABLES
@@ -23,29 +26,35 @@ public class RatKing extends Creature {
 
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 1) Comms.initGlobalArray(rc);
-        ratKingIdx = Comms.addRatKings(robot, rc.getLocation().x, rc.getLocation().y);
-        System.out.println(ratKingIdx);
+        if (rc.getRoundNum() == 1) Global.initializeGlobalArray(rc);
+        Global.updateGlobalArray(rc);
+        ratKingIdx = Global.addRatKing(robot, rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
     }
 
     @Override
     public void turn() throws GameActionException {
-        System.out.println(Comms.readSymmetry(rc));
+        // System.out.println(Arrays.toString(Global.globalArray));
+        Global.updateGlobalArray(rc);
 
-        Comms.editPair(rc, ratKingIdx, rc.getLocation().x, rc.getLocation().y);
+        Global.editRatKingLoc(rc, ratKingIdx, rc.getLocation());
         senseNearby();
-        boolean running = runAwayFromCats();
+
+        if (cats.length > 1) {
+            runAwayFromCats();
+            Global.writeAlarm(rc, 1);
+        } else {
+            Global.writeAlarm(rc, 0);
+        }
 
         // if (canSummon()) summonRatKing(15, 15);
 
         communicate();
-        for (Message message: messages) addLocation(message.getBytes());
+        for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
         
         switch (state) {
             case SPAWN -> {
-                if (!running)
-                    manageSpawning();
+                manageSpawning();
             }
             default -> {
                 manageSpawning();
@@ -53,9 +62,6 @@ public class RatKing extends Creature {
         }
     }
 
-    public void addLocation(int coords) throws GameActionException {
-        Comms.addToGlobalArray(rc, coords);
-    }
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
     }
@@ -70,45 +76,57 @@ public class RatKing extends Creature {
         boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
 
         if (rc.isActionReady() && wealthyEnough && armyNotTooBig) {
-            MapLocation myCenter = rc.getLocation();
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    if (Math.abs(dx) != 2 && Math.abs(dy) != 2) {
-                        continue;
-                    }
+            MapLocation myLoc = rc.getLocation();
+            MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
+            Direction toCenter = myLoc.directionTo(center);
 
-                    MapLocation spawnLoc = myCenter.translate(dx, dy);
-                    
-                    if (rc.canBuildRat(spawnLoc)) {
-                        rc.buildRat(spawnLoc);
-                        return;
-                    }
+            // Define our two groups
+            Direction[] frontZone = {toCenter, toCenter.rotateLeft(), toCenter.rotateRight()};
+            Direction[] backZone = {toCenter.opposite(), toCenter.rotateLeft().rotateLeft(), 
+                                    toCenter.rotateRight().rotateRight(), toCenter.opposite().rotateLeft(), 
+                                    toCenter.opposite().rotateRight()};
+
+            Direction[] chosenGroup;
+
+            if (Math.random() < 0.7) {
+                chosenGroup = frontZone;
+            } else {
+                chosenGroup = backZone;
+            }
+
+            // 2. Try directions in the chosen group randomly
+            // We use a simple loop to find the first valid spot in our preferred group
+            int startIndex = (int)(Math.random() * chosenGroup.length);
+            for (int i = 0; i < chosenGroup.length; i++) {
+                Direction dir = chosenGroup[(startIndex + i) % chosenGroup.length];
+                MapLocation spawnLoc = myLoc.add(dir).add(dir); // Convert direction to location
+                
+                if (rc.canBuildRat(spawnLoc)) { // Battlecode check often uses Dir
+                    rc.buildRat(spawnLoc);
+                    break; // Exit once spawned
                 }
             }
         }
     }
     
-    private boolean runAwayFromCats() throws GameActionException {
-        if (cats.length > 0) {
-            spawnBaitRat();
-            RobotInfo closestCat = null;
-            int closestDist = Integer.MAX_VALUE;
-            for (RobotInfo cat : cats) {
-                int dist = rc.getLocation().distanceSquaredTo(cat.location);
-                if (dist < closestDist) {
-                    closestDist = dist;
-                    closestCat = cat;
-                }
+    private void runAwayFromCats() throws GameActionException {
+        spawnBaitRat();
+        RobotInfo closestCat = null;
+        int closestDist = Integer.MAX_VALUE;
+        for (RobotInfo cat : cats) {
+            int dist = rc.getLocation().distanceSquaredTo(cat.location);
+            if (dist < closestDist) {
+                closestDist = dist;
+                closestCat = cat;
             }
-            if (closestCat != null) {
-                nav.oppositeBugNav(mapData, closestCat.getLocation());
-            }
-            return true;
-        } return false;
+        }
+        if (closestCat != null) {
+            nav.oppositeBugNav(mapData, closestCat.getLocation());
+        }
     }
 
     private boolean canSummon() throws GameActionException {
-        int[] summonLocInts = Comms.readSummonLoc(rc);
+        int[] summonLocInts = Global.readSummonInts();
         return (summonLocInts[0] == 1023 && summonLocInts[1] == 1023);
     }
 
@@ -116,7 +134,7 @@ public class RatKing extends Creature {
         int summonAtRatCount = 30;
         int ratCount = (rc.getCurrentRatCost() - 10) / 10 * 4;
         if (ratCount >= summonAtRatCount) {
-            Comms.writeToSummon(rc, x, y);
+            Global.writeToSummon(rc, x, y);
         }
     }
 
@@ -132,7 +150,7 @@ public class RatKing extends Creature {
             rc.turn(rc.getLocation().directionTo(catLoc));
             Direction d = rc.getLocation().directionTo(catLoc);
             d = d.rotateRight();
-            System.out.println(rc.getLocation().add(d).add(d));
+            // System.out.println(rc.getLocation().add(d).add(d));
             if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
                 rc.buildRat(rc.getLocation().add(d).add(d));
                 lastSpawnedBait = rc.getRoundNum();
