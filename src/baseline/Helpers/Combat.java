@@ -80,7 +80,7 @@ public class Combat {
             }
         }
         // for if lowestEnemy is null
-        if (rc.getGlobalCheese() > 750) {
+        if (rc.getGlobalCheese() > 300) {
             int placeTrap = RNG.rng.nextInt(2);
             if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && lowestEnemy == null) {
                 if (placeTrap == 0)
