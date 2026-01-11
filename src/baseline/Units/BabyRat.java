@@ -228,20 +228,22 @@ public class BabyRat extends Creature {
     private RatState gatheringRatStates() throws GameActionException {
         updateCheeseVariables();
         RobotInfo er = closestRatInfo();
-        if (er != null && er.getType() == UnitType.RAT_KING)
-            return RatState.FIGHT;
-        // local cheese on rat
         int localCheese = rc.getRawCheese();
-        // if equal or more than cheese limit, always deliver cheese back to king
+
+        if (er != null && er.getType() == UnitType.RAT_KING) {
+            return RatState.FIGHT;
+        }
         if (localCheese >= MAX_GATHER_RAT_CHEESE) return RatState.DELIVER;
-        // if there are enemies
+
         if (enemies.length != 0)
             return RatState.FIGHT;
-        // if cheese in vision, gather the cheese
-        if (cheeseInVision.length != 0) return RatState.GATHER;
-        // if more than 10 cheese and no cheese in sight, deliver cheese back to king
+
         else if (localCheese >= 20 && closestCheese == null) return RatState.DELIVER;
-        // if cheese mine has no cheese around it
+
+        if (closestCheese != null) {
+            return RatState.GATHER;
+        }
+
         if (targetCheeseMine != null) {
             if (rc.canSenseLocation(targetCheeseMine) && closestCheese == null) {
                 targetCheeseMine = null;
@@ -253,6 +255,7 @@ public class BabyRat extends Creature {
         if (targetCheeseMine == null) return exploringRatStates();
         return RatState.CHEESE_MINE;
     }
+
 
     private RatState assassinRatStates() throws GameActionException {
         if (enemies.length != 0) {
