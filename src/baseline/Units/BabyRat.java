@@ -287,6 +287,10 @@ public class BabyRat extends Creature {
 
 
     private RatState assassinRatStates() throws GameActionException {
+        if (rc.getRoundNum() - spawnRound == (int) ((float)rc.getMapWidth() * (float)rc.getMapWidth() * 0.005)) {
+            behavior = Behavior.EXPLORING_RAT;
+            return exploringRatStates();
+        }
         if (enemies.length != 0) {
             for (RobotInfo enemy : enemies) {
                 if (enemy.type == UnitType.RAT_KING) {

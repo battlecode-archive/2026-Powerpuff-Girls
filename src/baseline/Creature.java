@@ -37,9 +37,12 @@ abstract public class Creature {
     protected Team team;
     protected ThreatTracker threatTracker;
 
+    protected int spawnRound;
+
     public Creature(RobotController robot) throws GameActionException {
         rc = robot;
         RNG.init(rc.getID());
+        spawnRound = rc.getRoundNum();
         spawnLocation = rc.getLocation();
         mapData = new MapData(rc.getMapHeight(), rc.getMapWidth());
         explore = new Explore(rc, mapData);

@@ -7,7 +7,7 @@ import battlecode.common.RobotController;
 
 public class Explore {
     int ROUNDS_TO_REACH_TARGET = 40;
-    MapLocation[] sectors = new MapLocation[10];
+    MapLocation[] sectors = new MapLocation[9];
     MapData mapData;
 
     RobotController rc;
@@ -47,7 +47,6 @@ public class Explore {
         sectors[6] = new MapLocation(0, 0); // bottom left corner
         sectors[7] = new MapLocation(mapWidth/2, 0); // bottom middle edge
         sectors[8] = new MapLocation(mapWidth - 1, 0); // bottom right corner
-        sectors[9] = new MapLocation(sectorWidth + sectorWidth/2, sectorHeight + sectorHeight/2); // middle (unchanged)
     }
 
     private boolean changeTargetCondition() {
