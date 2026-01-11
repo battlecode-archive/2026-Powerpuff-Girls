@@ -80,10 +80,10 @@ public class Nav {
             int score3 = tileScore(mapData, rc.getLocation().add(dirToTarget.rotateRight()));
 
             // DO NOT DELETE jiggle if cardinal
-            if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
-                if(rc.getRoundNum()%4 < 2) score2++;
-                else score3++;
-            }
+            // if(dirToTarget.ordinal() % 2 == 0 && distTo(loc) > 50){
+            //     if(rc.getRoundNum()%4 < 2) score2++;
+            //     else score3++;
+            // }
             if((rc.canMove(dirToTarget) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget))) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
                 bestDir = dirToTarget;
                 bestScore = score1;
@@ -101,8 +101,7 @@ public class Nav {
                 if (rc.canRemoveDirt(rc.getLocation().add(bestDir))) {
                     rc.removeDirt(rc.getLocation().add(bestDir));
                 }
-                if (rc.canTurn(bestDir)) rc.turn(bestDir);
-                rc.move(bestDir);
+                simpleMove(bestDir);
                 return;
             }
 
@@ -173,12 +172,23 @@ public class Nav {
         fuzzyMove(dirTo(loc));
     }
 
+    private boolean turnRight = true;
     public void simpleMove(Direction d) throws GameActionException {
+        Direction currDir = rc.getDirection();
         if (rc.canMove(d)) {
-            if (rc.getDirection() != d) {
-                if (rc.canTurn()) rc.turn(d);
+            if (rc.canTurn()) {
+                if (currDir == d) {
+                    Direction turnDir = (turnRight) ? d.rotateRight().rotateRight() : d.rotateLeft().rotateLeft();
+                    rc.move(d);
+                    rc.turn(turnDir);
+                    turnRight = !turnRight;
+                } else {
+                    rc.turn(d);
+                    rc.move(d);
+                }
+            } else {
+                rc.move(d);
             }
-            rc.move(d);
         }
     }
 
