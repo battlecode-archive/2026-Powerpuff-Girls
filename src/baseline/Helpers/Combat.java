@@ -92,16 +92,14 @@ public class Combat {
         // }
 
         // if we can kill enemy rat with a bite buffed by 10 cheese // MAYBE JUST CHANGE THIS TO CARRYING THEM
-        else if (lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
+        else if (10 < lowestEnemy.getHealth() &&lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
             rc.attack(lowestEnemy.getLocation(), 10);
         }
         else if (rc.canCarryRat(lowestEnemy.getLocation())) {
             rc.carryRat(lowestEnemy.getLocation());
         }
         else {
-            if (rc.canAttack(lowestEnemy.getLocation(), 10))
-                rc.attack(lowestEnemy.getLocation(), 10);
-            else if (rc.canAttack(lowestEnemy.getLocation()))
+            if (rc.canAttack(lowestEnemy.getLocation()))
                 rc.attack(lowestEnemy.getLocation());
         }
     }
