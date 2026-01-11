@@ -71,35 +71,35 @@ public class RatKing extends Creature {
         boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
 
         if (rc.isActionReady() && wealthyEnough && armyNotTooBig) {
-            MapLocation myCenter = rc.getLocation();
-            MapLocation mapCenter = new MapLocation(mapData.mapWidth / 2, mapData.mapHeight / 2);
-            MapLocation bestSpawnLoc = null;
-            double bestScore = Double.NEGATIVE_INFINITY;
+            MapLocation myLoc = rc.getLocation();
+            MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
+            Direction toCenter = myLoc.directionTo(center);
 
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    if (Math.abs(dx) != 2 && Math.abs(dy) != 2) {
-                        continue;
-                    }
+            // Define our two groups
+            Direction[] frontZone = {toCenter, toCenter.rotateLeft(), toCenter.rotateRight()};
+            Direction[] backZone = {toCenter.opposite(), toCenter.rotateLeft().rotateLeft(), 
+                                    toCenter.rotateRight().rotateRight(), toCenter.opposite().rotateLeft(), 
+                                    toCenter.opposite().rotateRight()};
 
-                    MapLocation spawnLoc = myCenter.translate(dx, dy);
-                    
-                    if (rc.canBuildRat(spawnLoc)) {
-                        int distToCenter = spawnLoc.distanceSquaredTo(mapCenter);
-                        double score = -distToCenter;
-                        // increase constant to favor non-center spwans more
-                        score += RNG.rng.nextDouble() * 10;
+            Direction[] chosenGroup;
 
-                        if (score > bestScore) {
-                            bestScore = score;
-                            bestSpawnLoc = spawnLoc;
-                        }
-                    }
-                }
+            if (Math.random() < 0.7) {
+                chosenGroup = frontZone;
+            } else {
+                chosenGroup = backZone;
             }
-            if (bestSpawnLoc != null) {
-                rc.buildRat(bestSpawnLoc);
-                return;
+
+            // 2. Try directions in the chosen group randomly
+            // We use a simple loop to find the first valid spot in our preferred group
+            int startIndex = (int)(Math.random() * chosenGroup.length);
+            for (int i = 0; i < chosenGroup.length; i++) {
+                Direction dir = chosenGroup[(startIndex + i) % chosenGroup.length];
+                MapLocation spawnLoc = myLoc.add(dir).add(dir); // Convert direction to location
+                
+                if (rc.canBuildRat(spawnLoc)) { // Battlecode check often uses Dir
+                    rc.buildRat(spawnLoc);
+                    break; // Exit once spawned
+                }
             }
         }
     }
