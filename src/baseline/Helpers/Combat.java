@@ -77,16 +77,18 @@ public class Combat {
                 rc.throwRat();
             }
         }
+        if (lowestEnemy == null)
+            return;
         // if rat king is closest
-        else if (lowestEnemy.type == UnitType.RAT_KING) {
-            // attack edge of rat king, instead of center
-            System.out.println("ratking");
-            Direction dirRatKing = location.directionTo(lowestEnemy.getLocation());
-            if (rc.canAttack(lowestEnemy.getLocation().add(dirRatKing.opposite()))) {
-                System.out.println("can attack");
-                rc.attack(lowestEnemy.getLocation().add(dirRatKing.opposite()), 10);
-            }
-        }
+        
+        // else if (lowestEnemy.type == UnitType.RAT_KING) {
+        //     // attack edge of rat king, instead of center
+        //     Direction dirRatKing = location.directionTo(lowestEnemy.getLocation());
+        //     if (rc.canAttack(lowestEnemy.getLocation().add(dirRatKing.opposite()))) {
+        //         rc.attack(lowestEnemy.getLocation().add(dirRatKing.opposite()), 10);
+        //     }
+        // }
+
         // if we can kill enemy rat with a bite buffed by 10 cheese // MAYBE JUST CHANGE THIS TO CARRYING THEM
         else if (lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
             rc.attack(lowestEnemy.getLocation(), 10);
@@ -116,7 +118,6 @@ public class Combat {
             // Skip illegal moves EXCEPT center
             if (d != Direction.CENTER && !rc.canMove(d)) continue;
 
-            System.out.println(scores[i]);
             if (scores[i] > bestScore) {
                 bestScore = scores[i];
                 bestIdx = i;

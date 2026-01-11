@@ -185,7 +185,7 @@ public class BabyRat extends Creature {
 
     private RatState fightingRatStates() {
         if (enemies.length != 0 || rc.getCarrying() != null) {
-            if (closestCheese != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation())) {
+            if (closestCheese != null && closestRat() != null && rc.getLocation().distanceSquaredTo(closestRat()) <= rc.getLocation().distanceSquaredTo(closestCheese.getMapLocation())) {
                 return RatState.FIGHT;
             }
             if (closestCheese == null) {
@@ -314,9 +314,22 @@ public class BabyRat extends Creature {
         nav.bugNav(mapData, allyKingLoc);
     }
     private void enhancedFightState() throws GameActionException {
-        Combat.updateVariables(rc);
-        Combat.move(rc);
-        Combat.doAction(rc);
+        RobotInfo rb = closestRatInfo();
+        if (closestRatInfo().type == UnitType.RAT_KING) {
+            Direction dirRatKing = rc.getLocation().directionTo(rb.getLocation());
+            MapLocation ratKingAdj = rb.getLocation().add(dirRatKing.opposite());
+            if (rc.getLocation().isAdjacentTo(ratKingAdj)) {
+                if (rc.canAttack(ratKingAdj))
+                    rc.attack(ratKingAdj, 10);
+            }
+            else
+                nav.bugNav(mapData, rb.getLocation());
+        }
+        else {
+            Combat.updateVariables(rc);
+            Combat.move(rc);
+            Combat.doAction(rc);
+        }
     }
     private void fightState() throws GameActionException {
         // enemy 
