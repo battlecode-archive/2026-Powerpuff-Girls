@@ -263,10 +263,13 @@ public class Nav {
         if (info.isWall()) return -9999;
         if (info.isDirt()) {
             if (rc.getActionCooldownTurns() != 0) return -9999;
-            else score -= 5;
+            else score -= 2;
         }
         if (rc.canSenseLocation(loc)) {
             RobotInfo robot = rc.senseRobotAtLocation(loc);
+            if (Creature.cats.length > 0) {
+                score += loc.distanceSquaredTo(Creature.cats[0].getLocation()) * 2;
+            }
             if (robot != null && robot.type == UnitType.RAT_KING && robot.getTeam() == rc.getTeam()) score -= 3;
         }
         return score;

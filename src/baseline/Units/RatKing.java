@@ -12,14 +12,14 @@ public class RatKing extends Creature {
     // 110 is about 40 rats
     int MAX_COST_CAP;
     static final int LOW_MAX_COST_CAP = 35;
-    static final int HIGH_MAX_COST_CAP = 50;
+    static final int HIGH_MAX_COST_CAP = 62;
     // Constants from spec
     static final int KING_UPKEEP = 3;
 
     static final int SHARED_ARRAY_SLOTS = 64;
 
     public static final int LOW_CHEESE_THRESHOLD = 400;
-    public static final int HIGH_CHEESE_THRESHOLD = 2000;
+    public static final int HIGH_CHEESE_THRESHOLD = 1800;
 
     static int mineIdx = 10;
     Message[] messages;
