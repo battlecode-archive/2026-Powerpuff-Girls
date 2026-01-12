@@ -1,4 +1,4 @@
-package another.DataStructs;
+package previous.DataStructs;
 
 import battlecode.common.MapLocation;
 

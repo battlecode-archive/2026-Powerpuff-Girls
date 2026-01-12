@@ -45,7 +45,7 @@ public class RatKing extends Creature {
 
         senseNearby();
 
-        System.out.println(threatTracker.getDangerLevelEnemies());
+        // System.out.println(threatTracker.getDangerLevelEnemies());
 
         if (threatTracker.getDangerLevelEnemies() > 22) {
             MapLocation closestEnemyLoc = null;
@@ -56,9 +56,9 @@ public class RatKing extends Creature {
             }
             if (closestEnemyLoc != null) {
                 Direction toEnemy = rc.getLocation().directionTo(closestEnemyLoc);
-                System.out.println(toEnemy);
+                // System.out.println(toEnemy);
                 Global.writeAlarm(rc, 3 + toEnemy.getDirectionOrderNum());
-                System.out.println("ALARM " + Global.readAlarm());
+                // System.out.println("ALARM " + Global.readAlarm());
                 spawnRatInDefense(toEnemy);
             }
             else

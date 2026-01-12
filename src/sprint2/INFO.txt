@@ -1,0 +1,96 @@
+Behaviors are how BabyRats operate depending on the stage of the game (early, middle, late).
+These behaviors will change according to variables such as the global amount of cheese, amount of rounds in the game, and etc.
+These stages are yet to be defined so as of now, we will focus on early game behavior.
+
+Rat.java is the new Creature.java (so instead of calling Creature.rc, you can call Rat.rc which is much shorter)
+Both BabyRat and RatKing inherit from this.
+
+Three functions are stored here:
+    - start() is inherited and should always call super.start()
+    - turn() is overriden
+    - end() is overriden
+
+Use start for updates()
+
+Managers are classes that store an update() function and keep variables.
+These are separated from other files to make clear that they require updates every round.
+
+When implementing Managers, avoid empty update() functions that require access other managers as race conditions can occur.
+Whenever a race condition can possibly occur due to another manager failing to update first, force the manager to take a parameter when updating
+For example, update(MapLocation rushLoc) forces the coder to realize a rushLoc manager should be updated before this update runs.
+
+Utils are classes that have logic not tied with Battlecode. Things like encoder/decoder and an RNG helper.
+
+Helpers are the remaining classes that provide API interfaces that mostly return values. This should be the go to unless you really think
+you need a manager as it simplifies the process and prevents forgetting updates.
+
+For the early game behavior, we will use the following priority list
+1. DEFEND RAT KING (different combat style that prioritizes getting hits in (can still kite but has to attack as much as possible))
+2. COMBAT
+3. AVOID CAT / BAIT CAT
+4. GATHER / DELIVER CHEESE
+5. EXPLORE / LOOK FOR CHEESE
+
+Separate files can be implemented for the different steps and they can be called sequentially.
+See https://github.com/IvanGeffner/BC25/blob/master/basic45/Soldier.java as an example.
+
+Lots of existing code and logic can already be reused.
+
+When throwing, we can look for enemies and cats to throw towards.
+
+BABY RAT STRATEGIES
+
+Assassins are a good idea. 
+    However, they have to be coordinated.
+    An option we have is for us to create assasins in waves.
+    Every once in a while, when we can spawn multiple rats.
+    A slot in the global array set as the assassin flag will be set to true.
+    According to a random/definitive condition, we turn some rats into assassins.
+When the real symmetry is found, this becomes extremely viable. This fails against
+teams that setup a new rat king or move their rat king to another area.
+
+
+This ties in with the fact that
+Its much more cost-efficient for our rats to become aggressive when we have more cheese.
+    Spawning more rats with high cheese counts become expensive.
+    We can have rats bum rush the opponent and lower spawn costs to spawn more rats.
+
+When rats see a cat,
+    they should avoid moving to locations near that can for X amount of turns.
+
+Traps are good when used right.
+
+ASSUMING ROTATIONAL SYMMETRY IS THE FASTEST WAY TO DISCOVER ACTUAL SYMMETRY
+
+(NOT CONCRETE) It's possible to keep track of an estimate of how many rats have died.
+    Given that we have a good estimate of the amount of rats at anytime, we can
+    track whenever this cost goes up or down and accumulate the negative changes.
+    Not sure how useful this is but good to keep in mind.
+
+When cheese is low:
+    if only two or less cheese mines have been found, send more explorers
+    if three or more cheese mines have been found, focus cheese mines
+
+RAT KING STRATEGIES
+
+During defense, instead of immediately spawning rats,
+it should first count the amount of allies nearby.
+It can spawn one rat, but otherwise it should rely on its teammates more.
+
+Baby rats can be spawned by the rat king at any empty location directly adjacent to the rat king’s.
+The spawned baby rat’s initial facing direction will be the parent rat king’s current facing direction.
+When an enemy is detected, it should spawn a baby rat directly facing the enemy already.
+
+Rat king movement is a viable idea that can be played around with.
+
+We did not realize that...
+Rat Kings can place dirt in defense.
+Rat Kings can attack.
+Rat Kings can place traps.
+
+ADDITIONAL
+
+Baby rats cannot sense the square that they are on.
+If a rat trying to pick up cheese moved onto the cheese square before picking it up,
+it would fail.
+

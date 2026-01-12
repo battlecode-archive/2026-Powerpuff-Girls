@@ -1,9 +1,10 @@
-package another.Helpers;
+package sprint2.Helpers;
 
-import another.Utils.Encoder;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import sprint2.Managers.Global;
+import sprint2.Utils.Encoder;
 
 public class Comms {
     public static final int CHEESE_MINE_VALUE = 1;
@@ -31,12 +32,12 @@ public class Comms {
             for (MapLocation loc: cheeseMineLocs) {
                 if (loc.x == x && loc.y == y) return;
             }
-            Global.addCheeseMine(rc, x, y);
+            Global.addCheeseMine(x, y);
         } else if (type == SYMMETRY_VALUE) {
             int currSymm = Global.readSymmetry();
             if (currSymm != y) {
                 currSymm &= y;
-                Global.writeSymmetry(rc, currSymm);
+                Global.writeSymmetry(currSymm);
             }
         }
     }

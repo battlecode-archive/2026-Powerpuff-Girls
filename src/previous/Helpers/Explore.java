@@ -1,9 +1,8 @@
-package another.Helpers;
-
-import another.Utils.RNG;
+package previous.Helpers;
 
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import previous.Utils.RNG;
 
 public class Explore {
     int ROUNDS_TO_REACH_TARGET = 40;

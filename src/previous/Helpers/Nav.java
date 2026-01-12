@@ -1,8 +1,7 @@
-package another.Helpers;
+package previous.Helpers;
 
 import battlecode.common.*;
-
-import another.Creature;
+import previous.Creature;
 
 public class Nav {
     RobotController rc;

@@ -1,10 +1,9 @@
-package another.Units;
-
-import another.Creature;
-import another.Helpers.*;
-import another.Utils.RNG;
+package previous.Units;
 
 import battlecode.common.*;
+import previous.Creature;
+import previous.Helpers.*;
+import previous.Utils.RNG;
 
 public class BabyRat extends Creature {
     int MAX_GATHER_RAT_CHEESE = 40;
@@ -152,8 +151,8 @@ public class BabyRat extends Creature {
             return RatState.BAIT;
         if ((
             ((cats.length != 0 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 25) && rc.getRoundNum() - spawnRound < 2) ||
-            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 14) ||
-            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 14)
+            (Global.readAlarm() == 1 && rc.getLocation().distanceSquaredTo(allyKingLoc) < 16) ||
+            (cats.length > 0 && rc.getLocation().distanceSquaredTo(cats[0].getLocation()) < 16)
         ) && Behavior.GATHERING_RAT != behavior
         ){
             BAIT_TURN = rc.getRoundNum();
@@ -470,7 +469,7 @@ public class BabyRat extends Creature {
         // Direction known
         if (Global.readAlarm() > 2) {
             Direction d = DIRECTIONS[Global.readAlarm() - 3].rotateLeft().rotateLeft().rotateLeft();
-            System.out.println("RAT BABY " + d);
+            // System.out.println("RAT BABY " + d);
             MapLocation defLoc = allyKingLoc.add(d);
             if (rc.canTurn(nav.dirTo(defLoc))) rc.turn(nav.dirTo(defLoc));
             nav.bugNav(mapData, defLoc);

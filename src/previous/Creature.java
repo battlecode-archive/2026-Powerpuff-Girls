@@ -1,8 +1,8 @@
-package another;
+package previous;
 
 import battlecode.common.*;
-import another.Helpers.*;
-import another.Utils.RNG;
+import previous.Helpers.*;
+import previous.Utils.RNG;
 
 abstract public class Creature {
     public static RobotController rc;

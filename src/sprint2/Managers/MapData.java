@@ -1,47 +1,29 @@
-package another.Helpers;
+package sprint2.Managers;
 
 import battlecode.common.*;
+import sprint2.Rat;
 
 public class MapData {
-    public MapInfo[][] mapInfos;
-    public int mapWidth, mapHeight;
-    public int symmetry = 7;
-    // VERTICAL BIT || HORIZONTAL BIT || ROTATIONAL BIT
+    private static MapInfo[][] mapInfos;
+    public static int mapWidth, mapHeight;
 
-    public MapData(int mapHeight, int mapWidth) {
+    // VERTICAL BIT || HORIZONTAL BIT || ROTATIONAL BIT
+    public static int symmetry = 7;
+
+    public static void init() {
+        mapWidth = Rat.rc.getMapWidth();
+        mapHeight = Rat.rc.getMapHeight();
         mapInfos = new MapInfo[mapWidth][mapHeight];
-        this.mapWidth = mapWidth;
-        this.mapHeight = mapHeight;
     }
 
-    public void updateMapData(MapInfo[] sensedInfos) {
+    public static void update(MapInfo[] sensedInfos) throws GameActionException {
         for (MapInfo m: sensedInfos) {
             MapLocation loc = m.getMapLocation();
             mapInfos[loc.x][loc.y] = m;
         }
     }
 
-    public MapInfo getMapInfo(MapLocation loc) {
-        return mapInfos[loc.x][loc.y];
-    }
-
-    public MapLocation[] possibleReflections(MapLocation loc) {
-        int x = loc.x; int y = loc.y;
-        MapLocation[] res = new MapLocation[Integer.bitCount(symmetry)];
-        int idx = 0;
-        if ((symmetry & (1 << 0)) != 0) {
-            res[idx++] = new MapLocation(mapWidth - 1 - x, y);
-        }
-        if ((symmetry & (1 << 1)) != 0) {
-            res[idx++] = new MapLocation(x, mapHeight - 1 - y);
-        }
-        if ((symmetry & (1 << 2)) != 0) {
-            res[idx++] = new MapLocation(mapWidth - 1 - x, mapHeight - 1 - y);
-        }
-        return res;
-    }
-
-    public void updateSymmmetry(RobotController rc, MapInfo[] mapInfos) {
+    public static void updateSymmmetry(MapInfo[] mapInfos) {
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) return;
 
         if ((symmetry & (1 << 0)) != 0) {
@@ -64,33 +46,56 @@ public class MapData {
         }
     }
 
-    /*
-    -1 for inconclusive
-    0 for yes
-    1 for no
-    */
-    public int checkVerticalSymmetry(MapInfo mapInfo) {
+
+    public static MapInfo getMapInfo(MapLocation loc) {
+        return mapInfos[loc.x][loc.y];
+    }
+
+    public static MapLocation[] possibleReflections(MapLocation loc) {
+        int x = loc.x; int y = loc.y;
+        MapLocation[] res = new MapLocation[3];
+        if ((symmetry & (1 << 0)) != 0)
+            res[0] = new MapLocation(mapWidth - 1 - x, y);
+        else
+            res[0] = null;
+        if ((symmetry & (1 << 1)) != 0)
+            res[1] = new MapLocation(x, mapHeight - 1 - y);
+        else
+            res[1] = null;
+        if ((symmetry & (1 << 2)) != 0)
+            res[2] = new MapLocation(mapWidth - 1 - x, mapHeight - 1 - y);
+        else
+            res[2] = null;
+        return res;
+    }
+
+    public static int checkVerticalSymmetry(MapInfo mapInfo) {
         MapLocation loc = mapInfo.getMapLocation();
         int x = loc.x; int y = loc.y;
         MapInfo vertInfo = mapInfos[mapWidth - 1 - x][y];
         return gradeInfo(mapInfo, vertInfo);
     }
 
-    public int checkHorizontalSymmetry(MapInfo mapInfo) {
+    public static int checkHorizontalSymmetry(MapInfo mapInfo) {
         MapLocation loc = mapInfo.getMapLocation();
         int x = loc.x; int y = loc.y;
         MapInfo horInfo = mapInfos[x][mapHeight - 1 - y];
         return gradeInfo(mapInfo, horInfo);
     }
 
-    public int checkRotationalSymmetry(MapInfo mapInfo) {
+    public static int checkRotationalSymmetry(MapInfo mapInfo) {
         MapLocation loc = mapInfo.getMapLocation();
         int x = loc.x; int y = loc.y;
         MapInfo rotInfo = mapInfos[mapWidth - 1 - x][mapHeight - 1 - y];
         return gradeInfo(mapInfo, rotInfo);
     }
 
-    private int gradeInfo(MapInfo original, MapInfo reflected) {
+    /*
+    INCONCLUSIVE -1
+    YES 0
+    NO 1
+    */
+    private static int gradeInfo(MapInfo original, MapInfo reflected) {
         if (reflected == null) return -1;
         if(original.isWall() == reflected.isWall() && original.hasCheeseMine() == reflected.hasCheeseMine()) return 0;
         return 1;

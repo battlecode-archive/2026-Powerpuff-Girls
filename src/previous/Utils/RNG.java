@@ -1,4 +1,4 @@
-package another.Utils;
+package previous.Utils;
 
 import java.util.Random;
 

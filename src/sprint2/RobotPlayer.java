@@ -1,8 +1,7 @@
-package another;
+package sprint2;
 
 import battlecode.common.*;
-import another.Creature;
-import another.Units.*;
+import sprint2.Rats.*;
 
 
 /**
@@ -29,7 +28,7 @@ public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {
        
         // polymorphism here to decide which type of creature to create
-        Creature c = switch (rc.getType()) {
+        Rat c = switch (rc.getType()) {
             case UnitType.RAT_KING -> new RatKing(rc);
             case UnitType.BABY_RAT -> new BabyRat(rc);
             default -> throw new IllegalArgumentException("Unexpected value: " + rc.getType());
