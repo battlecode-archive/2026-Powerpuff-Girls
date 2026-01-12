@@ -4,7 +4,6 @@ import battlecode.common.*;
 import sprint2.Helpers.*;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
-import sprint2.Managers.Vision;
 import sprint2.Utils.RNG;
 
 abstract public class Rat {
@@ -16,6 +15,10 @@ abstract public class Rat {
     public static int H;
 
     public static MapInfo[] mapInfos;
+
+    public static RobotInfo[] allies;
+    public static RobotInfo[] enemies;
+    public static RobotInfo[] cats;
 
     protected enum RatState {
         SPAWN
@@ -41,8 +44,10 @@ abstract public class Rat {
 
     public void start() throws GameActionException {
         mapInfos = rc.senseNearbyMapInfos();
+        allies = rc.senseNearbyRobots(-1, rc.getTeam());
+        enemies = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
-        Vision.update(); // Update allies, enemies, and cats in vision
         MapData.update(mapInfos); // Update mapData
         Global.update(); // Update local copy of the global array
     };

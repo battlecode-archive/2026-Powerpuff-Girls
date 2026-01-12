@@ -1,4 +1,4 @@
-package sprint2.Managers;
+package sprint2.Helpers;
 import battlecode.common.*;
 import sprint2.Rat;
 
@@ -44,6 +44,7 @@ public class Vision {
         }
         return cheese;
     }
+    
     public static MapInfo getClosestMapInfo(MapLocation location, MapInfo[] visionCone) {
         MapInfo closestInfo = null;
         for (MapInfo info : visionCone) {
