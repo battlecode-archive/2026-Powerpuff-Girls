@@ -18,7 +18,8 @@ public class Vision {
     public static MapInfo[] cheese = null;
 
 
-    public static void update(RobotController rc) throws GameActionException {
+    public static void update() throws GameActionException {
+        RobotController rc = Rat.rc;
         curLocation = rc.getLocation();
 
         allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
@@ -30,6 +31,7 @@ public class Vision {
         updateClosestEnemy();
         updateClosestCat();
     }
+
     public static void updateClosestEnemy() throws GameActionException {
         closestEnemy = null;
         for (RobotInfo enemy : enemies) {

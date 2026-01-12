@@ -2,8 +2,8 @@ package sprint2.Rats;
 import sprint2.Rat;
 import battlecode.common.*;
 import sprint2.Helpers.Comms;
-import sprint2.Helpers.Units;
 import sprint2.Managers.Global;
+import sprint2.Managers.Vision;
 
 public class RatKing extends Rat {
     // ADJUSTABLE VARIABLES
@@ -42,9 +42,9 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
-        if (enemies.length > 0) {
+        if (Vision.enemies.length > 0) {
             MapLocation closestEnemyLoc = null;
-            for (RobotInfo enemy: enemies) {
+            for (RobotInfo enemy: Vision.enemies) {
                 if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
                 else if (rc.getLocation().distanceSquaredTo(enemy.getLocation()) < rc.getLocation().distanceSquaredTo(closestEnemyLoc)) 
                     closestEnemyLoc = enemy.getLocation();
@@ -58,9 +58,9 @@ public class RatKing extends Rat {
             }
             else
                 Global.writeAlarm(2);
-        } else if (cats.length > 0) {
+        } else if (Vision.cats.length > 0) {
             runAwayFromCats();
-            spawnRatInDefense(rc.getLocation().directionTo(cats[0].getLocation()));
+            spawnRatInDefense(rc.getLocation().directionTo(Vision.cats[0].getLocation()));
             Global.writeAlarm(1);
         } 
          else {
@@ -134,7 +134,7 @@ public class RatKing extends Rat {
     private void runAwayFromCats() throws GameActionException {
         RobotInfo closestCat = null;
         int closestDist = Integer.MAX_VALUE;
-        for (RobotInfo cat : cats) {
+        for (RobotInfo cat : Vision.cats) {
             int dist = rc.getLocation().distanceSquaredTo(cat.location);
             if (dist < closestDist) {
                 closestDist = dist;
