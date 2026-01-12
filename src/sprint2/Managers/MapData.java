@@ -11,9 +11,7 @@ public class MapData {
     public static int symmetry = 7;
 
     public static void init() {
-        mapWidth = Rat.rc.getMapWidth();
-        mapHeight = Rat.rc.getMapHeight();
-        mapInfos = new MapInfo[mapWidth][mapHeight];
+        mapInfos = new MapInfo[Rat.W][Rat.H];
     }
 
     public static void update(MapInfo[] sensedInfos) throws GameActionException {

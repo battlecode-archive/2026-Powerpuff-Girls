@@ -4,16 +4,18 @@ import battlecode.common.*;
 import sprint2.Helpers.*;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
+import sprint2.Managers.Vision;
 import sprint2.Utils.RNG;
 
 abstract public class Rat {
     public static RobotController rc;
     public static MapLocation spawnLocation;
+    protected int spawnRound;
+
+    public static int W;
+    public static int H;
 
     public static MapInfo[] mapInfos;
-    public static RobotInfo[] enemies;
-    public static RobotInfo[] allies;
-    public static RobotInfo[] cats;
 
     protected enum RatState {
         SPAWN
@@ -22,28 +24,27 @@ abstract public class Rat {
     protected RatState state = null;
     protected RatState prevState = null;
 
-    protected int spawnRound;
 
     public Rat(RobotController robot) throws GameActionException {
         rc = robot;
         spawnRound = rc.getRoundNum();
         spawnLocation = rc.getLocation();
 
+        W = rc.getMapWidth();
+        H = rc.getMapHeight();
+
         RNG.init();
         MapData.init();
-        Explore.init();
     }
 
     // ==========================================================================
 
     public void start() throws GameActionException {
         mapInfos = rc.senseNearbyMapInfos();
-        allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
-        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
-        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
 
-        Global.update();
-        MapData.update(mapInfos);
+        Vision.update(); // Update allies, enemies, and cats in vision
+        MapData.update(mapInfos); // Update mapData
+        Global.update(); // Update local copy of the global array
     };
 
     abstract public void turn() throws GameActionException;

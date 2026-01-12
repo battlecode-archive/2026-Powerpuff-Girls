@@ -27,6 +27,7 @@ public class Vision {
         }
         return cheeseMines;
     }
+
     public static MapInfo[] senseNearbyCheese(MapLocation location, MapInfo[] visionCone) {
         int numCheese = 0;
         for (MapInfo info : visionCone) {
