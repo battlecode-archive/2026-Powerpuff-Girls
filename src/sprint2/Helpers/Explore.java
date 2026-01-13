@@ -1,6 +1,7 @@
 package sprint2.Helpers;
 
 import sprint2.Rat;
+import sprint2.Utils.RNG;
 import battlecode.common.*;
 
 public class Explore {
@@ -12,11 +13,11 @@ public class Explore {
         return explore3Target;
     }
 
-    public static void getExploreDir(MapLocation closestCheeseMine) throws GameActionException {
-        if (closestCheeseMine != null)
-            assignExplore3Dir(Rat.dirTo(closestCheeseMine).opposite());
+    public static void getExploreDir(MapLocation away) throws GameActionException {
+        if (away != null)
+            assignExplore3Dir(Rat.dirTo(away).opposite());
         else 
-            assignExplore3Dir(Constants.directions[(int)(Math.random()*8)]);
+            assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
     }
 
 
@@ -55,15 +56,11 @@ public class Explore {
             if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
         }
 
-        int randomDir = (int)(Math.random()*cont);
-
+        int randomDir = RNG.rng.nextInt(cont);
         assignExplore3Dir(possibleDirs[randomDir]);
-
     }
 
     public static boolean movingOutOfMap(Direction dir){
-        return Rat.rc.onTheMap(
-            Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4)
-        );
+        return !Rat.rc.onTheMap(Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4));
     }
 }

@@ -4,6 +4,7 @@ import battlecode.common.*;
 import sprint2.Helpers.Comms;
 import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
+import sprint2.Managers.VisionManager;
 
 public class RatKing extends Rat {
     // ADJUSTABLE VARIABLES
@@ -29,11 +30,16 @@ public class RatKing extends Rat {
 
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 0) Global.init();
+        if (rc.getRoundNum() == 1) {
+            Global.init();
+            System.out.println("INITIALIZED");
+        }
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
+
+        System.out.println(rc.readSharedArray(0));
     }
 
     public void start() throws GameActionException {
@@ -42,9 +48,10 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
-        if (Rat.enemies.length > 0) {
+        System.out.println(Global.readRatKingLoc(0));
+        if (VisionManager.enemies.length > 0) {
             MapLocation closestEnemyLoc = null;
-            for (RobotInfo enemy: enemies) {
+            for (RobotInfo enemy: VisionManager.enemies) {
                 if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
                 else if (rc.getLocation().distanceSquaredTo(enemy.getLocation()) < rc.getLocation().distanceSquaredTo(closestEnemyLoc)) 
                     closestEnemyLoc = enemy.getLocation();
@@ -58,9 +65,9 @@ public class RatKing extends Rat {
             }
             else
                 Global.writeAlarm(2);
-        } else if (cats.length > 0) {
+        } else if (VisionManager.cats.length > 0) {
             runAwayFromCats();
-            spawnRatInDefense(rc.getLocation().directionTo(cats[0].getLocation()));
+            spawnRatInDefense(rc.getLocation().directionTo(VisionManager.cats[0].getLocation()));
             Global.writeAlarm(1);
         } 
          else {
@@ -134,7 +141,7 @@ public class RatKing extends Rat {
     private void runAwayFromCats() throws GameActionException {
         RobotInfo closestCat = null;
         int closestDist = Integer.MAX_VALUE;
-        for (RobotInfo cat : cats) {
+        for (RobotInfo cat : VisionManager.cats) {
             int dist = rc.getLocation().distanceSquaredTo(cat.location);
             if (dist < closestDist) {
                 closestDist = dist;

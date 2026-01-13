@@ -43,12 +43,10 @@ BABY RAT STRATEGIES
 Assassins are a good idea. 
     However, they have to be coordinated.
     An option we have is for us to create assasins in waves.
-    Every once in a while, when we can spawn multiple rats.
     A slot in the global array set as the assassin flag will be set to true.
     According to a random/definitive condition, we turn some rats into assassins.
 When the real symmetry is found, this becomes extremely viable. This fails against
 teams that setup a new rat king or move their rat king to another area.
-
 
 This ties in with the fact that
 Its much more cost-efficient for our rats to become aggressive when we have more cheese.
