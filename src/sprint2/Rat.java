@@ -4,7 +4,7 @@ import battlecode.common.*;
 import sprint2.Helpers.*;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
-import sprint2.Managers.Vision;
+import sprint2.Helpers.Vision;
 import sprint2.Utils.RNG;
 
 abstract public class Rat {

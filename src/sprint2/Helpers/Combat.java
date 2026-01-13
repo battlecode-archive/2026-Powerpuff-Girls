@@ -21,8 +21,8 @@ public class Combat {
 
     
     // return all scores of surrounding squares
-    public static int[] getAllScores(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, RobotInfo[] enemies, 
-                                        MapLocation location, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
+    public static int[] getAllScores(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, MapLocation location, 
+                                                RobotInfo[] enemies, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
         int[] scores = new int[9];
         for (int i = 0; i < 9; i ++) {
             MapLocation squareToMove = location.add(directions[i]);
