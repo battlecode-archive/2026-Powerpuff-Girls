@@ -1,6 +1,8 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
+import sprint2.Helpers.Combat;
+import sprint2.Helpers.Vision;
 
 public class ActionManager {
     private static RobotController rc;
@@ -61,11 +63,31 @@ public class ActionManager {
         return false;
     }
     // action to be used for rats defending rat king
-    public static void doDefenseAction() {
-        // attack enemy rat if no ally rats are between enemy rat and rat king
-        // carry enemy rat if it is between us and our rat king
-        // carry enemy rat if (enemy rats > ally rats - 2)
-        // always throw rats in opposite direction of rat king
+    public static boolean doDefenseAction() throws GameActionException {
+        if (rc.getCarrying() != null) {
+            if (rc.canTurn())
+                rc.turn(rc.getLocation().directionTo(VisionManager.RatKingLocation).opposite());
+            rc.throwRat();
+            return true;
+        }
+        // carry enemy rat if no ally rats are between enemy rat and rat king
+        else if (Combat.enemyIsUndefendedTowardsKing(VisionManager.allies, VisionManager.closestEnemy, rc.getLocation(), VisionManager.RatKingLocation) 
+                    && rc.canCarryRat(VisionManager.closestEnemy.getLocation())) {
+            if (rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
+                rc.carryRat(VisionManager.closestEnemy.getLocation());
+                return true;
+            }
+        }
+        else if (VisionManager.closestEnemy.getHealth() >= 14 && rc.canAttack(VisionManager.closestEnemy.getLocation(), 10) 
+                && rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
+            rc.attack(VisionManager.closestEnemy.getLocation(), 10);
+            return true;    
+        }
+        else if (rc.canAttack(VisionManager.closestEnemy.getLocation()) && rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
+                rc.attack(VisionManager.closestEnemy.getLocation());
+            return true;
+        }
+        return false;
     }
     
 }
