@@ -3,6 +3,7 @@ import battlecode.common.*;
 import sprint2.Rat;
 
 public class Vision {
+    // 
     public static RobotInfo getClosestRobot(MapLocation location, RobotInfo[] robots) throws GameActionException {
         RobotInfo cRobot = null;
         for (RobotInfo robot : robots) {
@@ -10,6 +11,48 @@ public class Vision {
                 cRobot = robot;
         }
         return cRobot;
+    }
+    // return robots surrounding the square
+    public static RobotInfo[] squareSurroundingRobots(MapLocation location, RobotInfo[] robots) {
+        int numEnemiesNearSquare = 0;
+        for (RobotInfo robot : robots) {
+            if (robot.getLocation().isAdjacentTo(location))
+                numEnemiesNearSquare ++;
+        }
+        RobotInfo[] nearbyEnemies = new RobotInfo[numEnemiesNearSquare];
+        int i = 0;
+        for (RobotInfo robot : robots) {
+            if (robot.getLocation().isAdjacentTo(location)) {
+                nearbyEnemies[i] = robot;
+                i ++;
+            }
+        }
+        return nearbyEnemies;
+    }
+    // return MapInfo surrounding this square
+    public static MapInfo[] senseSurroundingMapInfos(MapLocation location, MapInfo[] vision) {
+        int squares = 0;
+        for (MapInfo square : vision) {
+            if (square.getMapLocation().isAdjacentTo(location))
+                squares ++;
+        }
+        MapInfo[] nearbySquares = new MapInfo[squares];
+        int i = 0;
+        for (MapInfo square : vision) {
+            if (square.getMapLocation().isAdjacentTo(location)) {
+                nearbySquares[i] = square;
+                i ++;
+            }
+        }
+        return nearbySquares;
+    }
+    // return MapInfo on this square
+    public static MapInfo mapInfoOnSquare(MapLocation location, MapInfo[] vision) {
+        for (MapInfo info : vision) {
+            if (info.getMapLocation().equals(location))
+                return info;
+        }
+        return null;
     }
     public static MapInfo[] senseNearbyCheeseMines(MapLocation location, MapInfo[] visionCone) throws GameActionException {
         int numCheeseMines = 0;
