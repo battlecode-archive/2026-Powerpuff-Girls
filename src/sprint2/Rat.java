@@ -19,20 +19,25 @@ abstract public class Rat {
         SPAWN
     }
 
+    public static int W;
+    public static int H;
+
     protected RatState state = null;
     protected RatState prevState = null;
 
-    protected int spawnRound;
+    public static int spawnRound;
 
     public Rat(RobotController robot) throws GameActionException {
         rc = robot;
         spawnRound = rc.getRoundNum();
         spawnLocation = rc.getLocation();
+        W = rc.getMapWidth();
+        H = rc.getMapHeight();
 
-        
+        // ORDER MATTERS
         RNG.init();
         MapData.init();
-        Explore.init();
+        VisionManager.init(rc);
 
         // MANAGER INITIALIZATION
         VisionManager.init(robot);
@@ -43,11 +48,10 @@ abstract public class Rat {
     // ==========================================================================
 
     public void start() throws GameActionException {
-        currentLocation = rc.getLocation(); 
-        // update all vision
-        VisionManager.update();
         Global.update();
+        VisionManager.update();
         MapData.update(VisionManager.mapInfos);
+        currentLocation = rc.getLocation(); 
     };
 
     abstract public void turn() throws GameActionException;

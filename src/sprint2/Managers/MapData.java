@@ -4,7 +4,7 @@ import battlecode.common.*;
 import sprint2.Rat;
 
 public class MapData {
-    private static MapInfo[][] mapInfos;
+    public static MapInfo[][] mapInfos;
     public static int mapWidth, mapHeight;
 
     // VERTICAL BIT || HORIZONTAL BIT || ROTATIONAL BIT
