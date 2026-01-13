@@ -81,23 +81,7 @@ public class Nav {
                     turnDir = bellmanFordDirection.rotateLeft();
                 rc.setIndicatorDot(rc.adjacentLocation(bellmanFordDirection), 255, 0, 0);
 
-
-                MapLocation loc = rc.adjacentLocation(bellmanFordDirection);
-                MapInfo knownInfo = MapData.getMapInfo(loc);
-                if (
-                    knownInfo != null && 
-                    knownInfo.isDirt() && (
-                        bellmanFordDirection != currDir &&
-                        bellmanFordDirection != currDir.rotateLeft() &&
-                        bellmanFordDirection != currDir.rotateRight()
-                    )
-                ) {
-                    if (rc.canTurn(bellmanFordDirection))
-                        rc.turn(bellmanFordDirection);
-                }
-
-                if (rc.canRemoveDirt(loc))
-                    rc.removeDirt(loc);
+                removeDirtPriority(bellmanFordDirection);
                 boolean success = strafeMove(bellmanFordDirection, turnDir);
                 if (success)
                     turnRight = !turnRight;
@@ -120,6 +104,26 @@ public class Nav {
         minDistanceToTarget = Integer.MAX_VALUE;
         roundsSinceMovingCloserToTarget = 0;
         roundsSinceSamePosition = 0;
+    }
+
+    public static void removeDirtPriority(Direction d) throws GameActionException {
+        RobotController rc = Rat.rc;
+        Direction currDir = rc.getDirection();
+        MapLocation loc = rc.adjacentLocation(d);
+        MapInfo knownInfo = MapData.getMapInfo(loc);
+        if (
+            knownInfo != null && 
+            knownInfo.isDirt() && (
+                d != currDir &&
+                d != currDir.rotateLeft() &&
+                d != currDir.rotateRight()
+            )
+        ) {
+            if (rc.canTurn(d))
+                rc.turn(d);
+        }
+        if (rc.canRemoveDirt(loc))
+            rc.removeDirt(loc);
     }
 
     // Return strafe

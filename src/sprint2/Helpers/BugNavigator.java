@@ -243,8 +243,7 @@ public class BugNavigator {
     }
 
     public static void wrappedStrafeMove(Direction d) throws GameActionException {
-        if (Rat.rc.canRemoveDirt(Rat.rc.adjacentLocation(d)))
-            Rat.rc.removeDirt(Rat.rc.adjacentLocation(d));
+        Nav.removeDirtPriority(d);
         Direction turnDirection;
         if (lookRight) 
             turnDirection = d.rotateRight();
