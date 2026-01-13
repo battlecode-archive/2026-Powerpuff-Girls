@@ -1,59 +1,48 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import sprint2.Rat;
 
 public class ActionManager {
     private static RobotController rc;
-    public static RobotInfo[] enemies;
-    public static RobotInfo[] allies;
-    public static RobotInfo[] cats;
-    public static RobotInfo closestEnemy;
-    public static RobotInfo closestAlly;
-    public static RobotInfo closestCat;
-
     public static void init(RobotController robot) {
         rc = robot;
     }
-    public static void update(RobotInfo[] enemies, RobotInfo[] allies, RobotInfo[] cats, 
-                                                RobotInfo closestEnemy, RobotInfo closestAlly, RobotInfo closestCat) {
-        ActionManager.enemies = enemies;
-        ActionManager.allies = allies;
-        ActionManager.cats = cats;
-        ActionManager.closestEnemy = closestEnemy;
-        ActionManager.closestAlly = closestAlly;
-        ActionManager.closestCat = closestCat;
-    }
     // action to be used for rats in combat
     // maybe add a check here for so we don't accidently throw in direction of our rat king
-    public static void doCombatAction() throws GameActionException {
+    // can return a true or false to see if action was performed
+    public static boolean doCombatAction() throws GameActionException {
         // if carrying and closestEnemy is null
-        if (closestEnemy == null && rc.canThrowRat()) {
+        if (VisionManager.closestEnemy == null && rc.canThrowRat()) {
             rc.throwRat();
-            return;
+            return true;
         }
-        else if (closestEnemy == null) {
+        else if (VisionManager.closestEnemy == null) {
             // return here? maybe place a trap? 
         }
         // if not next to enemy, place a trap in the direction of the enemy
         MapLocation location = rc.getLocation();
-        MapLocation enemyLocation = closestEnemy.getLocation();
+        MapLocation enemyLocation = VisionManager.closestEnemy.getLocation();
         Direction d = location.directionTo(enemyLocation);
         // place a trap if one block of distance between rat and enemy
         // the idea behind this is that if we move, then place a trap and end our turn
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 4) {
-            if (rc.canPlaceRatTrap(location.add(d)))
+            if (rc.canPlaceRatTrap(location.add(d))) {
                 rc.placeRatTrap(location.add(d));
-            return;
+                return true;
+            }
         }
         else {
             // if can kill enemy rat with one bite, do it
-            if (closestEnemy.getHealth() <= 14 && rc.canAttack(enemyLocation, 10)) 
+            if (VisionManager.closestEnemy.getHealth() <= 14 && rc.canAttack(enemyLocation, 10)) {
                 rc.attack(enemyLocation, 10);
+                return true;
+            }
             // if can carry enemy rat, do it
-            else if (rc.canCarryRat(enemyLocation))
+            else if (rc.canCarryRat(enemyLocation)) {
                 rc.carryRat(enemyLocation);
+                return true;
+            }
             // if can throw a rat at enemy, do it
             // maybe add a check here for so we don't accidently throw in direction of our rat king
             else if (rc.canThrowRat()) {
@@ -61,11 +50,15 @@ public class ActionManager {
                 if (rc.canTurn())
                     rc.turn(d);
                 rc.throwRat();
+                return true;
             }
             // if can attack the enemy rat, do it
-            else if (rc.canAttack(enemyLocation))
+            else if (rc.canAttack(enemyLocation)) {
                 rc.attack(enemyLocation);
+                return true;
+            }
         }
+        return false;
     }
     // action to be used for rats defending rat king
     public static void doDefenseAction() {
@@ -75,5 +68,4 @@ public class ActionManager {
         // always throw rats in opposite direction of rat king
     }
     
-
 }
