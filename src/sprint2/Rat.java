@@ -2,8 +2,10 @@ package sprint2;
 
 import battlecode.common.*;
 import sprint2.Helpers.*;
+import sprint2.Managers.ActionManager;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
+import sprint2.Managers.MovementManager;
 import sprint2.Managers.VisionManager;
 import sprint2.Helpers.Vision;
 import sprint2.Utils.RNG;
@@ -36,6 +38,11 @@ abstract public class Rat {
         RNG.init();
         MapData.init();
         VisionManager.init(rc);
+
+        // MANAGER INITIALIZATION
+        VisionManager.init(robot);
+        ActionManager.init(robot);
+        MovementManager.init(robot);
     }
 
     // ==========================================================================
@@ -44,6 +51,7 @@ abstract public class Rat {
         Global.update();
         VisionManager.update();
         MapData.update(VisionManager.mapInfos);
+        currentLocation = rc.getLocation(); 
     };
 
     abstract public void turn() throws GameActionException;

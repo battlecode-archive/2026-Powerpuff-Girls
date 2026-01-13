@@ -17,6 +17,7 @@ public class VisionManager {
     public static RobotInfo closestEnemy;
     public static RobotInfo closestAlly;
     public static RobotInfo closestCat;
+    public static MapLocation RatKingLocation;
     public static RobotController rc;
 
     public static RobotInfo lastSeenClosestCat;
@@ -46,5 +47,6 @@ public class VisionManager {
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
         }
+        RatKingLocation = Vision.getClosestRatKing();
     };
 }
