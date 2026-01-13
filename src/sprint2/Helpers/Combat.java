@@ -17,8 +17,6 @@ public class Combat {
     private static int RAT_KING_SCORE = 1000;
     private static int CAT_SCORE = 500;
 
-    private static RobotInfo closestRat;
-    private static MapInfo[] mapInfoVision;
     private static Direction[] directions = Direction.values();
 
     
