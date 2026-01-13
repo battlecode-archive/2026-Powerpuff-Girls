@@ -1,0 +1,42 @@
+package sprint2.Managers;
+
+import battlecode.common.*;
+import battlecode.common.Team;
+import sprint2.Rat;
+import sprint2.Helpers.Vision;
+
+public class VisionManager {
+    public static MapInfo[] mapInfos;
+    public static MapInfo[] cheeseMines;
+    public static MapInfo[] cheese;
+    public static MapInfo closestCheeseMine;
+    public static MapInfo closestCheese;
+    public static RobotInfo[] enemies;
+    public static RobotInfo[] allies;
+    public static RobotInfo[] cats;
+    public static RobotInfo closestEnemy;
+    public static RobotInfo closestAlly;
+    public static RobotInfo closestCat;
+    public static RobotController rc;
+
+    public static void init(RobotController robot) throws GameActionException {
+        rc = robot;
+        update();
+    }
+    public static void update() throws GameActionException {
+        MapLocation currentLocation = rc.getLocation(); 
+        // update all vision
+        mapInfos = rc.senseNearbyMapInfos();
+        allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
+        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        cheeseMines = Vision.senseNearbyCheeseMines(currentLocation, mapInfos);
+        cheese = Vision.senseNearbyCheese(currentLocation, mapInfos);
+        // update closest
+        closestEnemy = Vision.getClosestRobot(currentLocation, enemies);
+        closestAlly = Vision.getClosestRobot(currentLocation, allies);
+        closestCat = Vision.getClosestRobot(currentLocation, cats);
+        closestCheeseMine = Vision.getClosestMapInfo(currentLocation, cheeseMines);
+        closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
+    };
+}

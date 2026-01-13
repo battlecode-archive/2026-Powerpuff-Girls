@@ -17,42 +17,41 @@ public class Combat {
     private static int RAT_KING_SCORE = 1000;
     private static int CAT_SCORE = 500;
 
-    private static RobotInfo closestRat;
-    private static MapInfo[] mapInfoVision;
     private static Direction[] directions = Direction.values();
 
     
     // return all scores of surrounding squares
-    public static int[] getAllScores(RobotController rc, RobotInfo[] enemies, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
-        //mapInfoVision = rc.senseNearbyMapInfos();
+    public static int[] getAllScores(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, RobotInfo[] enemies, 
+                                        MapLocation location, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
         int[] scores = new int[9];
         for (int i = 0; i < 9; i ++) {
-            MapLocation squareToMove = rc.getLocation().add(directions[i]);
+            MapLocation squareToMove = location.add(directions[i]);
             RobotInfo[] surroundingEnemies = Vision.squareSurroundingRobots(squareToMove, enemies);
             RobotInfo[] surroundingAllies = Vision.squareSurroundingRobots(squareToMove, allies);
             RobotInfo closestEnemy = Vision.getClosestRobot(squareToMove, enemies);
             RobotInfo closestAlly = Vision.getClosestRobot(squareToMove, allies);
-            scores[i] = calculateScoreOfSquare(rc, squareToMove, enemies, allies, cats, surroundingEnemies, surroundingAllies,
-                                                    closestEnemy, closestAlly);
+            scores[i] = calculateScoreOfSquare(health, carrying, actionReady, canThrow, squareToMove, enemies, allies, cats, 
+                                                    surroundingEnemies, surroundingAllies, closestEnemy, closestAlly);
         }
         return scores;
     }
     // calculate the score of this square on known information
-    public static int calculateScoreOfSquare(RobotController rc, MapLocation location, RobotInfo[] enemies, RobotInfo[] allies, 
+    public static int calculateScoreOfSquare(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, 
+                                                MapLocation location, RobotInfo[] enemies, RobotInfo[] allies, 
                                                 RobotInfo[] cats, RobotInfo[] surroundingEnemies, RobotInfo[] surroundingAllies, 
                                                 RobotInfo closestEnemy, RobotInfo closestAlly) throws GameActionException {
         int squareScore = 0;
 
-        if (closestRat == null)
+        if (closestEnemy == null)
             return Integer.MIN_VALUE;
         // decrease score for number of enemies around the square
         squareScore -= surroundingEnemies.length * ENEMY_SCORE;
         // increase score for number of allies around the square
         squareScore += surroundingAllies.length * ALLY_SCORE;
         // increase score proportional to amount of cheese on closest enemy rat
-        squareScore += closestRat.getRawCheeseAmount() * CHEESE_MULTIPLIER;
+        squareScore += closestEnemy.getRawCheeseAmount() * CHEESE_MULTIPLIER;
         // decrease score based on distance from closest enemy
-        squareScore += location.distanceSquaredTo(closestRat.getLocation()) * DISTANCE_MULTIPLIER; 
+        squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER; 
 
 
         // decrease score if dirt is on square
@@ -62,39 +61,38 @@ public class Combat {
         // if (centerMapInfo.getTrap() == TrapType.RAT_TRAP)
         //     squareScore -= TRAP_SCORE;
 
-        if (closestRat.type == UnitType.RAT_KING) {
-            squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestRat.getLocation()));
+        if (closestEnemy.type == UnitType.RAT_KING) {
+            squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestEnemy.getLocation()));
         }
         if (cats.length != 0) {
             squareScore -= CAT_SCORE + (DISTANCE_MULTIPLIER * location.distanceSquaredTo(cats[0].getLocation()));
         }
         // increase score if closest enemy is facing away from the square
-        if (facingAway(closestRat, location)) {
+        if (facingAway(closestEnemy, location)) {
             squareScore += FACING_AWAY_SCORE;
         }
         // decrease score for no action
-        if (rc.isActionReady()) {
+        if (actionReady) {
             squareScore -= ACTION_SCORE;
         }
         // action score (only raise if enemies are nearby, since we want to attack enemies)
-        if (rc.isActionReady() && surroundingAllies.length != 0) {
+        if (actionReady && surroundingAllies.length != 0) {
             squareScore += ACTION_SCORE;
-            //if (rc.canCarryRat(closestRat.getLocation())) {
             // if we can carry the closest rat, raise score again
-            if (facingAway(closestRat, location)) {
+            if (facingAway(closestEnemy, location)) {
                 squareScore += CARRY_BONUS;
             }
-            if (closestRat.getHealth() < rc.getHealth()) {
+            if (closestEnemy.getHealth() < health) {
                 // try to grab lower hp rats
                 squareScore += HP_CARRY_BONUS;
             }
             //}
-            if (rc.getCarrying() == null && rc.canThrowRat()) {
+            if (carrying  == null && canThrow) {
                 // if carrying a rat, increase scores based on distance from closest enemy again
-                squareScore += location.distanceSquaredTo(closestRat.getLocation()) * DISTANCE_MULTIPLIER;
+                squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
                 // if perfect cardinal direction, increase score (because you can only throw in the cardinal directions)
-                int x = Math.abs(location.x - closestRat.getLocation().x);
-                int y = Math.abs(location.y - closestRat.getLocation().y);
+                int x = Math.abs(location.x - closestEnemy.getLocation().x);
+                int y = Math.abs(location.y - closestEnemy.getLocation().y);
                 if (x == y || (x == 0 || y ==0)) {
                     squareScore += CARDINAL_SCORE * 2;
                 }
