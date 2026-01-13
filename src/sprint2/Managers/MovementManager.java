@@ -13,9 +13,18 @@ public class MovementManager {
         directions = Direction.values();
     }
     public static boolean move() throws GameActionException {
-        int[] scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+        int[] scores = null;
+        // if check for which type of scoring to use, regular or defender
+        if (rc.getLocation().distanceSquaredTo(VisionManager.RatKingLocation) >= 49) {
+            scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
                                                     VisionManager.enemies, VisionManager.allies, VisionManager.cats);
-        
+        }
+        else {
+            scores = Combat.getAllScoresDefender(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+                                                    VisionManager.enemies, VisionManager.allies, VisionManager.cats);
+        }
+
+        if (scores == null) return false;
         if (!rc.isMovementReady()) return false;
 
         int bestIdx = -1;

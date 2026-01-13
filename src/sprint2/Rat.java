@@ -2,8 +2,11 @@ package sprint2;
 
 import battlecode.common.*;
 import sprint2.Helpers.*;
+import sprint2.Managers.ActionManager;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
+import sprint2.Managers.MovementManager;
+import sprint2.Managers.VisionManager;
 import sprint2.Helpers.Vision;
 import sprint2.Utils.RNG;
 
@@ -11,18 +14,6 @@ abstract public class Rat {
     public static RobotController rc;
     public static MapLocation currentLocation;
     public static MapLocation spawnLocation;
-
-    public static MapInfo[] mapInfos;
-    public static MapInfo[] cheeseMines;
-    public static MapInfo[] cheese;
-    public static MapInfo closestCheeseMine;
-    public static MapInfo closestCheese;
-    public static RobotInfo[] enemies;
-    public static RobotInfo[] allies;
-    public static RobotInfo[] cats;
-    public static RobotInfo closestEnemy;
-    public static RobotInfo closestAlly;
-    public static RobotInfo closestCat;
 
     protected enum RatState {
         SPAWN
@@ -42,6 +33,11 @@ abstract public class Rat {
         RNG.init();
         MapData.init();
         Explore.init();
+
+        // MANAGER INITIALIZATION
+        VisionManager.init(robot);
+        ActionManager.init(robot);
+        MovementManager.init(robot);
     }
 
     // ==========================================================================
@@ -49,21 +45,9 @@ abstract public class Rat {
     public void start() throws GameActionException {
         currentLocation = rc.getLocation(); 
         // update all vision
-        mapInfos = rc.senseNearbyMapInfos();
-        allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
-        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
-        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        cheeseMines = Vision.senseNearbyCheeseMines(currentLocation, mapInfos);
-        cheese = Vision.senseNearbyCheese(currentLocation, mapInfos);
-        // update closest
-        closestEnemy = Vision.getClosestRobot(currentLocation, enemies);
-        closestAlly = Vision.getClosestRobot(currentLocation, allies);
-        closestCat = Vision.getClosestRobot(currentLocation, cats);
-        closestCheeseMine = Vision.getClosestMapInfo(currentLocation, cheeseMines);
-        closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
-
+        VisionManager.update();
         Global.update();
-        MapData.update(mapInfos);
+        MapData.update(VisionManager.mapInfos);
     };
 
     abstract public void turn() throws GameActionException;

@@ -17,6 +17,7 @@ public class VisionManager {
     public static RobotInfo closestEnemy;
     public static RobotInfo closestAlly;
     public static RobotInfo closestCat;
+    public static MapLocation RatKingLocation;
     public static RobotController rc;
 
     public static void init(RobotController robot) throws GameActionException {
@@ -38,5 +39,6 @@ public class VisionManager {
         closestCat = Vision.getClosestRobot(currentLocation, cats);
         closestCheeseMine = Vision.getClosestMapInfo(currentLocation, cheeseMines);
         closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
+        RatKingLocation = Vision.getClosestRatKing();
     };
 }

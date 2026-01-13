@@ -1,5 +1,6 @@
 package sprint2.Helpers;
 import battlecode.common.*;
+import previous.Helpers.Global;
 import sprint2.Rat;
 
 public class Vision {
@@ -95,6 +96,9 @@ public class Vision {
                 closestInfo = info;
         }
         return closestInfo;
+    }
+    public static MapLocation getClosestRatKing() throws GameActionException {
+        return Global.readRatKingLoc(0);
     }
 }
 
