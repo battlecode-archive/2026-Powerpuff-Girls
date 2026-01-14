@@ -12,6 +12,7 @@ import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -22,14 +23,12 @@ public class BabyRat extends Rat {
     }
 
     public void start() throws GameActionException {
-
         super.start();
     }
 
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
-        //System.out.println(Global.readAlarm());
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
@@ -54,6 +53,7 @@ public class BabyRat extends Rat {
             rc.setIndicatorDot(targetLoc, 0, 255, 0);
             Nav.moveTo(targetLoc);
         }
+
     }
 
     public void end() throws GameActionException {
