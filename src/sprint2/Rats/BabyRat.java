@@ -20,6 +20,8 @@ public class BabyRat extends Rat {
     }
 
     public void start() throws GameActionException {
+        if (Rat.rc.getID() == 11576)
+            System.out.println(Clock.getBytecodesLeft());
         super.start();
     }
 

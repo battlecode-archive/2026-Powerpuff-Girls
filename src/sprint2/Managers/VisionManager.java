@@ -1,7 +1,6 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import battlecode.common.Team;
 import sprint2.Rat;
 import sprint2.Helpers.Vision;
 
@@ -17,7 +16,7 @@ public class VisionManager {
     public static RobotInfo closestEnemy;
     public static RobotInfo closestAlly;
     public static RobotInfo closestCat;
-    public static MapLocation RatKingLocation;
+    public static MapLocation allyRatKingLocation;
     public static RobotController rc;
 
     public static RobotInfo lastSeenClosestCat;
@@ -47,6 +46,16 @@ public class VisionManager {
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
         }
-        RatKingLocation = Vision.getClosestRatKingLoc(allies);
+        allyRatKingLocation = Vision.getClosestRatKing();
     };
+    public static void updateEnemies() throws GameActionException {
+
+        MapLocation currentLocation = rc.getLocation(); 
+        allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
+        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        closestEnemy = Vision.getClosestRobot(currentLocation, enemies);
+        closestAlly = Vision.getClosestRobot(currentLocation, allies);
+        closestCat = Vision.getClosestRobot(currentLocation, cats);
+    }
 }

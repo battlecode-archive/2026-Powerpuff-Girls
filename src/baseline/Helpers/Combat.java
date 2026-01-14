@@ -98,7 +98,7 @@ public class Combat {
             rc.carryRat(lowestEnemy.getLocation());
         }
         else if (rc.canAttack(lowestEnemy.getLocation())) {
-            System.out.println("attacking");
+            //System.out.println("attacking");
             rc.attack(lowestEnemy.getLocation());
         }
         else if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && !rc.getLocation().isAdjacentTo(lowestEnemy.getLocation())) {

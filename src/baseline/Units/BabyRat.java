@@ -499,7 +499,7 @@ public class BabyRat extends Creature {
         // Direction known
         if (Global.readAlarm() > 2) {
             Direction d = DIRECTIONS[Global.readAlarm() - 3].rotateLeft().rotateLeft().rotateLeft();
-            System.out.println("RAT BABY " + d);
+            //System.out.println("RAT BABY " + d);
             MapLocation defLoc = allyKingLoc.add(d);
             nav.directBugNav(mapData, defLoc);
         } else {
