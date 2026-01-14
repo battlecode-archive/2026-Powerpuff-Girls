@@ -26,7 +26,6 @@ public class Fight {
         boolean succMove = MovementManager.moveAggresive();
         if (succMove)
            VisionManager.update();
-
         if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
         if (!succMove) {

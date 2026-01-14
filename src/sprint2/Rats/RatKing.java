@@ -63,7 +63,7 @@ public class RatKing extends Rat {
         if (VisionManager.enemies.length > 0) {
             KingManager.emergency();
         }
-        if (KingManager.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.BABY_RAT_LIMIT) {
+        if (KingManager.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
             KingManager.spawn();
         }
         communicate();
@@ -71,6 +71,7 @@ public class RatKing extends Rat {
 
     public void end() throws GameActionException {
         for (Message message: messages) Comms.ratKingParse(message.getBytes());
+        KingManager.fillRemainingCheeseMines();
     }
 
     private void communicate() {
