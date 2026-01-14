@@ -27,6 +27,7 @@ public class BellmanFordNavigator {
         MapInfo info = MapData.mapInfos[loc.x][loc.y];
         if (info == null) return 0;
         if (info.isDirt()) return 2;
+        if (info.getCheeseAmount() > 0) return -1;
         return 1;
     }
 

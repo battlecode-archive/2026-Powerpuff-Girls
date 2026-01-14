@@ -47,6 +47,6 @@ public class VisionManager {
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
         }
-        RatKingLocation = Vision.getClosestRatKing();
+        RatKingLocation = Vision.getClosestRatKingLoc(allies);
     };
 }

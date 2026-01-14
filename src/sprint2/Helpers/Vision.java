@@ -97,8 +97,13 @@ public class Vision {
         }
         return closestInfo;
     }
-    public static MapLocation getClosestRatKing() throws GameActionException {
-        return Global.readRatKingLoc(0);
+
+    public static MapLocation getClosestRatKingLoc(RobotInfo[] robotInfos) throws GameActionException {
+        for (RobotInfo robot: robotInfos) {
+            if (robot.getType() == UnitType.RAT_KING) 
+                return robot.getLocation();
+        }
+        return null;
     }
 }
 

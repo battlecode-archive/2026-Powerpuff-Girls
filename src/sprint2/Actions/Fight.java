@@ -15,7 +15,7 @@ public class Fight {
         // enemies might be null if we move out of vision due to xsquare movement
         if (VisionManager.enemies.length != 0)
             ActionManager.doCombatAction();
-        if (!succMove) {
+        if (!succMove && VisionManager.closestEnemy != null) {
             VisionManager.update();
             MovementManager.move();
         }
