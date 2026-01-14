@@ -8,6 +8,7 @@ import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
+import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
@@ -17,7 +18,7 @@ public class BabyRat extends Rat {
         super(rc);
         Global.update();
         MapLocation allyKingLoc = Global.readRatKingLoc(0);
-        Explore.getExploreDir(allyKingLoc);
+        Explore.assignExplore(allyKingLoc);
     }
 
     public void start() throws GameActionException {
@@ -49,13 +50,16 @@ public class BabyRat extends Rat {
             if (rc.getRawCheese() >= 20)
                 Deliver.run();
 
-            MapLocation exploreLoc = Explore.getExploreTarget();
-            rc.setIndicatorDot(exploreLoc, 0, 255, 0);
-            Nav.moveTo(exploreLoc);
+            MapLocation targetLoc = Target.getTargetLocation();
+            rc.setIndicatorDot(targetLoc, 0, 255, 0);
+            Nav.moveTo(targetLoc);
         }
     }
 
     public void end() throws GameActionException {
-        //System.out.println("END TURN");
+        if (Clock.getBytecodesLeft() > Constants.BYTECODE_REQ_SYMMETRY) {
+            MapData.updateSymmmetry(VisionManager.mapInfos);
+        }
+
     }
 }

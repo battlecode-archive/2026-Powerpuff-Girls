@@ -11,13 +11,17 @@ import sprint2.Managers.VisionManager;
 // ASSUMES GLOBAL HAS BEEN UPDATED
 public class Deliver {
     public static void run() throws GameActionException {
+        if (VisionManager.unknownCheeseMine != null) {
+            Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
+        }
+
         RobotController rc = Rat.rc;
         int rawCheeseCount = rc.getRawCheese();
-        if (VisionManager.allyRatKingLocation != null) {
+        if (VisionManager.allyRatKingLocation.distanceSquaredTo(rc.getLocation()) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
+            relayInfo();
             if (rc.canTransferCheese(VisionManager.allyRatKingLocation, rawCheeseCount)) {
                 rc.transferCheese(VisionManager.allyRatKingLocation, rawCheeseCount);
             }
-            relayInfo();
         }
         MapLocation allyKingLoc = Global.readRatKingLoc(0);
         rc.setIndicatorDot(allyKingLoc, 0, 0, 255);
@@ -25,8 +29,9 @@ public class Deliver {
     }
 
     public static void relayInfo() throws GameActionException {
-        if ((Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()) {
+        if ((Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry())
             Comms.squeakSymmetry(MapData.symmetry);
-        }   
+        if (VisionManager.unknownCheeseMine != null) 
+            Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
     }
 }
