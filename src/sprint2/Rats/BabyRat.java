@@ -1,6 +1,7 @@
 package sprint2.Rats;
 
 import sprint2.Rat;
+import sprint2.Behaviors.Fight;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
@@ -21,26 +22,18 @@ public class BabyRat extends Rat {
     }
 
     public void turn() throws GameActionException {
-        System.out.println(Global.readRatKingLoc(0));
+        //System.out.println(Global.readRatKingLoc(0));
         // System.out.println(Clock.getBytecodeNum());
+        if (VisionManager.enemies.length != 0)
+            Fight.fight();
         Nav.moveTo(Explore.getExploreTarget());
         // System.out.println(Clock.getBytecodeNum());
-        /*
-        PLAN WITH BABY RATS: DEVELOP DIFFERENT BEHAVIORS DEPENDING ON AMOUNT OF CHEESE
-        // should call start() again after moving, because need to update vision after moving positions
-        */
-        // boolean succMove = MovementManager.move();
-        // if (succMove)
-        //     start();
-        // VisionManager.update();
-        // ActionManager.doCombatAction();
-        // if (!succMove) {
-        //     VisionManager.update();
-        //     MovementManager.move();
-        // }
+        
+        // PLAN WITH BABY RATS: DEVELOP DIFFERENT BEHAVIORS DEPENDING ON AMOUNT OF CHEESE
+        
     }
 
     public void end() throws GameActionException {
-        System.out.println("END TURN");
+        //System.out.println("END TURN");
     }
 }

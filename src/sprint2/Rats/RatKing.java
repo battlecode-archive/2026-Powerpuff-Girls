@@ -32,14 +32,14 @@ public class RatKing extends Rat {
         super(robot);
         if (rc.getRoundNum() == 1) {
             Global.init();
-            System.out.println("INITIALIZED");
+            //System.out.println("INITIALIZED");
         }
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
 
-        System.out.println(rc.readSharedArray(0));
+        //System.out.println(rc.readSharedArray(0));
     }
 
     public void start() throws GameActionException {
@@ -48,7 +48,7 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
-        System.out.println(Global.readRatKingLoc(0));
+        //System.out.println(Global.readRatKingLoc(0));
         if (VisionManager.enemies.length > 0) {
             MapLocation closestEnemyLoc = null;
             for (RobotInfo enemy: VisionManager.enemies) {

@@ -25,7 +25,7 @@ public class Nav {
     private static int bugnavRounds = BUGNAV_ROUNDS;    
 
     public static void moveTo(MapLocation target) throws GameActionException {
-        System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
+        //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
         if (bugnavRounds > 0) {
             bugnavRounds--;
             BugNavigator.moveTo(target);
@@ -91,7 +91,7 @@ public class Nav {
 
             }
         } else {
-            System.out.println("bf n/a");
+            //System.out.println("bf n/a");
         }
 
         bugnavRounds = BUGNAV_ROUNDS;

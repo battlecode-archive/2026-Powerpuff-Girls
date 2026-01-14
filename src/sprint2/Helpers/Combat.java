@@ -3,6 +3,7 @@ package sprint2.Helpers;
 import battlecode.common.*;
 
 public class Combat {
+    private static int FIRST_ENEMY = 100;
     private static int ENEMY_SCORE = 75;
     private static int ALLY_SCORE = 75;
     private static double CHEESE_MULTIPLIER = 0.2;
@@ -58,59 +59,42 @@ public class Combat {
 
         if (closestEnemy == null)
             return Integer.MIN_VALUE;
-        // decrease score for number of enemies around the square
+        /**
+         * DISTANCE CALCULATIONS
+         *  - HIGHER SCORE FOR GREATER DISTANCE FROM ENEMY WHEN NO ACTION READY
+         *  - HIGHER SCORE FOR LOWER DISTANCE FROM ENEMY IF YOU CAN CARRY ENEMY
+         *  - HIGHER SCORE FOR GREATER DISTANCE FROM ENEMY IF CARRYING A RAT
+         */
+        if (!actionReady)
+            squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
+        if (actionReady && (facingAway(closestEnemy, location) || closestEnemy.getHealth() < health))
+            squareScore += ((ACTION_SCORE + CARRY_BONUS) - (location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER));
+        if (carrying != null)
+            squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
+        /**
+         * ENEMY AND ALLY CALCULATIONS
+         *  - INCREASE SCORE IF SQUARE IS NEXT TO ENEMY
+         *  - DECREASE SCORE FOR EACH ENEMY NEXT TO SQUARE (we want an increased score for one enemy, but a decreased score for multiple)
+         *  - INCREASE SCORE FOR EACH ALLY AROUND THE SQUARE
+         */
+        if (surroundingEnemies.length != 0)
+            squareScore += FIRST_ENEMY;
         squareScore -= surroundingEnemies.length * ENEMY_SCORE;
-        // increase score for number of allies around the square
         squareScore += surroundingAllies.length * ALLY_SCORE;
-        // increase score proportional to amount of cheese on closest enemy rat
+        /**
+         * COMBAT RELATED CALCULATIONS
+         *  - INCREASE SCORE IF ENEMY IS FACING AWAY FROM THE SQUARE
+         *  - INCREASE SCORE BASED ON ENEMY LOCAL CHEESE
+         */
+        if (facingAway(closestEnemy, location))
+            squareScore += FACING_AWAY_SCORE;
         squareScore += closestEnemy.getRawCheeseAmount() * CHEESE_MULTIPLIER;
-        // decrease score based on distance from closest enemy
-        squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER; 
-
-
-        // decrease score if dirt is on square
-        // if (centerMapInfo.isDirt())
-        //     squareScore -= DIRT_SCORE;
-        // // decrease score if ally trap is on square (we want enemies to walk on square)
-        // if (centerMapInfo.getTrap() == TrapType.RAT_TRAP)
-        //     squareScore -= TRAP_SCORE;
 
         if (closestEnemy.type == UnitType.RAT_KING) {
             squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestEnemy.getLocation()));
         }
         if (cats.length != 0) {
             squareScore -= CAT_SCORE + (DISTANCE_MULTIPLIER * location.distanceSquaredTo(cats[0].getLocation()));
-        }
-        // increase score if closest enemy is facing away from the square
-        if (facingAway(closestEnemy, location)) {
-            squareScore += FACING_AWAY_SCORE;
-        }
-        // decrease score for no action
-        if (actionReady) {
-            squareScore -= ACTION_SCORE;
-        }
-        // action score (only raise if enemies are nearby, since we want to attack enemies)
-        if (actionReady && surroundingAllies.length != 0) {
-            squareScore += ACTION_SCORE;
-            // if we can carry the closest rat, raise score again
-            if (facingAway(closestEnemy, location)) {
-                squareScore += CARRY_BONUS;
-            }
-            if (closestEnemy.getHealth() < health) {
-                // try to grab lower hp rats
-                squareScore += HP_CARRY_BONUS;
-            }
-            //}
-            if (carrying  == null && canThrow) {
-                // if carrying a rat, increase scores based on distance from closest enemy again
-                squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
-                // if perfect cardinal direction, increase score (because you can only throw in the cardinal directions)
-                int x = Math.abs(location.x - closestEnemy.getLocation().x);
-                int y = Math.abs(location.y - closestEnemy.getLocation().y);
-                if (x == y || (x == 0 || y ==0)) {
-                    squareScore += CARDINAL_SCORE * 2;
-                }
-            }
         }
         return squareScore;
     }
