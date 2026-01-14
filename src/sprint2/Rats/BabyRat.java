@@ -5,11 +5,13 @@ import sprint2.Actions.Cheese;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
 import sprint2.Helpers.BugNavigator;
+import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -20,13 +22,13 @@ public class BabyRat extends Rat {
     }
 
     public void start() throws GameActionException {
-        if (Rat.rc.getID() == 11576)
-            System.out.println(Clock.getBytecodesLeft());
         super.start();
+        MapData.symmetry &= Global.readSymmetry();
     }
 
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
+        rc.setIndicatorString(MapData.symmetry+"");
         if (VisionManager.enemies.length != 0)
             Fight.run();
 
@@ -41,6 +43,10 @@ public class BabyRat extends Rat {
     }
 
     public void end() throws GameActionException {
-        //System.out.println("END TURN");
+        if (Clock.getBytecodesLeft() > Constants.BYTECODE_REQ_SYMMETRY) {
+            System.out.println("CHECKED");
+            MapData.updateSymmmetry(VisionManager.mapInfos);
+        }
+
     }
 }

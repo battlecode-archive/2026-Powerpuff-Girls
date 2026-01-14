@@ -16,7 +16,7 @@ public class RatKing extends Rat {
     static final int LOW_MAX_COST_CAP = 35;
     static final int HIGH_MAX_COST_CAP = 62;
     // Constants from spec
-    static final int KING_UPKEEP = 3;
+    static final int KING_UPKEEP = 2;
 
     static final int SHARED_ARRAY_SLOTS = 64;
 
@@ -30,10 +30,8 @@ public class RatKing extends Rat {
 
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 1) {
+        if (rc.getRoundNum() == 1)
             Global.init();
-            //System.out.println("INITIALIZED");
-        }
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
@@ -48,6 +46,8 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
+        System.out.println(Global.readSymmetry());
+
         //System.out.println(Global.readRatKingLoc(0));
         if (VisionManager.enemies.length > 0) {
             MapLocation closestEnemyLoc = null;
@@ -88,7 +88,7 @@ public class RatKing extends Rat {
     }
 
     public void end() throws GameActionException {
-        for (Message message: messages) Comms.ratKingParse(rc, message.getBytes());
+        for (Message message: messages) Comms.ratKingParse(message.getBytes());
     }
 
     private void communicate() {

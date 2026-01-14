@@ -20,6 +20,7 @@ public class VisionManager {
     public static RobotController rc;
 
     public static RobotInfo lastSeenClosestCat;
+    public static MapLocation lastSeenClosestCheeseMine;
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -46,6 +47,7 @@ public class VisionManager {
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
         }
+
         allyRatKingLocation = Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
     public static void updateEnemies() throws GameActionException {
