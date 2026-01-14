@@ -59,10 +59,13 @@ public class KingManager {
             rc.buildRat(rc.getLocation().add(d).add(d));
         }
     }
+
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
-        emergencySpawn();
+        if (VisionManager.enemies.length > VisionManager.allies.length)
+            emergencySpawn();
     }
+
     public static void emergencySpawn() throws GameActionException {
         Direction enemyRatDir = VisionManager.closestEnemy.getDirection();
         rc.move(enemyRatDir);
@@ -73,8 +76,6 @@ public class KingManager {
             Direction d = rc.getDirection();
             if (rc.canBuildRat(rc.getLocation().add(d).add(d))); {
                 rc.buildRat(rc.getLocation().add(d).add(d));
-                rc.buildRat(rc.getLocation().add(d).add(d.rotateRight()));
-                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft()));
             }
         
         }
@@ -93,10 +94,12 @@ public class KingManager {
         }
     }
     public static int determineNumBabyRats(int ratSpawnCost) {
+        // cost = 10 + 10(rats / 4)
+        // 4 * (cost - 10) / 10 = rats
         ratSpawnCost -= 10;
         int cheeseAdditional = ratSpawnCost / 10;
         int numRats = cheeseAdditional * 4;
-        return numRats + 4;
+        return numRats;
     }
     
     public static void fillRemainingCheeseMines() throws GameActionException {
@@ -113,6 +116,8 @@ public class KingManager {
 
     public static int getMaintainCount() {
         int cheese = rc.getAllCheese();
+        if (rc.getRoundNum() < Constants.START_MAINTAIN_DURATION)
+            return Constants.START_RAT_LIMIT;
         if (cheese < Constants.DANGER_CHEESE_THRESHOLD)
             return Constants.DANGER_BABY_RAT_LIMIT;
         if (cheese < Constants.MIN_CHEESE_THRESHOLD)
