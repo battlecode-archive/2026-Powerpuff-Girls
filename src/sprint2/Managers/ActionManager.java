@@ -7,8 +7,10 @@ import sprint2.Helpers.Constants;
 
 public class ActionManager {
     private static RobotController rc;
+    private static int maxTrap;
     public static void init(RobotController robot) {
         rc = robot;
+        maxTrap = 0;
     }
     public static boolean doFightAction() throws GameActionException {
         if (rc.getLocation().distanceSquaredTo(VisionManager.allyRatKingLocation) <= 49)
@@ -68,11 +70,8 @@ public class ActionManager {
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > Constants.TRAP_CHEESE_THRESHOLD && rc.getRoundNum() < 150) {
-                rc.placeRatTrap(location.add(d));
-                return true;
-            }
-            else if (rc.canPlaceRatTrap(location.add(d)) && rc.getRawCheese() >= 30) {
+            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > Constants.TRAP_CHEESE_THRESHOLD && maxTrap <= Constants.MAX_TRAPS_PER_RAT) {
+                maxTrap ++;
                 rc.placeRatTrap(location.add(d));
                 return true;
             }

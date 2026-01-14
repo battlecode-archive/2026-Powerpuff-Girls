@@ -30,4 +30,6 @@ public class Constants {
     public static final int MIN_CHEESE_THRESHOLD = 1000;
     public static final int MAX_CHEESE_THRESHOLD = 2000;
     public static final int TRAP_CHEESE_THRESHOLD = 750;
+
+    public static final int MAX_TRAPS_PER_RAT = 3;
 }
