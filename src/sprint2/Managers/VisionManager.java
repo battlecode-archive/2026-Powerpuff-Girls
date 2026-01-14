@@ -46,7 +46,7 @@ public class VisionManager {
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
         }
-        allyRatKingLocation = Vision.getClosestRatKingLoc(allies);
+        allyRatKingLocation = Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
     public static void updateEnemies() throws GameActionException {
 
