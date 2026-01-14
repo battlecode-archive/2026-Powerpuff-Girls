@@ -12,7 +12,6 @@ import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -23,23 +22,38 @@ public class BabyRat extends Rat {
     }
 
     public void start() throws GameActionException {
+
         super.start();
-        MapData.symmetry &= Global.readSymmetry();
     }
 
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
-        if (VisionManager.enemies.length != 0)
-            Fight.run();
+        MapLocation rkLoc = Global.readRatKingLoc(0);
+        //System.out.println(Global.readAlarm());
+        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
+                rc.getCarrying() != null) {
+            
+            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= 64 ||
+                rc.getCarrying() != null) {
+                Fight.runDefensive();
+            }
+            else {
+                Nav.moveTo(rkLoc);
+            }
+        }
+        else {
+            if (VisionManager.enemies.length != 0)
+                Fight.runRetreat();
 
-        Cheese.run();
+            Cheese.run();
 
-        if (rc.getRawCheese() >= 20)
-            Deliver.run();
+            if (rc.getRawCheese() >= 20)
+                Deliver.run();
 
-        MapLocation targetLoc = Target.getTargetLocation();
-        rc.setIndicatorDot(targetLoc, 0, 255, 0);
-        Nav.moveTo(targetLoc);
+            MapLocation targetLoc = Target.getTargetLocation();
+            rc.setIndicatorDot(targetLoc, 0, 255, 0);
+            Nav.moveTo(targetLoc);
+        }
     }
 
     public void end() throws GameActionException {

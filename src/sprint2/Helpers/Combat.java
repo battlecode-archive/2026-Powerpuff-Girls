@@ -22,7 +22,7 @@ public class Combat {
 
     
     // return all scores of surrounding squares
-    public static int[] getAllScores(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, MapLocation location, 
+    public static int[] getAllScoresAggressive(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, MapLocation location, 
                                                 RobotInfo[] enemies, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
         int[] scores = new int[9];
         for (int i = 0; i < 9; i ++) {
@@ -31,7 +31,7 @@ public class Combat {
             RobotInfo[] surroundingAllies = Vision.squareSurroundingRobots(squareToMove, allies);
             RobotInfo closestEnemy = Vision.getClosestRobot(squareToMove, enemies);
             RobotInfo closestAlly = Vision.getClosestRobot(squareToMove, allies);
-            scores[i] = calculateScoreOfSquare(health, carrying, actionReady, canThrow, squareToMove, enemies, allies, cats, 
+            scores[i] = calculateScoreOfSquareAggressive(health, carrying, actionReady, canThrow, squareToMove, enemies, allies, cats, 
                                                     surroundingEnemies, surroundingAllies, closestEnemy, closestAlly);
         }
         return scores;
@@ -65,7 +65,7 @@ public class Combat {
         return scores;
     }
     // calculate the score of this square on known information
-    public static int calculateScoreOfSquare(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, 
+    public static int calculateScoreOfSquareAggressive(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, 
                                                 MapLocation location, RobotInfo[] enemies, RobotInfo[] allies, 
                                                 RobotInfo[] cats, RobotInfo[] surroundingEnemies, RobotInfo[] surroundingAllies, 
                                                 RobotInfo closestEnemy, RobotInfo closestAlly) throws GameActionException {
@@ -123,10 +123,11 @@ public class Combat {
          *  - HIGHER SCORE FOR GREATER DISTANCE FROM ENEMY WHEN NO ACTION READY
          *  - HIGHER SCORE FOR GREATER DISTANCE FROM ENEMY IF CARRYING A RAT
          */
-        if (!actionReady)
-            squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
-        if (carrying != null)
-            squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
+        squareScore -= location.distanceSquaredTo(closestEnemy.getLocation()) * 100;
+        // if (!actionReady)
+        //     squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
+        // if (carrying != null)
+        //     squareScore += location.distanceSquaredTo(closestEnemy.getLocation()) * DISTANCE_MULTIPLIER;
         /**
          * ENEMY AND ALLY CALCULATIONS
          *  - INCREASE SCORE IF SQUARE IS NEXT TO ENEMY
