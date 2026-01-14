@@ -44,7 +44,6 @@ public class BabyRat extends Rat {
 
     public void end() throws GameActionException {
         if (Clock.getBytecodesLeft() > Constants.BYTECODE_REQ_SYMMETRY) {
-            System.out.println("CHECKED");
             MapData.updateSymmmetry(VisionManager.mapInfos);
         }
 

@@ -2,6 +2,7 @@ package sprint2.Managers;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Helpers.Mine;
 import sprint2.Helpers.Vision;
 
 public class VisionManager {
@@ -20,7 +21,7 @@ public class VisionManager {
     public static RobotController rc;
 
     public static RobotInfo lastSeenClosestCat;
-    public static MapLocation lastSeenClosestCheeseMine;
+    public static MapLocation unknownCheeseMine;
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -46,6 +47,17 @@ public class VisionManager {
             lastSeenClosestCat = closestCat;
         } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
             lastSeenClosestCat = closestCat;
+        }
+
+        if (unknownCheeseMine == null) {
+            for (MapInfo info: cheeseMines) {
+                if (!Mine.knownCheeseMine(info.getMapLocation())) {
+                    unknownCheeseMine = info.getMapLocation();
+                }
+            }
+        } else {
+            if (Mine.knownCheeseMine(unknownCheeseMine))
+                unknownCheeseMine = null;
         }
 
         allyRatKingLocation = Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
