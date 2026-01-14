@@ -15,7 +15,7 @@ public class Fight {
         // enemies might be null if we move out of vision due to xsquare movement
         if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
             System.out.println(Clock.getBytecodesLeft());
-        if (VisionManager.enemies.length != 0)
+        if (!succMove && VisionManager.closestEnemy != null) {
             ActionManager.doCombatDefenseAction();
         if (!succMove) {
             VisionManager.update();
