@@ -9,7 +9,7 @@ public class ActionManager {
     public static void init(RobotController robot) {
         rc = robot;
     }
-    public static boolean doCombatDefenseAction() throws GameActionException {
+    public static boolean doFightAction() throws GameActionException {
         if (rc.getLocation().distanceSquaredTo(VisionManager.allyRatKingLocation) <= 49)
             return doDefenseAction();
         return doCombatAction();
@@ -52,38 +52,40 @@ public class ActionManager {
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == -1 && rc.getGlobalCheese() > 700) {
-                System.out.println("trap");
+            if (rc.canPlaceRatTrap(location.add(d)) && chance == -1 && rc.getGlobalCheese() > 700 && rc.getRoundNum() < 150) {
+                rc.placeRatTrap(location.add(d));
+                return true;
+            }
+            else if (rc.canPlaceRatTrap(location.add(d)) && rc.getRawCheese() >= 30) {
                 rc.placeRatTrap(location.add(d));
                 return true;
             }
         }
-        else {
-            // if can kill enemy rat with one bite, do it
-            if (VisionManager.closestEnemy.getHealth() <= 14 && rc.canAttack(enemyLocation, 10)) {
-                rc.attack(enemyLocation, 10);
-                return true;
-            }
-            // if can carry enemy rat, do it
-            else if (rc.canCarryRat(enemyLocation)) {
-                rc.carryRat(enemyLocation);
-                return true;
-            }
-            // if can throw a rat at enemy, do it
-            // maybe add a check here for so we don't accidently throw in direction of our rat king
-            else if (rc.canThrowRat()) {
-                // turn at the nearest enemy if possible
-                if (rc.canTurn())
-                    rc.turn(d);
-                rc.throwRat();
-                return true;
-            }
-            // if can attack the enemy rat, do it
-            else if (rc.canAttack(enemyLocation)) {
-                rc.attack(enemyLocation);
-                return true;
-            }
+        // if can kill enemy rat with one bite, do it
+        if (VisionManager.closestEnemy.getHealth() <= 14 && rc.canAttack(enemyLocation, 10)) {
+            rc.attack(enemyLocation, 10);
+            return true;
         }
+        // if can carry enemy rat, do it
+        else if (rc.canCarryRat(enemyLocation)) {
+            rc.carryRat(enemyLocation);
+            return true;
+        }
+        // if can throw a rat at enemy, do it
+        // maybe add a check here for so we don't accidently throw in direction of our rat king
+        else if (rc.canThrowRat()) {
+            // turn at the nearest enemy if possible
+            if (rc.canTurn())
+                rc.turn(d);
+            rc.throwRat();
+            return true;
+        }
+        // if can attack the enemy rat, do it
+        else if (rc.canAttack(enemyLocation)) {
+            rc.attack(enemyLocation);
+            return true;
+        }
+        
         return false;
     }
     // action to be used for rats defending rat king
@@ -126,6 +128,17 @@ public class ActionManager {
         else if (rc.canAttack(VisionManager.closestEnemy.getLocation()) && rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
                 rc.attack(VisionManager.closestEnemy.getLocation());
             return true;
+        }
+        MapLocation location = rc.getLocation();
+        MapLocation enemyLocation = VisionManager.closestEnemy.getLocation();
+        Direction d = location.directionTo(enemyLocation);
+        if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
+            int chance = RNG.rng.nextInt(1);
+            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > 700) {
+                System.out.println("trap");
+                rc.placeRatTrap(location.add(d));
+                return true;
+            }
         }
         return false;
     }

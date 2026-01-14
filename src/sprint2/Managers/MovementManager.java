@@ -2,6 +2,7 @@ package sprint2.Managers;
 
 import battlecode.common.*;
 import sprint2.Helpers.Combat;
+import sprint2.Helpers.Constants;
 import sprint2.Helpers.Vision;
 
 public class MovementManager {
@@ -12,18 +13,25 @@ public class MovementManager {
         rc = robot;
         directions = Direction.values();
     }
-    public static boolean move() throws GameActionException {
+    public static boolean moveAggresive() throws GameActionException {
         int[] scores = null;
-        // if check for which type of scoring to use, regular or defender
-        if (rc.getLocation().distanceSquaredTo(VisionManager.allyRatKingLocation) >= 49) {
-            scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+        scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
                                                     VisionManager.enemies, VisionManager.allies, VisionManager.cats);
-        }
-        else {
-            scores = Combat.getAllScoresDefender(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+        return moveHelper(scores);
+    }
+    public static boolean moveDefensive() throws GameActionException {
+        int[] scores = null;
+        scores = Combat.getAllScoresDefender(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
                                                     VisionManager.enemies, VisionManager.allies, VisionManager.cats);
-        }
-
+        return moveHelper(scores);
+    }
+    public static boolean moveRetreater() throws GameActionException {
+        int[] scores = null;
+        scores = Combat.getAllScoresRetreater(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+                                                    VisionManager.enemies, VisionManager.allies, VisionManager.cats);
+        return moveHelper(scores);
+    }
+    public static boolean moveHelper(int[] scores) throws GameActionException {
         if (scores == null) return false;
         if (!rc.isMovementReady()) return false;
 

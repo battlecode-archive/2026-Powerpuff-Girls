@@ -50,6 +50,20 @@ public class Combat {
         }
         return scores;
     }
+    public static int[] getAllScoresRetreater(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, MapLocation location, 
+                                                RobotInfo[] enemies, RobotInfo[] allies, RobotInfo[] cats) throws GameActionException {
+        int[] scores = new int[9];
+        for (int i = 0; i < 9; i ++) {
+            MapLocation squareToMove = location.add(directions[i]);
+            RobotInfo[] surroundingEnemies = Vision.squareSurroundingRobots(squareToMove, enemies);
+            RobotInfo[] surroundingAllies = Vision.squareSurroundingRobots(squareToMove, allies);
+            RobotInfo closestEnemy = Vision.getClosestRobot(squareToMove, enemies);
+            RobotInfo closestAlly = Vision.getClosestRobot(squareToMove, allies);
+            scores[i] = calculateScoreOfSquareRetreater(health, carrying, actionReady, canThrow, squareToMove, enemies, allies, cats, 
+                                                    surroundingEnemies, surroundingAllies, closestEnemy, closestAlly);
+        }
+        return scores;
+    }
     // calculate the score of this square on known information
     public static int calculateScoreOfSquare(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, 
                                                 MapLocation location, RobotInfo[] enemies, RobotInfo[] allies, 
@@ -140,37 +154,6 @@ public class Combat {
         }
         return squareScore;
     }
-    public static boolean facingAway(RobotInfo enemy, MapLocation location) {
-        if (enemy.getDirection() == enemy.getLocation().directionTo(location))
-            return false;
-        if (enemy.getDirection().rotateLeft() == enemy.getLocation().directionTo(location))
-            return false;
-        if (enemy.getDirection().rotateRight() == enemy.getLocation().directionTo(location))
-            return false;
-        
-        return true;
-    }
-    public static boolean enemyIsUndefendedTowardsKing(RobotInfo[] allies, RobotInfo enemy, MapLocation location, MapLocation kingLocation) throws GameActionException {
-        for (RobotInfo ally : allies) {
-            Direction kingToEnemy = kingLocation.directionTo(enemy.getLocation());
-            Direction kingToAlly = kingLocation.directionTo(ally.getLocation());
-            int kingDistanceToEnemy = kingLocation.distanceSquaredTo(enemy.getLocation());
-            int kingDistanceToAlly = kingLocation.distanceSquaredTo(ally.getLocation());
-            if ((kingToAlly == kingToEnemy || kingToAlly.rotateLeft() == kingToEnemy || kingToAlly.rotateRight() == kingToEnemy)
-                    && kingDistanceToAlly < kingDistanceToEnemy) {
-                return false;
-            }
-        }
-        Direction kingToEnemy = kingLocation.directionTo(enemy.getLocation());
-        Direction kingToMyself = kingLocation.directionTo(location);
-        int kingDistanceToEnemy = kingLocation.distanceSquaredTo(enemy.getLocation());
-        int kingDistanceToMyself = kingLocation.distanceSquaredTo(location);
-        if ((kingToMyself == kingToEnemy || kingToMyself.rotateLeft() == kingToEnemy || kingToMyself.rotateRight() == kingToEnemy)
-                && kingDistanceToMyself < kingDistanceToEnemy) {
-            return false;
-        } 
-        return true;
-    }
     public static int calculateScoreOfSquareRetreater(int health, RobotInfo carrying, boolean actionReady, boolean canThrow, 
                                                 MapLocation location, RobotInfo[] enemies, RobotInfo[] allies, 
                                                 RobotInfo[] cats, RobotInfo[] surroundingEnemies, RobotInfo[] surroundingAllies, 
@@ -229,5 +212,37 @@ public class Combat {
         }
         return squareScore;
     }
+    public static boolean facingAway(RobotInfo enemy, MapLocation location) {
+        if (enemy.getDirection() == enemy.getLocation().directionTo(location))
+            return false;
+        if (enemy.getDirection().rotateLeft() == enemy.getLocation().directionTo(location))
+            return false;
+        if (enemy.getDirection().rotateRight() == enemy.getLocation().directionTo(location))
+            return false;
+        
+        return true;
+    }
+    public static boolean enemyIsUndefendedTowardsKing(RobotInfo[] allies, RobotInfo enemy, MapLocation location, MapLocation kingLocation) throws GameActionException {
+        for (RobotInfo ally : allies) {
+            Direction kingToEnemy = kingLocation.directionTo(enemy.getLocation());
+            Direction kingToAlly = kingLocation.directionTo(ally.getLocation());
+            int kingDistanceToEnemy = kingLocation.distanceSquaredTo(enemy.getLocation());
+            int kingDistanceToAlly = kingLocation.distanceSquaredTo(ally.getLocation());
+            if ((kingToAlly == kingToEnemy || kingToAlly.rotateLeft() == kingToEnemy || kingToAlly.rotateRight() == kingToEnemy)
+                    && kingDistanceToAlly < kingDistanceToEnemy) {
+                return false;
+            }
+        }
+        Direction kingToEnemy = kingLocation.directionTo(enemy.getLocation());
+        Direction kingToMyself = kingLocation.directionTo(location);
+        int kingDistanceToEnemy = kingLocation.distanceSquaredTo(enemy.getLocation());
+        int kingDistanceToMyself = kingLocation.distanceSquaredTo(location);
+        if ((kingToMyself == kingToEnemy || kingToMyself.rotateLeft() == kingToEnemy || kingToMyself.rotateRight() == kingToEnemy)
+                && kingDistanceToMyself < kingDistanceToEnemy) {
+            return false;
+        } 
+        return true;
+    }
+
     
 }

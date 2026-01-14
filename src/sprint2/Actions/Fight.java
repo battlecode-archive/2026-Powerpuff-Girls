@@ -9,17 +9,18 @@ import sprint2.Managers.VisionManager;
 public class Fight {
     public static void run() throws GameActionException {
         // should call VisionManager.update() again after moving and performing an action, because need to update vision after moving positions
-        boolean succMove = MovementManager.move();
+        VisionManager.update();
+        boolean succMove = MovementManager.moveAggresive();
         if (succMove)
            VisionManager.update();
         // enemies might be null if we move out of vision due to xsquare movement
         if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
             System.out.println(Clock.getBytecodesLeft());
         if (!succMove && VisionManager.closestEnemy != null)
-            ActionManager.doCombatDefenseAction();
+            ActionManager.doFightAction();
         if (!succMove) {
             VisionManager.update();
-            MovementManager.move();
+            MovementManager.moveAggresive();
         }
     }
 }

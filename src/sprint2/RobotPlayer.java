@@ -2,6 +2,7 @@ package sprint2;
 
 import battlecode.common.*;
 import sprint2.Rats.*;
+import sprint2.Rats.RatKing;
 
 
 /**
