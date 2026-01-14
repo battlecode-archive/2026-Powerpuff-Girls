@@ -118,7 +118,7 @@ public class Nav {
                 d != currDir.rotateRight()
             )
         ) {
-            if (rc.canTurn(d))
+            if (rc.canTurn())
                 rc.turn(d);
         }
         if (rc.canRemoveDirt(loc))

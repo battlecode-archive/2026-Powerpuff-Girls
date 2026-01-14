@@ -29,6 +29,7 @@ public class ActionManager {
         }
         else if (VisionManager.closestEnemy == null) {
             // return here? maybe place a trap? 
+            return false;
         }
         // if not next to enemy, place a trap in the direction of the enemy
         MapLocation location = rc.getLocation();

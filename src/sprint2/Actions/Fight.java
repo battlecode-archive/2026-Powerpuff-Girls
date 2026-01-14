@@ -10,6 +10,10 @@ public class Fight {
     public static void runRetreat() throws GameActionException {
         // should call VisionManager.update() again after moving and performing an action, because need to update vision after moving positions
         VisionManager.update();
+        if (VisionManager.closestEnemy == null) {
+            ActionManager.doDefenseAction();
+            return;
+        }
         boolean succMove = MovementManager.moveRetreater();
         if (succMove)
            VisionManager.update();
@@ -23,6 +27,10 @@ public class Fight {
     public static void runAggressive() throws GameActionException {
         // should call VisionManager.update() again after moving and performing an action, because need to update vision after moving positions
         VisionManager.update();
+        if (VisionManager.closestEnemy == null) {
+            ActionManager.doDefenseAction();
+            return;
+        }
         boolean succMove = MovementManager.moveAggresive();
         if (succMove)
            VisionManager.update();

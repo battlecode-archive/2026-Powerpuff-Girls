@@ -24,6 +24,8 @@ public class VisionManager {
     public static MapLocation unknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
 
+    public static int estimatedAllies;
+
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
         update();
@@ -74,5 +76,8 @@ public class VisionManager {
         closestEnemy = Vision.getClosestRobot(currentLocation, enemies);
         closestAlly = Vision.getClosestRobot(currentLocation, allies);
         closestCat = Vision.getClosestRobot(currentLocation, cats);
+    }
+    public static void updateEstimatedAllies() throws GameActionException {
+        estimatedAllies = rc.readSqueaks(rc.getRoundNum() - 1).length;
     }
 }

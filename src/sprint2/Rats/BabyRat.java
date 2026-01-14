@@ -45,7 +45,7 @@ public class BabyRat extends Rat {
             if (Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
                 Deliver.run();
 
-            if (VisionManager.enemies.length != 0)
+            if (VisionManager.enemies.length != 0 || rc.getCarrying() != null)
                 Fight.runAggressive();
 
             Cheese.run();

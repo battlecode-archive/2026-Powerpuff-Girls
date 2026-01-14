@@ -104,5 +104,23 @@ public class Vision {
         }
         return null;
     }
+    //append squeaks with key on right to represent type of message
+    public static Message[] filterSqueaks(Message[] allSqueaks, int filter) throws GameActionException {
+        Message[] messages = null;
+        int count = 0;
+        for (int i = 0; i < allSqueaks.length; i ++) {
+            if (allSqueaks[i].getBytes() % 10 == filter)
+                count ++;
+        }
+        messages = new Message[count];
+        int idx = 0;
+        for (int i = 0; i < allSqueaks.length; i ++) {
+            if (allSqueaks[i].getBytes() % 10 == filter) {
+                messages[idx] = allSqueaks[i];
+                idx ++;
+            }
+        }
+        return messages;
+    }
 }
 

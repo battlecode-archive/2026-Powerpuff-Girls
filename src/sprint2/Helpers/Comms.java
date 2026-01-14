@@ -10,6 +10,7 @@ import sprint2.Utils.Encoder;
 public class Comms {
     public static final int CHEESE_MINE_VALUE = 1;
     public static final int SYMMETRY_VALUE = 5;
+    public static final int ENEMY_LOCATION = 7;
 
     public static void squeakCheeseMine(MapLocation loc) throws GameActionException {
         int message = Encoder.Encode(CHEESE_MINE_VALUE, loc);
