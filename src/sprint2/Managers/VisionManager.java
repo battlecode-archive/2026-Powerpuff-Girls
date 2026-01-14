@@ -22,6 +22,7 @@ public class VisionManager {
 
     public static RobotInfo lastSeenClosestCat;
     public static MapLocation unknownCheeseMine;
+    public static MapLocation[] globalCheeseMines;
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -42,6 +43,8 @@ public class VisionManager {
         closestCat = Vision.getClosestRobot(currentLocation, cats);
         closestCheeseMine = Vision.getClosestMapInfo(currentLocation, cheeseMines);
         closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
+
+        globalCheeseMines = Global.readCheeseMineLocations();
 
         if (lastSeenClosestCat == null) {
             lastSeenClosestCat = closestCat;

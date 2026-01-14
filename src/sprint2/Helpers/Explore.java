@@ -7,22 +7,23 @@ import battlecode.common.*;
 public class Explore {
     public static MapLocation explore3Target = null;
     public static Direction exploreDir = null;
-    public static int lastExploreRound;
-
-    public static final float MAX_EXPLORE_ROUNDS_MULTIPLIER = 2.5f;
+    // public static int lastExploreRound;
 
     public static MapLocation getExploreTarget() {
         checkDirection();
         return explore3Target;
     }
 
-    public static void getExploreDir(MapLocation away) throws GameActionException {
+    public static void assignExplore(MapLocation away) throws GameActionException {
         if (away != null)
             assignExplore3Dir(Rat.dirTo(away).opposite());
         else 
             assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
     }
 
+    public static boolean expired() throws GameActionException {
+        return movingOutOfMap(exploreDir);
+    }
 
     public static void assignExplore3Dir(Direction dir){
         exploreDir = dir;
@@ -34,11 +35,11 @@ public class Explore {
         int diff = diffX;
         if (diffY < diffX) diff = diffY;
         explore3Target = Rat.rc.getLocation().translate(diff*dir.dx, diff*dir.dy);
-        lastExploreRound = Rat.rc.getRoundNum();
+        // lastExploreRound = Rat.rc.getRoundNum();
     }
 
     public static void checkDirection(){
-        if (movingOutOfMap(exploreDir) || exploringForTooLong()) {
+        if (movingOutOfMap(exploreDir)) {
             Direction[] possibleDirs = new Direction[8];
             int cont = 0;
             Direction d = exploreDir.rotateLeft().rotateLeft();
@@ -70,8 +71,8 @@ public class Explore {
         return !Rat.rc.onTheMap(loc);
     }
 
-    public static boolean exploringForTooLong() {
-        int maxExploreRounds = (int)((Rat.W + Rat.H) / 2f * MAX_EXPLORE_ROUNDS_MULTIPLIER);
-        return Rat.rc.getRoundNum() - lastExploreRound > maxExploreRounds;
-    }
+    // public static boolean exploringForTooLong() {
+    //     int maxExploreRounds = (int)((Rat.W + Rat.H) / 2f * MAX_EXPLORE_ROUNDS_MULTIPLIER);
+    //     return Rat.rc.getRoundNum() - lastExploreRound > maxExploreRounds;
+    // }
 }
