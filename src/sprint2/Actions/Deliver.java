@@ -11,9 +11,9 @@ public class Deliver {
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
         int rawCheeseCount = rc.getRawCheese();
-        if (VisionManager.RatKingLocation != null) {
-            if (rc.canTransferCheese(VisionManager.RatKingLocation, rawCheeseCount)) {
-                rc.transferCheese(VisionManager.RatKingLocation, rawCheeseCount);
+        if (VisionManager.allyRatKingLocation != null) {
+            if (rc.canTransferCheese(VisionManager.allyRatKingLocation, rawCheeseCount)) {
+                rc.transferCheese(VisionManager.allyRatKingLocation, rawCheeseCount);
             }
         }
         MapLocation allyKingLoc = Global.readRatKingLoc(0);

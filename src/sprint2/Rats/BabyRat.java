@@ -28,7 +28,7 @@ public class BabyRat extends Rat {
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         if (VisionManager.enemies.length != 0)
-            Fight.fight();
+            Fight.run();
 
         Cheese.run();
 

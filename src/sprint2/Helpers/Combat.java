@@ -190,10 +190,10 @@ public class Combat {
 
 
         if (closestEnemy.type == UnitType.RAT_KING) {
-            squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestRat.getLocation()));
+            squareScore += RAT_KING_SCORE - (DISTANCE_MULTIPLIER * location.distanceSquaredTo(closestEnemy.getLocation()));
         }
         if (cats.length != 0) {
-            squareScore -= CAT_SCORE + (DISTANCE_MULTIPLIER * location.distanceSquaredTo(catsInVision[0].getLocation()));
+            squareScore -= CAT_SCORE + (DISTANCE_MULTIPLIER * location.distanceSquaredTo(cats[0].getLocation()));
         }
         // increase score if closest enemy is facing away from the square
         if (facingAway(closestEnemy, location)) {
