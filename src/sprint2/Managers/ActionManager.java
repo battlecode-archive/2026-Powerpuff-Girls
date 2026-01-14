@@ -18,6 +18,7 @@ public class ActionManager {
     // maybe add a check here for so we don't accidently throw in direction of our rat king
     // can return a true or false to see if action was performed
     public static boolean doCombatAction() throws GameActionException {
+        
         // if carrying and closestEnemy is null
         if (VisionManager.closestEnemy == null && rc.canThrowRat()) {
             rc.throwRat();
@@ -26,11 +27,25 @@ public class ActionManager {
         else if (VisionManager.closestEnemy == null) {
             // return here? maybe place a trap? 
         }
-        
         // if not next to enemy, place a trap in the direction of the enemy
         MapLocation location = rc.getLocation();
         MapLocation enemyLocation = VisionManager.closestEnemy.getLocation();
         Direction d = location.directionTo(enemyLocation);
+        // if can carry enemy rat, do it
+        if (rc.canCarryRat(enemyLocation)) {
+            rc.carryRat(enemyLocation);
+            return true;
+        }
+        // if can throw a rat at enemy, do it
+        // maybe add a check here for so we don't accidently throw in direction of our rat king
+        if (rc.canThrowRat()) {
+            // turn at the nearest enemy if possible
+            if (rc.canTurn())
+                rc.turn(d);
+            rc.throwRat();
+            return true;
+        }
+        
         // if closestEnemy is RAT_KING
         if (VisionManager.closestEnemy.type == UnitType.RAT_KING) {
             rc.setIndicatorLine(rc.getLocation(), VisionManager.closestEnemy.getLocation(), 255, 0, 0);
@@ -66,20 +81,6 @@ public class ActionManager {
             rc.attack(enemyLocation, 10);
             return true;
         }
-        // if can carry enemy rat, do it
-        else if (rc.canCarryRat(enemyLocation)) {
-            rc.carryRat(enemyLocation);
-            return true;
-        }
-        // if can throw a rat at enemy, do it
-        // maybe add a check here for so we don't accidently throw in direction of our rat king
-        else if (rc.canThrowRat()) {
-            // turn at the nearest enemy if possible
-            if (rc.canTurn())
-                rc.turn(d);
-            rc.throwRat();
-            return true;
-        }
         // if can attack the enemy rat, do it
         else if (rc.canAttack(enemyLocation)) {
             rc.attack(enemyLocation);
@@ -91,10 +92,11 @@ public class ActionManager {
     // action to be used for rats defending rat king
     public static boolean doDefenseAction() throws GameActionException {
         if (rc.getCarrying() != null) {
-            if (rc.canTurn())
+            if (rc.canTurn()) {
                 rc.turn(rc.getLocation().directionTo(VisionManager.allyRatKingLocation).opposite());
-            rc.throwRat();
-            return true;
+                rc.throwRat();
+            }
+            return false;
         }
         if (VisionManager.closestEnemy == null)
             return false;

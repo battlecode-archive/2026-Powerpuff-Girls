@@ -13,7 +13,7 @@ public class Fight {
         boolean succMove = MovementManager.moveRetreater();
         if (succMove)
            VisionManager.update();
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
         if (!succMove) {
             VisionManager.update();
@@ -27,7 +27,7 @@ public class Fight {
         if (succMove)
            VisionManager.update();
 
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
         if (!succMove) {
             VisionManager.update();
@@ -44,7 +44,7 @@ public class Fight {
         boolean succMove = MovementManager.moveDefensive();
         if (succMove)
            VisionManager.update();
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doDefenseAction();
         if (!succMove) {
             VisionManager.update();
