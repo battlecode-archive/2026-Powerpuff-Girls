@@ -7,8 +7,11 @@ import battlecode.common.*;
 public class Explore {
     public static MapLocation explore3Target = null;
     public static Direction exploreDir = null;
+    public static int lastExploreRound;
 
-    public static MapLocation getExploreTarget(){
+    public static final float MAX_EXPLORE_ROUNDS_MULTIPLIER = 2.5f;
+
+    public static MapLocation getExploreTarget() {
         checkDirection();
         return explore3Target;
     }
@@ -31,36 +34,44 @@ public class Explore {
         int diff = diffX;
         if (diffY < diffX) diff = diffY;
         explore3Target = Rat.rc.getLocation().translate(diff*dir.dx, diff*dir.dy);
+        lastExploreRound = Rat.rc.getRoundNum();
     }
 
     public static void checkDirection(){
-        if (!movingOutOfMap(exploreDir)) return;
-
-        Direction[] possibleDirs = new Direction[8];
-        int cont = 0;
-        Direction d = exploreDir.rotateLeft().rotateLeft();
-        if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
-        d = d.rotateLeft();
-        if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
-        d = d.rotateLeft();
-        if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
-        d = d.rotateLeft();
-        if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
-        d = d.rotateLeft();
-        if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
-        if (cont == 0) {
+        if (movingOutOfMap(exploreDir) || exploringForTooLong()) {
+            Direction[] possibleDirs = new Direction[8];
+            int cont = 0;
+            Direction d = exploreDir.rotateLeft().rotateLeft();
+            if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
             d = d.rotateLeft();
             if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
             d = d.rotateLeft();
+            if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
             d = d.rotateLeft();
             if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
+            d = d.rotateLeft();
+            if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
+            if (cont == 0) {
+                d = d.rotateLeft();
+                if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
+                d = d.rotateLeft();
+                d = d.rotateLeft();
+                if (!movingOutOfMap(d)) possibleDirs[cont++] = d;
+            }
+    
+            int randomDir = RNG.rng.nextInt(cont);
+            assignExplore3Dir(possibleDirs[randomDir]);
         }
 
-        int randomDir = RNG.rng.nextInt(cont);
-        assignExplore3Dir(possibleDirs[randomDir]);
     }
 
     public static boolean movingOutOfMap(Direction dir){
-        return !Rat.rc.onTheMap(Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4));
+        MapLocation loc = Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4);
+        return !Rat.rc.onTheMap(loc);
+    }
+
+    public static boolean exploringForTooLong() {
+        int maxExploreRounds = (int)((Rat.W + Rat.H) / 2f * MAX_EXPLORE_ROUNDS_MULTIPLIER);
+        return Rat.rc.getRoundNum() - lastExploreRound > maxExploreRounds;
     }
 }

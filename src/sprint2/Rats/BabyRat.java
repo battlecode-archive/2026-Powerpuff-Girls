@@ -26,7 +26,9 @@ public class BabyRat extends Rat {
         // System.out.println(Clock.getBytecodeNum());
         if (VisionManager.enemies.length != 0)
             Fight.fight();
-        Nav.moveTo(Explore.getExploreTarget());
+        MapLocation exploreLoc = Explore.getExploreTarget();
+        rc.setIndicatorDot(exploreLoc, 0, 255, 0);
+        Nav.moveTo(exploreLoc);
         // System.out.println(Clock.getBytecodeNum());
         
         // PLAN WITH BABY RATS: DEVELOP DIFFERENT BEHAVIORS DEPENDING ON AMOUNT OF CHEESE
