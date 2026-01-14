@@ -64,6 +64,7 @@ public class RatKing extends Rat {
             KingManager.emergency();
         }
         if (KingManager.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
+            System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
             KingManager.spawn();
         }
         communicate();

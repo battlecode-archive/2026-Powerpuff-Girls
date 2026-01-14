@@ -62,7 +62,7 @@ public class KingManager {
 
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
-        if (VisionManager.enemies.length > VisionManager.allies.length)
+        if (VisionManager.enemies.length >= VisionManager.allies.length)
             emergencySpawn();
     }
 
@@ -104,7 +104,6 @@ public class KingManager {
     
     public static void fillRemainingCheeseMines() throws GameActionException {
         int symmetry = Global.readSymmetry();
-        System.out.println("SYMM IS " + symmetry);
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
             for (MapLocation cheeseMine: VisionManager.globalCheeseMines) {
                 MapLocation reflectedMine = MapData.singleReflection(symmetry, cheeseMine);

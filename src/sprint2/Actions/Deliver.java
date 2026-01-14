@@ -19,6 +19,8 @@ public class Deliver {
         int rawCheeseCount = rc.getRawCheese();
         if (VisionManager.allyRatKingLocation.distanceSquaredTo(rc.getLocation()) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
             relayInfo();
+            if (rc.canTurn())
+                rc.turn(Rat.dirTo(VisionManager.allyRatKingLocation));
             if (rc.canTransferCheese(VisionManager.allyRatKingLocation, rawCheeseCount)) {
                 rc.transferCheese(VisionManager.allyRatKingLocation, rawCheeseCount);
             }

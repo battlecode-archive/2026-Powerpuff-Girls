@@ -68,14 +68,14 @@ public class ActionManager {
         // place a trap if one block of distance between rat and enemy
         // the idea behind this is that if we move, then place a trap and end our turn
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
-        if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
-            int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > Constants.TRAP_CHEESE_THRESHOLD && maxTrap <= Constants.MAX_TRAPS_PER_RAT) {
-                maxTrap ++;
-                rc.placeRatTrap(location.add(d));
-                return true;
-            }
-        }
+        // if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
+        //     int chance = RNG.rng.nextInt(1);
+        //     if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > Constants.TRAP_CHEESE_THRESHOLD && maxTrap <= Constants.MAX_TRAPS_PER_RAT) {
+        //         maxTrap ++;
+        //         rc.placeRatTrap(location.add(d));
+        //         return true;
+        //     }
+        // }
         // if can kill enemy rat with one bite, do it
         if (VisionManager.closestEnemy.getHealth() <= 14 && rc.canAttack(enemyLocation, 10)) {
             rc.attack(enemyLocation, 10);

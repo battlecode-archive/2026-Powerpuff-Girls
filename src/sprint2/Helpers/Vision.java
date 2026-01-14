@@ -1,6 +1,5 @@
 package sprint2.Helpers;
 import battlecode.common.*;
-import previous.Helpers.Global;
 import sprint2.Rat;
 
 public class Vision {

@@ -19,18 +19,18 @@ public class Constants {
     public static final int HEALTH_PLAY_AGGRESSIVE = 40;
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
     public static final int BYTECODE_REQ_SYMMETRY = 5000;
-    public static final int EMERGENCY_RADIUS_SQUARED = 25;
+    public static final int EMERGENCY_RADIUS_SQUARED = 12;
     public static final int CHEESE_RETREAT_LIMIT = 40;
 
-    public static final int START_RAT_LIMIT = 20;
+    public static final int START_RAT_LIMIT = 16;
     public static final int START_MAINTAIN_DURATION = 100;
 
     public static final int DANGER_BABY_RAT_LIMIT = 10;
-    public static final int MIN_BABY_RAT_LIMIT = 20;
-    public static final int MAX_BABY_RAT_LIMIT = 30;
+    public static final int MIN_BABY_RAT_LIMIT = 18;
+    public static final int MAX_BABY_RAT_LIMIT = 40;
 
     public static final int DANGER_CHEESE_THRESHOLD = 500;
-    public static final int MIN_CHEESE_THRESHOLD = 1000;
+    public static final int MIN_CHEESE_THRESHOLD = 1700;
     public static final int MAX_CHEESE_THRESHOLD = 2000;
     public static final int TRAP_CHEESE_THRESHOLD = 750;
 
