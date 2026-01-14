@@ -2,9 +2,11 @@ package sprint2.Rats;
 import sprint2.Rat;
 import battlecode.common.*;
 import sprint2.Helpers.Comms;
+import sprint2.Helpers.Constants;
 import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.VisionManager;
+import sprint2.RatKing.KingManager;
 
 public class RatKing extends Rat {
     // ADJUSTABLE VARIABLES
@@ -27,7 +29,7 @@ public class RatKing extends Rat {
     Message[] messages;
 
     int ratKingIdx;
-
+    int turnsSinceLastCat = 100;
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
         if (rc.getRoundNum() == 1)
@@ -36,7 +38,7 @@ public class RatKing extends Rat {
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
-
+        KingManager.init(robot);
         //System.out.println(rc.readSharedArray(0));
     }
 
@@ -47,43 +49,23 @@ public class RatKing extends Rat {
 
     public void turn() throws GameActionException {
         System.out.println(Global.readSymmetry());
-
-        //System.out.println(Global.readRatKingLoc(0));
+        Global.writeAlarm(0);
+        if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {
+            if (VisionManager.cats.length != 0) {
+                turnsSinceLastCat = 0;
+            }
+            else {
+                turnsSinceLastCat ++;
+            }
+            KingManager.fleeCat();
+            VisionManager.update();
+        }
         if (VisionManager.enemies.length > 0) {
-            MapLocation closestEnemyLoc = null;
-            for (RobotInfo enemy: VisionManager.enemies) {
-                if (closestEnemyLoc == null) closestEnemyLoc = enemy.getLocation();
-                else if (rc.getLocation().distanceSquaredTo(enemy.getLocation()) < rc.getLocation().distanceSquaredTo(closestEnemyLoc)) 
-                    closestEnemyLoc = enemy.getLocation();
-            }
-            if (closestEnemyLoc != null) {
-                Direction toEnemy = rc.getLocation().directionTo(closestEnemyLoc);
-                // System.out.println(toEnemy);
-                Global.writeAlarm(3 + toEnemy.getDirectionOrderNum());
-                // System.out.println("ALARM " + Global.readAlarm());
-                spawnRatInDefense(toEnemy);
-            }
-            else
-                Global.writeAlarm(2);
-        } else if (VisionManager.cats.length > 0) {
-            runAwayFromCats();
-            spawnRatInDefense(rc.getLocation().directionTo(VisionManager.cats[0].getLocation()));
-            Global.writeAlarm(1);
-        } 
-         else {
-            Global.writeAlarm(0);
+            KingManager.emergency();
         }
-
-        // if (canSummon()) summonRatKing(15, 15);
-        switch (state) {
-            case RatState.SPAWN -> {
-                manageSpawning();
-            }
-            default -> {
-                manageSpawning();
-            }
+        if (KingManager.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.BABY_RAT_LIMIT) {
+            KingManager.spawn();
         }
-
         communicate();
     }
 
@@ -95,140 +77,4 @@ public class RatKing extends Rat {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
     }
 
-    private void manageSpawning() throws GameActionException {
-        int currentSpawnCost = rc.getCurrentRatCost();
-        int safetyReserves = SAFETY_BUFFER_ROUNDS * KING_UPKEEP;
-        int currentCheese = rc.getGlobalCheese();
-
-        // Decision Logic
-        boolean wealthyEnough = currentCheese > (currentSpawnCost + safetyReserves);
-        boolean armyNotTooBig = currentSpawnCost < MAX_COST_CAP;
-
-        if (rc.isActionReady() && ((wealthyEnough && armyNotTooBig) || rc.getAllCheese() > HIGH_CHEESE_THRESHOLD)) {
-            MapLocation myLoc = rc.getLocation();
-            MapLocation center = new MapLocation(rc.getMapWidth() / 2, rc.getMapHeight() / 2);
-            Direction toCenter = myLoc.directionTo(center);
-
-            // Define our two groups
-            Direction[] frontZone = {toCenter, toCenter.rotateLeft(), toCenter.rotateRight()};
-            Direction[] backZone = {toCenter.opposite(), toCenter.rotateLeft().rotateLeft(), 
-                                    toCenter.rotateRight().rotateRight(), toCenter.opposite().rotateLeft(), 
-                                    toCenter.opposite().rotateRight()};
-
-            Direction[] chosenGroup;
-
-            if (Math.random() < 0.7) {
-                chosenGroup = frontZone;
-            } else {
-                chosenGroup = backZone;
-            }
-
-            // 2. Try directions in the chosen group randomly
-            // We use a simple loop to find the first valid spot in our preferred group
-            int startIndex = (int)(Math.random() * chosenGroup.length);
-            for (int i = 0; i < chosenGroup.length; i++) {
-                Direction dir = chosenGroup[(startIndex + i) % chosenGroup.length];
-                MapLocation spawnLoc = myLoc.add(dir).add(dir); // Convert direction to location
-                
-                if (rc.canBuildRat(spawnLoc)) { // Battlecode check often uses Dir
-                    rc.buildRat(spawnLoc);
-                    break; // Exit once spawned
-                }
-            }
-        }
-    }
-    
-    private void runAwayFromCats() throws GameActionException {
-        RobotInfo closestCat = null;
-        int closestDist = Integer.MAX_VALUE;
-        for (RobotInfo cat : VisionManager.cats) {
-            int dist = rc.getLocation().distanceSquaredTo(cat.location);
-            if (dist < closestDist) {
-                closestDist = dist;
-                closestCat = cat;
-            }
-        }
-        // if (closestCat != null) {
-        //     nav.oppositeBugNav(mapData, closestCat.getLocation());
-        // }
-    }
-
-    private boolean canSummon() throws GameActionException {
-        int[] summonLocInts = Global.readSummonInts();
-        return (summonLocInts[0] == 1023 && summonLocInts[1] == 1023);
-    }
-
-    private void summonRatKing(int x, int y) throws GameActionException {
-        int summonAtRatCount = 30;
-        int ratCount = (rc.getCurrentRatCost() - 10) / 10 * 4;
-        if (ratCount >= summonAtRatCount) {
-            Global.writeToSummon(x, y);
-        }
-    }
-
-    private int lastSpawnedBait = -100;
-    private void spawnRatInDefense(Direction d) throws GameActionException {
-        if (rc.getRoundNum() - lastSpawnedBait > 0) {
-            // rc.turn(rc.getLocation().directionTo(catLoc));
-            // System.out.println(rc.getLocation().add(d).add(d));
-            if (rc.canBuildRat(rc.getLocation().add(d).add(d.rotateLeft()))) {
-                rc.buildRat(rc.getLocation().add(d).add(d.rotateLeft()));
-                lastSpawnedBait = rc.getRoundNum();
-            }
-            else if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
-                rc.buildRat(rc.getLocation().add(d).add(d));
-                lastSpawnedBait = rc.getRoundNum();
-            }
-            else{
-                Direction right = d.rotateRight();
-                Direction left = d.rotateLeft();
-                for (int i = 0; i < 4; i++) {
-                    MapLocation locRight = rc.getLocation().add(right).add(right);
-                    if (rc.canBuildRat(locRight)) {
-                        rc.buildRat(locRight);
-                        lastSpawnedBait = rc.getRoundNum();
-                        return;
-                    }
-                    MapLocation locLeft = rc.getLocation().add(left).add(left);
-                    if (rc.canBuildRat(locLeft)) {
-                        rc.buildRat(locLeft);
-                        lastSpawnedBait = rc.getRoundNum();
-                        return;
-                    }
-                    right = right.rotateRight();
-                    left = left.rotateLeft();
-                }
-            }
-        }
-    }
-
-    private void placeRatTrap(Direction d) throws GameActionException {
-        MapLocation center = rc.getLocation().add(d).add(d);
-        MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
-        MapLocation right = rc.getLocation().add(d).add(d.rotateRight());
-        if (rc.canPlaceRatTrap(center)) {
-            rc.placeRatTrap(center);
-        }
-        if (rc.canPlaceRatTrap(left)) {
-            rc.placeRatTrap(left);
-        }
-        if (rc.canPlaceRatTrap(right)) {
-            rc.placeRatTrap(right);
-        }
-    }
-
-    private void placeCatTrap(Direction d) throws GameActionException {
-        MapLocation center = rc.getLocation().add(d).add(d);
-        // MapLocation left = rc.getLocation().add(d).add(d.rotateLeft());
-        // MapLocation right = rc.getLocation().add(d).add(d.rotateRight());
-        if (rc.canPlaceCatTrap(center)) {
-            rc.placeCatTrap(center);
-        }
-        // if (rc.canPlaceRatTrap(left)) {
-        //     rc.placeCatTrap(left);
-        // }
-        // if (rc.canPlaceRatTrap(right)) {
-        //     rc.placeCatTrap(right);
-        // }
-    }
 }

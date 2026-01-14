@@ -15,7 +15,7 @@ public class MovementManager {
     }
     public static boolean moveAggresive() throws GameActionException {
         int[] scores = null;
-        scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
+        scores = Combat.getAllScoresAggressive(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
                                                     VisionManager.enemies, VisionManager.allies, VisionManager.cats);
         return moveHelper(scores);
     }

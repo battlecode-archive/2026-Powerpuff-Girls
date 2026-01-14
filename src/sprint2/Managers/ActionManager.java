@@ -96,6 +96,8 @@ public class ActionManager {
             rc.throwRat();
             return true;
         }
+        if (VisionManager.closestEnemy == null)
+            return false;
         // if closestEnemy is RAT_KING
         else if (VisionManager.closestEnemy.type == UnitType.RAT_KING) {
             rc.setIndicatorLine(rc.getLocation(), VisionManager.closestEnemy.getLocation(), 255, 0, 0);
