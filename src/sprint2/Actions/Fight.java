@@ -1,4 +1,4 @@
-package sprint2.Behaviors;
+package sprint2.Actions;
 
 import battlecode.common.*;
 import sprint2.Managers.ActionManager;

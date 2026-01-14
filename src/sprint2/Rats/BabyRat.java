@@ -1,7 +1,7 @@
 package sprint2.Rats;
 
 import sprint2.Rat;
-import sprint2.Behaviors.Fight;
+import sprint2.Actions.Fight;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
