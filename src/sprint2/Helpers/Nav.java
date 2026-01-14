@@ -12,7 +12,7 @@ public class Nav {
     public static final int FORD_BYTECODE_REQ = 12000;
     public static final int BUGNAV_ROUNDS = 3;
     public static final int FORD_BYTECODE_AFTER = 4000;
-    public static final int ROUNDS_STUCK_SAME_POS = 3;
+    public static final int ROUNDS_STUCK_SAME_POS = 4;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -67,8 +67,7 @@ public class Nav {
         prevLoc = rc.getLocation();
 
         if (roundsSinceSamePosition > ROUNDS_STUCK_SAME_POS) {
-            if (rc.canTurn(currDir.rotateLeft()))
-                rc.turn(currDir.rotateLeft());
+            randomMove();
         }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
@@ -149,11 +148,15 @@ public class Nav {
         return false;
     }
 
-    public static void simpleMove(Direction d) throws GameActionException {
+    public static boolean simpleMove(Direction d) throws GameActionException {
         RobotController rc = Rat.rc;   
-        if (rc.canTurn() && rc.getDirection() != d)
-            rc.turn(d);
-        if (rc.canMove(d)) rc.move(d);
+        if (rc.canMove(d)) {
+            if (rc.canTurn() && rc.getDirection() != d)
+                rc.turn(d);
+            rc.move(d);
+            return true;
+        }
+        return false;
     }
 
     // General valid function
@@ -185,5 +188,13 @@ public class Nav {
         }
 
         return true;
+    }
+
+    public static void randomMove() throws GameActionException {
+        int idx = RNG.rng.nextInt(8);
+        for (int i = 0; i < 8; i++) {
+            boolean success = simpleMove(Constants.adjacentDirections[(idx + i) % 8]);
+            if (success) return;
+        }
     }
 }

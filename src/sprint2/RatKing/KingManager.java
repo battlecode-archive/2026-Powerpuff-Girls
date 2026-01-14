@@ -62,7 +62,7 @@ public class KingManager {
 
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
-        if (VisionManager.enemies.length >= VisionManager.allies.length)
+        if (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
             emergencySpawn();
     }
 
@@ -93,14 +93,6 @@ public class KingManager {
             
         }
     }
-    public static int determineNumBabyRats(int ratSpawnCost) {
-        // cost = 10 + 10(rats / 4)
-        // 4 * (cost - 10) / 10 = rats
-        ratSpawnCost -= 10;
-        int cheeseAdditional = ratSpawnCost / 10;
-        int numRats = cheeseAdditional * 4;
-        return numRats;
-    }
     
     public static void fillRemainingCheeseMines() throws GameActionException {
         int symmetry = Global.readSymmetry();
@@ -121,8 +113,11 @@ public class KingManager {
             return Constants.DANGER_BABY_RAT_LIMIT;
         if (cheese < Constants.MIN_CHEESE_THRESHOLD)
             return Constants.MIN_BABY_RAT_LIMIT;
-        if (cheese > Constants.MAX_CHEESE_THRESHOLD)
+        if (cheese > Constants.MAX_CHEESE_THRESHOLD) {
+            if (cheese - rc.getCurrentRatCost() < Constants.MAX_CHEESE_THRESHOLD)
+                return 0;
             return 9999;
+        }
         int additional = Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD;
         float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
         return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);

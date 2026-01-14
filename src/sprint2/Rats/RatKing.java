@@ -7,6 +7,7 @@ import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.VisionManager;
 import sprint2.RatKing.KingManager;
+import sprint2.Utils.Calc;
 
 public class RatKing extends Rat {
     // ADJUSTABLE VARIABLES
@@ -45,10 +46,12 @@ public class RatKing extends Rat {
     public void start() throws GameActionException {
         super.start();
         Global.editRatKingLoc(ratKingIdx, rc.getLocation());
+        if (ratKingIdx == 0)
+            Global.writeDefenderCount(VisionManager.allies.length);
     }
 
     public void turn() throws GameActionException {
-        System.out.println(Global.readSymmetry());
+        // System.out.println(Global.readSymmetry());
         Global.writeAlarm(0);
         if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {
             if (VisionManager.cats.length != 0) {
@@ -63,8 +66,8 @@ public class RatKing extends Rat {
         if (VisionManager.enemies.length > 0) {
             KingManager.emergency();
         }
-        if (KingManager.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
-            System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
+        if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
+            // System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
             KingManager.spawn();
         }
         communicate();

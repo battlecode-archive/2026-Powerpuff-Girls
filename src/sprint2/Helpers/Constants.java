@@ -27,12 +27,17 @@ public class Constants {
 
     public static final int DANGER_BABY_RAT_LIMIT = 10;
     public static final int MIN_BABY_RAT_LIMIT = 18;
-    public static final int MAX_BABY_RAT_LIMIT = 40;
+    public static final int MAX_BABY_RAT_LIMIT = 45;
 
-    public static final int DANGER_CHEESE_THRESHOLD = 500;
+    public static final int DANGER_CHEESE_THRESHOLD = 1000;
     public static final int MIN_CHEESE_THRESHOLD = 1700;
-    public static final int MAX_CHEESE_THRESHOLD = 2000;
+    public static final int MAX_CHEESE_THRESHOLD = 2500;
     public static final int TRAP_CHEESE_THRESHOLD = 750;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
+
+    public static final int VALID_ALLY_DEFENDER_PERCENTAGE = 50;
+    public static final int EXCEED_ALLY_DEFENDER_PERCENTAGE = 80;
+    public static final int DEFAULT_CHEESE_SCORE = 75;
+    public static final int EXCEED_CHEESE_SCORE = 25;
 }

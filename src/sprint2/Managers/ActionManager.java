@@ -139,7 +139,7 @@ public class ActionManager {
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
             if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > 700) {
-                System.out.println("trap");
+                // System.out.println("trap");
                 rc.placeRatTrap(location.add(d));
                 return true;
             }

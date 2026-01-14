@@ -7,6 +7,7 @@ public class Global {
     public static final int MAX_RAT_KINGS = 5;
     public static final int MAX_CHEESE_MINES = 15;
     public static final int MAX_SUMMONS = 1;
+    public static final int MAX_ENEMY_RAT_COORDS = 1; // Change if you want
 
     public static final int OFFSET_RAT_KINGS = 0;
     public static final int OFFSET_CHEESE_MINES = OFFSET_RAT_KINGS + MAX_RAT_KINGS * 2;
@@ -14,6 +15,7 @@ public class Global {
     public static final int OFFSET_SYMMETRY = OFFSET_SUMMONS + MAX_SUMMONS * 2;
     public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;
     public static final int OFFSET_ENEMY_RAT_COORDS = OFFSET_ALARM + 1;
+    public static final int OFFSET_DEFENDER_COUNT = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;
 
     public static int[] globalArray = new int[64];
 
@@ -96,6 +98,14 @@ public class Global {
 
     public static int readAlarm() throws GameActionException {
         return globalArray[OFFSET_ALARM];
+    }
+
+    public static void writeDefenderCount(int count) throws GameActionException {
+        editPair(OFFSET_DEFENDER_COUNT, count, globalArray[OFFSET_DEFENDER_COUNT + 1]);
+    }
+
+    public static int readDefenderCount() throws GameActionException {
+        return globalArray[OFFSET_DEFENDER_COUNT];
     }
 
     // ==============================================================================
