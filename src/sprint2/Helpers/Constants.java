@@ -18,4 +18,5 @@ public class Constants {
     public static final int INF = 9999;
 
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
+    public static final int BYTECODE_REQ_SYMMETRY = 5000;
 }

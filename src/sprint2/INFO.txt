@@ -86,6 +86,10 @@ Rat Kings can place dirt in defense.
 Rat Kings can attack.
 Rat Kings can place traps.
 
+WHEN SHOULD A TRAP BE PLACED?
+1. When defending the rat king
+2. When fighting and getRawCheese has enough cheese to place a trap
+
 ADDITIONAL
 
 Baby rats cannot sense the square that they are on.
