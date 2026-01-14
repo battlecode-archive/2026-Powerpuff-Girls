@@ -18,19 +18,27 @@ public class BabyRat extends Rat {
     }
 
     public void start() throws GameActionException {
+        if (Rat.rc.getID() == 11576)
+            System.out.println(Clock.getBytecodesLeft());
         super.start();
     }
 
     public void turn() throws GameActionException {
         //System.out.println(Global.readRatKingLoc(0));
         // System.out.println(Clock.getBytecodeNum());
-        if (VisionManager.enemies.length != 0)
-            Fight.fight();
-        MapLocation exploreLoc = Explore.getExploreTarget();
-        rc.setIndicatorDot(exploreLoc, 0, 255, 0);
-        Nav.moveTo(exploreLoc);
-        // System.out.println(Clock.getBytecodeNum());
-        
+        if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
+            System.out.println(Clock.getBytecodesLeft());
+        if (VisionManager.enemies.length != 0) {
+            rc.setIndicatorString("FIGHT");
+            Fight.run();
+        }
+        else {
+            rc.setIndicatorString("MOVE");
+            MapLocation exploreLoc = Explore.getExploreTarget();
+            rc.setIndicatorDot(exploreLoc, 0, 255, 0);
+            Nav.moveTo(exploreLoc);
+            // System.out.println(Clock.getBytecodeNum());
+        }
         // PLAN WITH BABY RATS: DEVELOP DIFFERENT BEHAVIORS DEPENDING ON AMOUNT OF CHEESE
         
     }

@@ -15,7 +15,7 @@ public class MovementManager {
     public static boolean move() throws GameActionException {
         int[] scores = null;
         // if check for which type of scoring to use, regular or defender
-        if (rc.getLocation().distanceSquaredTo(VisionManager.RatKingLocation) >= 49) {
+        if (rc.getLocation().distanceSquaredTo(VisionManager.allyRatKingLocation) >= 49) {
             scores = Combat.getAllScores(rc.getHealth(), rc.getCarrying(), rc.isActionReady(), rc.canThrowRat(), rc.getLocation(), 
                                                     VisionManager.enemies, VisionManager.allies, VisionManager.cats);
         }
