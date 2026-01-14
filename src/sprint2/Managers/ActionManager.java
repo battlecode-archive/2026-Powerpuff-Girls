@@ -67,7 +67,7 @@ public class ActionManager {
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == -1 && rc.getGlobalCheese() > 700 && rc.getRoundNum() < 150) {
+            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getGlobalCheese() > 700 && rc.getRoundNum() < 150) {
                 rc.placeRatTrap(location.add(d));
                 return true;
             }
