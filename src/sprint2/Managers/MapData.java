@@ -62,22 +62,32 @@ public class MapData {
         return mapInfos[loc.x][loc.y];
     }
 
-    public static MapLocation[] possibleReflections(MapLocation loc) {
-        int x = loc.x; int y = loc.y;
+    public static MapLocation[] possibleReflections(MapLocation loc) throws GameActionException {
         MapLocation[] res = new MapLocation[3];
         if ((symmetry & (1 << 0)) != 0)
-            res[0] = new MapLocation(Rat.W - 1 - x, y);
+            res[0] = singleReflection(1, loc);
         else
             res[0] = null;
         if ((symmetry & (1 << 1)) != 0)
-            res[1] = new MapLocation(x, Rat.H - 1 - y);
+            res[0] = singleReflection(2, loc);
         else
             res[1] = null;
         if ((symmetry & (1 << 2)) != 0)
-            res[2] = new MapLocation(Rat.W - 1 - x, Rat.H - 1 - y);
+            res[0] = singleReflection(4, loc);
         else
             res[2] = null;
         return res;
+    }
+
+    public static MapLocation singleReflection(int symmetry, MapLocation loc) throws GameActionException {
+        int x = loc.x; int y = loc.y;
+        if (symmetry == 1)
+            return new MapLocation(Rat.W - 1 - x, y);
+        if (symmetry == 2)
+            return new MapLocation(x, Rat.H - 1 - y);
+        if (symmetry == 4)
+            return new MapLocation(Rat.W - 1 -x, Rat.H - 1 - y);
+        return null;
     }
 
     public static int checkVerticalSymmetry(MapInfo mapInfo) {

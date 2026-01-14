@@ -17,7 +17,7 @@ public class Target {
     public static int gatherCheeseScore() throws GameActionException {
         if (VisionManager.globalCheeseMines.length <= 2)
             return 0;
-        return 50;
+        return 60;
     }
 
     public static MapLocation getTargetLocation() throws GameActionException {

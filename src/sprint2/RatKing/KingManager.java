@@ -2,9 +2,11 @@ package sprint2.RatKing;
 
 import sprint2.Utils.RNG;
 import battlecode.common.*;
-
+import battlecode.schema.GameplayConstants;
 import sprint2.Helpers.Constants;
+import sprint2.Helpers.Mine;
 import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 
 
@@ -97,5 +99,28 @@ public class KingManager {
         return numRats + 4;
     }
     
-    
+    public static void fillRemainingCheeseMines() throws GameActionException {
+        int symmetry = Global.readSymmetry();
+        System.out.println("SYMM IS " + symmetry);
+        if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
+            for (MapLocation cheeseMine: VisionManager.globalCheeseMines) {
+                MapLocation reflectedMine = MapData.singleReflection(symmetry, cheeseMine);
+                if (!Mine.knownCheeseMine(reflectedMine))
+                    Global.addCheeseMine(reflectedMine.x, reflectedMine.y);
+            }
+        }
+    }
+
+    public static int getMaintainCount() {
+        int cheese = rc.getAllCheese();
+        if (cheese < Constants.DANGER_CHEESE_THRESHOLD)
+            return Constants.DANGER_BABY_RAT_LIMIT;
+        if (cheese < Constants.MIN_CHEESE_THRESHOLD)
+            return Constants.MIN_BABY_RAT_LIMIT;
+        if (cheese > Constants.MAX_CHEESE_THRESHOLD)
+            return 9999;
+        int additional = Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD;
+        float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
+        return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);
+    }
 }

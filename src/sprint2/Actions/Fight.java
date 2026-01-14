@@ -13,10 +13,7 @@ public class Fight {
         boolean succMove = MovementManager.moveRetreater();
         if (succMove)
            VisionManager.update();
-        // enemies might be null if we move out of vision due to xsquare movement
-        if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
-            System.out.println(Clock.getBytecodesLeft());
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
         if (!succMove) {
             VisionManager.update();
@@ -29,10 +26,7 @@ public class Fight {
         boolean succMove = MovementManager.moveAggresive();
         if (succMove)
            VisionManager.update();
-        // enemies might be null if we move out of vision due to xsquare movement
-        if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
-            System.out.println(Clock.getBytecodesLeft());
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
         if (!succMove) {
             VisionManager.update();
@@ -49,10 +43,7 @@ public class Fight {
         boolean succMove = MovementManager.moveDefensive();
         if (succMove)
            VisionManager.update();
-        // enemies might be null if we move out of vision due to xsquare movement
-        if (Rat.rc.getID() == 11576 && Rat.rc.getRoundNum() == 134)
-            System.out.println(Clock.getBytecodesLeft());
-        if (!succMove && VisionManager.closestEnemy != null)
+        if (VisionManager.closestEnemy != null)
             ActionManager.doDefenseAction();
         if (!succMove) {
             VisionManager.update();

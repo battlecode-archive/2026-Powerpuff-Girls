@@ -12,6 +12,7 @@ import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -42,6 +43,9 @@ public class BabyRat extends Rat {
             }
         }
         else {
+            if (Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+                Deliver.run();
+
             if (VisionManager.enemies.length != 0)
                 Fight.runRetreat();
 

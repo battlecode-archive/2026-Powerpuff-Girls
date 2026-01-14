@@ -11,7 +11,7 @@ public class Nav {
     public static final int ROUNDS_STUCK_IN_FORD = 2;
     public static final int FORD_BYTECODE_REQ = 10000;
     public static final int BUGNAV_ROUNDS = 3;
-    public static final int FORD_BYTECODE_AFTER = 2500;
+    public static final int FORD_BYTECODE_AFTER = 3000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     private static MapLocation currentTarget = null;
@@ -172,8 +172,8 @@ public class Nav {
             return false;
         MapLocation allyRatKingLocation = Global.readRatKingLoc(0);
         if (
-            Math.abs(allyRatKingLocation.x - loc.x) <= 1 &&
-            Math.abs(allyRatKingLocation.y - loc.y) <= 1
+            Math.abs(allyRatKingLocation.x - loc.x) <= 2 &&
+            Math.abs(allyRatKingLocation.y - loc.y) <= 2
         )
             return false;
 
