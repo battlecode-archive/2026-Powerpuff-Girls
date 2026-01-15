@@ -7,6 +7,7 @@ import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Mine;
+import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
@@ -140,6 +141,27 @@ public class KingManager {
                     rc.pickUpCheese(cheeseLoc);
                 }
             }
+    public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
+        if (!rc.isActionReady()) return;
+        if (enemyLoc == null) return;
+
+        Direction toEnemy = rc.getLocation().directionTo(enemyLoc);
+        MapLocation blockLoc = rc.getLocation().add(toEnemy).add(toEnemy);
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
+        }
+
+        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateLeft());
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
+        }
+
+        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateRight());
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
         }
     }
 }
