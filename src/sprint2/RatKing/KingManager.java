@@ -63,8 +63,8 @@ public class KingManager {
 
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
+        blockEnemyWithDirt(VisionManager.closestEnemy.getLocation());
         if (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length) {
-            blockEnemyWithDirt(VisionManager.closestEnemy.getLocation());
             emergencySpawn();
         }
     }
