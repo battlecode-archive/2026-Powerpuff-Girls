@@ -3,8 +3,11 @@ package sprint2.Rats;
 import sprint2.Rat;
 import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
+import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
+import sprint2.Actions.Squeak;
+import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
@@ -24,11 +27,14 @@ public class BabyRat extends Rat {
     public void start() throws GameActionException {
         super.start();
     }
-
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
-        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= 49 ||
+        int idx = Global.readBuildKingFlag();
+        Combine.buildRatKing(idx);
+
+        // Squeak.runSqueakEnemyKing();
+        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
             if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
@@ -58,6 +64,8 @@ public class BabyRat extends Rat {
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
 
             MapLocation targetLoc = Target.getTargetLocation();
+            if (VisionManager.learnedEnemyKingLocation != null)
+                targetLoc = VisionManager.learnedEnemyKingLocation;
             rc.setIndicatorDot(targetLoc, 0, 255, 0);
             Nav.moveTo(targetLoc);
         }

@@ -29,13 +29,14 @@ public class RobotPlayer {
     public static void run(RobotController rc) throws GameActionException {
        
         // polymorphism here to decide which type of creature to create
-        Rat c = switch (rc.getType()) {
-            case UnitType.RAT_KING -> new RatKing(rc);
-            case UnitType.BABY_RAT -> new BabyRat(rc);
-            default -> throw new IllegalArgumentException("Unexpected value: " + rc.getType());
-        };
-        c.run();
-
+        // Rat c = switch (rc.getType()) {
+        //     case UnitType.RAT_KING -> new RatKing(rc);
+        //     case UnitType.BABY_RAT -> new BabyRat(rc);
+        //     default -> throw new IllegalArgumentException("Unexpected value: " + rc.getType());
+        // };
+        //c.run();
+        RunRat.init(rc);
+        RunRat.run();
         // Your code should never reach here (unless it's intentional)! Self-destruction imminent...
     }
 }

@@ -1,8 +1,6 @@
 package sprint2.Helpers;
 
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 import sprint2.Rat;
 import sprint2.Managers.Global;
 import sprint2.Utils.Encoder;
@@ -23,7 +21,23 @@ public class Comms {
         // System.out.println("DELIVERED " + symmetry);
         Rat.rc.squeak(message);
     }
-
+    public static void squeakEnemyKingLocation(MapLocation enemyLocation) {
+        Rat.rc.squeak(Encoder.Encode(7, enemyLocation));
+    }
+    public static MapLocation getClosestEnemyKingLocationSqueaked(Message[] messages) {
+        MapLocation location = null;
+        for (int i = 0; i < messages.length; i ++) {
+            if (Encoder.getType(messages[i].getBytes()) == 7) {
+                MapLocation enemyLocation = new MapLocation(Encoder.getX(messages[i].getBytes()), Encoder.getY(messages[i].getBytes()));
+                if (location == null || Rat.rc.getLocation().distanceSquaredTo(enemyLocation) < Rat.rc.getLocation().distanceSquaredTo(location))
+                    location = enemyLocation;
+            }
+        }
+        return location;
+    }
+    public static Message[] getSqueaksLastTurn() {
+        return Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
+    }
     public static void ratKingParse(int msg) throws GameActionException {
         int type = Encoder.getType(msg);
         int x = Encoder.getX(msg);

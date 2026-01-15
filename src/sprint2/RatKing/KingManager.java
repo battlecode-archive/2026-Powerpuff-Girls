@@ -2,6 +2,9 @@ package sprint2.RatKing;
 
 import sprint2.Utils.RNG;
 import battlecode.common.*;
+import battlecode.schema.GameplayConstants;
+import sprint2.Rat;
+import sprint2.Actions.Combine;
 import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
@@ -10,16 +13,55 @@ import sprint2.Managers.VisionManager;
 import sprint2.Rats.RatKing;
 
 
+
 public class KingManager {
     private static RobotController rc;
     private static Direction[] directions;
+    private static Direction lastSeenCat;
+
+    private static int[] heartbeats = new int[5];
+    private static int[] livingKings;
+
 
     public static int consecutiveHighAlarmRounds = 0;
     
     public static void init(RobotController robot) {
         rc = robot;
         directions = Direction.values();
+        livingKings = new int[5];
     }
+
+    static boolean newloc = true;
+        
+    public static void buildKing(int myIdx, MapLocation location, int spawnTurn) throws GameActionException {
+                // this to manage number of kings in global array
+        Global.pumpHeartbeat(myIdx);
+        int[] newHeartbeats = Global.readHeartbeats();
+        for (int i = 0; i < 5; i ++) {
+            if (newHeartbeats[i] == heartbeats[i]) {
+                livingKings[i] = 0;
+                Global.editRatKingLoc(i, new MapLocation(1023, 1023));
+            }
+            else {
+                livingKings[i] = 1;
+                //System.out.println("living king with idx: " + i);
+            }
+            System.out.println(Global.readRatKingLoc(i));
+        }
+        heartbeats = newHeartbeats;
+        int idx = -1;
+        for (int i = 0; i < 5; i ++) {
+            if (livingKings[i] == 0) {
+                idx = i;
+                break;
+            }
+        }
+
+        if (idx != -1)
+            KingManager.tryKing(idx, location, spawnTurn);
+    }
+
+
     public static void fleeCat() throws GameActionException {
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
@@ -119,6 +161,27 @@ public class KingManager {
         float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
         return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);
     }
+    public static boolean attemptToBuildKing(MapLocation dest) throws GameActionException {
+        // not at location to build rat king
+        if (!rc.getLocation().equals(dest)) return false;
+
+        if (rc.canBecomeRatKing()) {
+            rc.becomeRatKing();
+            return true;
+        }
+        return false;
+    }
+    public static boolean moveToBuildLocation(MapLocation dest) throws GameActionException {
+        if (rc.getLocation().equals(dest))
+            return false;
+        return true;
+    }
+
+    public static boolean tryKing(int idx, MapLocation location, int spawnTurn) throws GameActionException {
+        Combine.writeNewRatKing(location, idx);
+        if (spawnTurn + 1 == rc.getRoundNum())
+            Combine.turnOffNewRatKingFlag(idx);
+        return true;
 
     public static boolean moveToCheeseRatCondition() throws GameActionException {
         return (

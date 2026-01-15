@@ -21,11 +21,11 @@ public class VisionManager {
     public static RobotController rc;
 
     public static RobotInfo lastSeenClosestCat;
+    public static RobotInfo closestEnemyRatKing;
+    public static MapLocation learnedEnemyKingLocation;
     public static MapLocation unknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
-
-    public static int estimatedAllies;
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -46,8 +46,11 @@ public class VisionManager {
         closestCat = Vision.getClosestRobot(currentLocation, cats);
         closestCheeseMine = Vision.getClosestMapInfo(currentLocation, cheeseMines);
         closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
-
+        closestEnemyRatKing = Vision.getClosestType(currentLocation, enemies, UnitType.RAT_KING);
         globalCheeseMines = Global.readCheeseMineLocations();
+        if (!Vision.checkRobotInfoOnMapInfo(mapInfos, learnedEnemyKingLocation, closestEnemyRatKing)) {
+            learnedEnemyKingLocation = null;
+        }
 
         if (lastSeenClosestCat == null) {
             lastSeenClosestCat = closestCat;
@@ -79,8 +82,10 @@ public class VisionManager {
         closestEnemy = Vision.getClosestRobot(currentLocation, enemies);
         closestAlly = Vision.getClosestRobot(currentLocation, allies);
         closestCat = Vision.getClosestRobot(currentLocation, cats);
+        closestEnemyRatKing = Vision.getClosestType(currentLocation, enemies, UnitType.RAT_KING);
     }
-    public static void updateEstimatedAllies() throws GameActionException {
-        estimatedAllies = rc.readSqueaks(rc.getRoundNum() - 1).length;
+    public static void updateLearnedEnemyKingLocation(MapLocation location) {
+        learnedEnemyKingLocation = location;
     }
+    
 }
