@@ -5,6 +5,7 @@ import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Mine;
+import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
@@ -62,8 +63,10 @@ public class KingManager {
 
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
-        if (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
+        if (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length) {
+            blockEnemyWithDirt(VisionManager.closestEnemy.getLocation());
             emergencySpawn();
+        }
     }
 
     public static void emergencySpawn() throws GameActionException {
@@ -121,5 +124,29 @@ public class KingManager {
         int additional = Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD;
         float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
         return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);
+    }
+
+    public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
+        if (!rc.isActionReady()) return;
+        if (enemyLoc == null) return;
+
+        Direction toEnemy = rc.getLocation().directionTo(enemyLoc);
+        MapLocation blockLoc = rc.getLocation().add(toEnemy).add(toEnemy);
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
+        }
+
+        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateLeft());
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
+        }
+
+        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateRight());
+        if (rc.canPlaceDirt(blockLoc)) {
+            rc.placeDirt(blockLoc);
+            return;
+        }
     }
 }
