@@ -28,7 +28,6 @@ public class KingManager {
         else {
             Direction dirToCat = rc.getLocation().directionTo(VisionManager.closestCat.getLocation());
             BugNavigator.fuzzyMove(dirToCat.opposite());
-            System.out.println(dirToCat);
         }
     }
 

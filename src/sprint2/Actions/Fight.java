@@ -19,10 +19,10 @@ public class Fight {
            VisionManager.update();
         if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
-        if (!succMove) {
-            VisionManager.update();
-            MovementManager.moveRetreater();
-        }
+        // if (!succMove) {
+        //     VisionManager.update();
+        //     MovementManager.moveRetreater();
+        // }
     }
     public static void runAggressive() throws GameActionException {
         // should call VisionManager.update() again after moving and performing an action, because need to update vision after moving positions
@@ -36,10 +36,10 @@ public class Fight {
            VisionManager.update();
         if (VisionManager.closestEnemy != null)
             ActionManager.doFightAction();
-        if (!succMove) {
-            VisionManager.update();
-            MovementManager.moveAggresive();
-        }
+        // if (!succMove) {
+        //     VisionManager.update();
+        //     MovementManager.moveAggresive();
+        // }
     }
     public static void runDefensive() throws GameActionException {
         // should call VisionManager.update() again after moving and performing an action, because need to update vision after moving positions
@@ -53,9 +53,9 @@ public class Fight {
            VisionManager.update();
         if (VisionManager.closestEnemy != null)
             ActionManager.doDefenseAction();
-        if (!succMove) {
-            VisionManager.update();
-            MovementManager.moveDefensive();
-        }
+        // if (!succMove) {
+        //     VisionManager.update();
+        //     MovementManager.moveDefensive();
+        // }
     }
 }

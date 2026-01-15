@@ -142,7 +142,6 @@ public class BugNavigator {
 
     public static void fuzzyMove(Direction dir) throws GameActionException {
         for(Direction d: fuzzyDirs(dir)){
-            System.out.println("TRYING SIMPLE MOVE " + d);
             Nav.simpleMove(d);
         }
     }

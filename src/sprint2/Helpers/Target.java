@@ -39,8 +39,10 @@ public class Target {
         if (allyDefenderPercentage >= Constants.EXCEED_ALLY_DEFENDER_PERCENTAGE)
             return Constants.EXCEED_CHEESE_SCORE;
         int excessPercentage = allyDefenderPercentage - Constants.VALID_ALLY_DEFENDER_PERCENTAGE;
-        float fraction = excessPercentage / (Constants.EXCEED_ALLY_DEFENDER_PERCENTAGE - Constants.VALID_ALLY_DEFENDER_PERCENTAGE);
+        float fraction = (float) excessPercentage / (Constants.EXCEED_ALLY_DEFENDER_PERCENTAGE - Constants.VALID_ALLY_DEFENDER_PERCENTAGE);
         int result = Constants.DEFAULT_CHEESE_SCORE - (int) (fraction * (Constants.DEFAULT_CHEESE_SCORE - Constants.EXCEED_CHEESE_SCORE));
+        
+        System.out.println(allyDefenderPercentage + " " + result);
         return result;
     }
 
@@ -52,7 +54,6 @@ public class Target {
     }
 
     private static void setTargetLocation() throws GameActionException {
-        System.out.println(gatherCheeseScore());
         if (RNG.rng.nextInt(100) < gatherCheeseScore()) {
             Mine.assignTargetCheeseMine();
             targetLocation = Mine.getTargetCheeseMine();

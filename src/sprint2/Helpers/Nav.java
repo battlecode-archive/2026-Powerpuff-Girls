@@ -181,8 +181,8 @@ public class Nav {
             return false;
         MapLocation allyRatKingLocation = Global.readRatKingLoc(0);
         if (
-            Math.abs(allyRatKingLocation.x - loc.x) <= 2 &&
-            Math.abs(allyRatKingLocation.y - loc.y) <= 2
+            Math.abs(allyRatKingLocation.x - loc.x) <= 1 &&
+            Math.abs(allyRatKingLocation.y - loc.y) <= 1
         )
             return false;
 
