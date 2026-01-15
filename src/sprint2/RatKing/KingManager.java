@@ -10,6 +10,7 @@ import sprint2.Helpers.Mine;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
+import sprint2.Rats.RatKing;
 import sprint2.Helpers.Nav;
 
 
@@ -17,6 +18,7 @@ public class KingManager {
     private static RobotController rc;
     private static Direction[] directions;
     private static Direction lastSeenCat;
+    
     public static void init(RobotController robot) {
         rc = robot;
         directions = Direction.values();
@@ -56,7 +58,10 @@ public class KingManager {
 
     public static void emergency() throws GameActionException {
         Global.writeAlarm(VisionManager.enemies.length);
-        if (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
+        if (
+            RatKing.lastAlarmValue == 0 ||
+            (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
+        )
             emergencySpawn();
     }
 
@@ -87,6 +92,7 @@ public class KingManager {
             if (rc.canTurn() && rc.getDirection() != dirTowardEnemy) {
                 rc.turn(dirTowardEnemy);
             }
+            rc.setIndicatorDot(spawnLoc, 255, 255, 255);
             rc.buildRat(spawnLoc);
             return;
         }
