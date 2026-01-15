@@ -12,7 +12,7 @@ public class Nav {
     public static final int FORD_BYTECODE_REQ = 12000;
     public static final int BUGNAV_ROUNDS = 3;
     public static final int FORD_BYTECODE_AFTER = 4000;
-    public static final int ROUNDS_STUCK_SAME_POS = 4;
+    public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -71,7 +71,11 @@ public class Nav {
         }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
-            Direction bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            Direction bellmanFordDirection;
+            if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            else
+                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {
                 Direction turnDir;
                 if (turnRight)

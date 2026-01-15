@@ -27,9 +27,9 @@ public class Constants {
 
     public static final int DANGER_BABY_RAT_LIMIT = 10;
     public static final int MIN_BABY_RAT_LIMIT = 18;
-    public static final int MAX_BABY_RAT_LIMIT = 45;
+    public static final int MAX_BABY_RAT_LIMIT = 35;
 
-    public static final int DANGER_CHEESE_THRESHOLD = 1000;
+    public static final int DANGER_CHEESE_THRESHOLD = 1200;
     public static final int MIN_CHEESE_THRESHOLD = 1700;
     public static final int MAX_CHEESE_THRESHOLD = 2500;
     public static final int TRAP_CHEESE_THRESHOLD = 750;
@@ -38,6 +38,11 @@ public class Constants {
 
     public static final int VALID_ALLY_DEFENDER_PERCENTAGE = 50;
     public static final int EXCEED_ALLY_DEFENDER_PERCENTAGE = 80;
-    public static final int DEFAULT_CHEESE_SCORE = 75;
+    public static final int DEFAULT_CHEESE_SCORE = 85;
     public static final int EXCEED_CHEESE_SCORE = 25;
+    // public static final int STARVING_CHEESE_SCORE_DEDUCTION = 25;
+    // public static final int STARVING_ROUNDS_FOR_DEDUCTION = 30;
+
+    public static final int EXPLORE_SYMMETRY_SCORE = 30;
+    public static final int MINE_SYMMETRY_SCORE = 60;
 }

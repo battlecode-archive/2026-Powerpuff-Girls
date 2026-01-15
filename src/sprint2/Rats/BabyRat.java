@@ -4,12 +4,10 @@ import sprint2.Rat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
-import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
-import sprint2.Helpers.Vision;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
@@ -19,8 +17,7 @@ public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
         Global.update();
-        MapLocation allyKingLoc = Global.readRatKingLoc(0);
-        Explore.assignExplore(allyKingLoc);
+        Explore.assignExplore(null);
     }
 
     public void start() throws GameActionException {
@@ -35,26 +32,28 @@ public class BabyRat extends Rat {
             
             if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= 64 ||
                 rc.getCarrying() != null) {
-                Fight.runAggressive();
+                Fight.runDefensive();
             }
             else {
                 Nav.moveTo(rkLoc);
             }
         }
         else {
-            if (Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+            if (Deliver.check())
                 Deliver.run();
 
             if (VisionManager.enemies.length != 0 || rc.getCarrying() != null)
-                Fight.runAggressive();
+                Fight.runRetreat();
 
             Cheese.run();
 
             if (rc.getRawCheese() >= 20)
                 Deliver.run();
 
+            // Avoid Cats
             if (VisionManager.closestCat != null)
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+
             MapLocation targetLoc = Target.getTargetLocation();
             rc.setIndicatorDot(targetLoc, 0, 255, 0);
             Nav.moveTo(targetLoc);

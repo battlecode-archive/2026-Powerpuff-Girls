@@ -1,7 +1,7 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import previous.Utils.Encoder;
+import sprint2.Utils.Encoder;
 
 public class SqueakManager {
     public static Message[] messages;

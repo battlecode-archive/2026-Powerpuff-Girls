@@ -20,6 +20,10 @@ public class Mine {
 
     public static void assignTargetCheeseMine() throws GameActionException {
         targetCheeseMine = randomCheeseMine();
+        if (RNG.rng.nextInt(100) < Constants.MINE_SYMMETRY_SCORE) {
+            MapLocation randRef = MapData.existingReflection(randomCheeseMine());
+            if (randRef != null) targetCheeseMine = randRef;
+        }
     }
 
     public static MapLocation randomCheeseMine() throws GameActionException {
