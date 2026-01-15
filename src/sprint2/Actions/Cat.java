@@ -5,6 +5,7 @@ import sprint2.Helpers.Constants;
 import battlecode.common.*;
 import sprint2.Rat;
 import sprint2.Managers.VisionManager;
+import sprint2.Helpers.Nav;
 
 public class Cat {
     public static void run() throws GameActionException {
@@ -12,8 +13,39 @@ public class Cat {
         if (VisionManager.cats.length == 0) return;
 
         MapLocation catLoc = VisionManager.closestCat.getLocation();
-        int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
-        if (rc.canAttack(catLoc, excess))
-            rc.attack(catLoc, excess);
+        Direction catDir = Rat.dirTo(catLoc);
+
+        if (rc.isActionReady()) {
+            // if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
+            //     for (RobotInfo ally: VisionManager.allies) {
+            //         MapLocation allyLoc = ally.getLocation();
+            //         if (ally.getHealth() <= 30 && rc.canCarryRat(allyLoc)) {
+            //             rc.carryRat(allyLoc);
+            //             rc.turn(catDir);
+            //             if (rc.canThrowRat()) {
+            //                 rc.throwRat();
+            //             }
+            //         } 
+            //     }
+            // }
+
+            int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
+            if (rc.canAttack(catLoc, excess))
+                rc.attack(catLoc, excess);
+
+            // if (fearless() && rc.getRawCheese() == 0 && rc.isActionReady()) {
+            //     MapLocation moveLoc = rc.adjacentLocation(catDir);
+            //     if (moveLoc.isAdjacentTo(catLoc))
+            //         Nav.simpleMove(catDir);
+            //     if (rc.canAttack(catLoc))
+            //         rc.attack(catLoc);
+            // }
+        }
+
+
+    }
+
+    public static boolean fearless() {
+        return true;
     }
 }

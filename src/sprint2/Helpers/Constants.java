@@ -39,7 +39,7 @@ public class Constants {
 
     public static final int MAX_TRAPS_PER_RAT = 3;
 
-    public static final int VALID_ALLY_DEFENDER_PERCENTAGE = 50;
+    public static final int VALID_ALLY_DEFENDER_PERCENTAGE = 20;
     public static final int EXCEED_ALLY_DEFENDER_PERCENTAGE = 80;
     public static final int DEFAULT_CHEESE_SCORE = 75;
     public static final int EXCEED_CHEESE_SCORE = 25;

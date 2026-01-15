@@ -28,7 +28,7 @@ public class BabyRat extends Rat {
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
-        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
+        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= 49 ||
                 rc.getCarrying() != null) {
             
             if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
@@ -40,13 +40,13 @@ public class BabyRat extends Rat {
             }
         }
         else {
-            if (Deliver.check() && Rat.rc.getHealth())
+            if (Deliver.check() && (VisionManager.unknownCheeseMine != null && Rat.rc.getHealth() <= 40))
                 Deliver.run();
 
             if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
                 Fight.runRetreat();
 
-            // Cat.run();
+            Cat.run();
 
             Cheese.run();
 
