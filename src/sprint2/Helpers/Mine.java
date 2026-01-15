@@ -11,7 +11,13 @@ public class Mine {
 
     public static boolean expired() throws GameActionException {
         if (targetCheeseMine == null) return true;
-        return Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 5;
+        return (
+            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 5 || (
+                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 10 && 
+                VisionManager.allies.length >= 3 &&
+                VisionManager.enemies.length == 0   
+            )
+        );
     }
 
     public static MapLocation getTargetCheeseMine() throws GameActionException {
@@ -35,6 +41,9 @@ public class Mine {
         MapLocation[] cheeseMines = VisionManager.globalCheeseMines;
         for (MapLocation loc: cheeseMines) {
             if (mineLoc == loc) return true;
+            for (MapLocation ref: MapData.possibleReflections(loc)) {
+                if (ref == mineLoc) return true;    
+            }
         }
         return false;
     }

@@ -87,9 +87,10 @@ Rat Kings can attack.
 Rat Kings can place traps.
 
 Place dirt directly adjacent to rat king when it senses cat. then move away.
-
-Implement heartbeat system for rat kings.
+System for multiple rat kings
 During combat, rat kings that move forward can tank enemy attacks as combat implementations will usually target rat kings.
+Rat kings should avoid corner spawning when near the corner
+Set a threshold to start attacking cats.
 
 CAT DAMAGE
 Set a cheese threshold to start attacking cats.

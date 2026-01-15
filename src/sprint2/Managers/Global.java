@@ -11,8 +11,8 @@ public class Global {
 
     public static final int OFFSET_RAT_KINGS = 0;
     public static final int OFFSET_CHEESE_MINES = OFFSET_RAT_KINGS + MAX_RAT_KINGS * 2;
-    public static final int OFFSET_SUMMONS = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;
-    public static final int OFFSET_SYMMETRY = OFFSET_SUMMONS + MAX_SUMMONS * 2;
+    public static final int OFFSET_SPAWN = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;
+    public static final int OFFSET_SYMMETRY = OFFSET_SPAWN + MAX_SUMMONS * 2;
     public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;
     public static final int OFFSET_ENEMY_RAT_COORDS = OFFSET_ALARM + 1;
     public static final int OFFSET_DEFENDER_COUNT = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;
@@ -34,14 +34,14 @@ public class Global {
 
     // Returns success of operation
     public static boolean addCheeseMine(int x, int y) throws GameActionException {
-        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SUMMONS);
-        if (idx == OFFSET_SUMMONS) return false;
+        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SPAWN);
+        if (idx == OFFSET_SPAWN) return false;
         editPair(idx, x, y);
         return true;
     }
 
     public static MapLocation[] readCheeseMineLocations() throws GameActionException {
-        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SUMMONS);
+        int idx = firstEmptyInRange(OFFSET_CHEESE_MINES, OFFSET_SPAWN);
         int cheeseMineCount = (idx - OFFSET_CHEESE_MINES) / 2;
         MapLocation[] res = new MapLocation[cheeseMineCount];
         for (int i = 0; i < cheeseMineCount; i++) {
@@ -74,13 +74,12 @@ public class Global {
         editPair(OFFSET_RAT_KINGS + ratKingNumber * 2, loc.x, loc.y);
     }
 
-    public static void writeToSummon(int x, int y) throws GameActionException {
-        editPair(OFFSET_SUMMONS, x, y);
+    public static void writeToSpawn(int x, int y) throws GameActionException {
+        editPair(OFFSET_SPAWN, x, y);
     }
 
-    public static int[] readSummonInts() throws GameActionException {
-       int[] res = { globalArray[OFFSET_SUMMONS], globalArray[OFFSET_SUMMONS + 1] };
-       return res;
+    public static MapLocation readSpawn() throws GameActionException {
+       return new MapLocation(globalArray[OFFSET_SPAWN], globalArray[OFFSET_SPAWN + 1]);
     }
 
     // Returns index in global array

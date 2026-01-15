@@ -80,6 +80,22 @@ public class MapData {
         return res;
     }
 
+    public static MapLocation priorityReflection(MapLocation loc) throws GameActionException {
+        MapLocation[] allReflections = MapData.possibleReflections(loc);
+        int chance = RNG.rng.nextInt(100);
+        if (chance < 50 && allReflections[2] != null)
+            return allReflections[2];
+        if (Rat.W < Rat.H && allReflections[1] != null)
+            return allReflections[1];
+        if (Rat.W > Rat.H && allReflections[0] != null)
+            return allReflections[0];
+        if (chance < 75 && allReflections[1] != null)
+            return allReflections[1];
+        if (allReflections[0] != null)
+            return allReflections[0];
+        return null;
+    }
+
     public static MapLocation existingReflection(MapLocation loc) throws GameActionException {
         MapLocation[] allReflections = possibleReflections(loc);
         int idx = RNG.rng.nextInt(3);

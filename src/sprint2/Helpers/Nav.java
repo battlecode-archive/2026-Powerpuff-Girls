@@ -10,7 +10,7 @@ import sprint2.Managers.*;
 public class Nav {
     public static final int ROUNDS_STUCK_IN_FORD = 2;
     public static final int FORD_BYTECODE_REQ = 12000;
-    public static final int BUGNAV_ROUNDS = 3;
+    public static final int BUGNAV_ROUNDS = 5;
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
@@ -157,6 +157,8 @@ public class Nav {
         if (rc.canMove(d)) {
             if (rc.canTurn() && rc.getDirection() != d)
                 rc.turn(d);
+            if (rc.canRemoveDirt(rc.getLocation()))
+                rc.removeDirt(rc.getLocation());
             rc.move(d);
             return true;
         }

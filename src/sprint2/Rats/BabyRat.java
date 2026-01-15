@@ -1,6 +1,7 @@
 package sprint2.Rats;
 
 import sprint2.Rat;
+import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
@@ -30,7 +31,7 @@ public class BabyRat extends Rat {
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
-            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= 64 ||
+            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
                 Fight.runDefensive();
             }
@@ -39,15 +40,17 @@ public class BabyRat extends Rat {
             }
         }
         else {
-            if (Deliver.check())
+            if (Deliver.check() && Rat.rc.getHealth())
                 Deliver.run();
 
-            if (VisionManager.enemies.length != 0 || rc.getCarrying() != null)
+            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
                 Fight.runRetreat();
+
+            // Cat.run();
 
             Cheese.run();
 
-            if (rc.getRawCheese() >= 20)
+            if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT)
                 Deliver.run();
 
             // Avoid Cats
