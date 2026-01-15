@@ -56,8 +56,10 @@ public class MovementManager {
         // If center wins, do nothing
         if (bestDir == Direction.CENTER) return false;
         // try to turn towards enemy
-        rc.turn(rc.getLocation().directionTo(Vision.getClosestRobot(rc.getLocation(), VisionManager.enemies).getLocation()));
-        rc.move(bestDir);
+        if (VisionManager.secondClosestEnemy != null)
+            if (rc.canTurn())
+                rc.turn(rc.getLocation().directionTo(VisionManager.secondClosestEnemy.getLocation()));
+                    rc.move(bestDir);
         return true;
     }
 }

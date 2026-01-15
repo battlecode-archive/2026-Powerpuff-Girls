@@ -73,7 +73,7 @@ public class Nav {
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection;
             if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
-                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             else
                 bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {

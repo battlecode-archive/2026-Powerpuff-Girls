@@ -5,6 +5,7 @@ import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
 import sprint2.Rat;
 import sprint2.Actions.Combine;
+import sprint2.DataStructures.Gain;
 import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
@@ -102,7 +103,7 @@ public class KingManager {
             Global.writeAlarm(VisionManager.enemies.length);
 
             if (
-                consecutiveHighAlarmRounds == 1 || consecutiveHighAlarmRounds == 2 ||
+                consecutiveHighAlarmRounds % 5 == 1 ||
                 (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
             )
                 emergencySpawn();

@@ -24,7 +24,8 @@ public class ActionManager {
         
         // if carrying and closestEnemy is null
         if (VisionManager.closestEnemy == null && rc.canThrowRat()) {
-            rc.throwRat();
+            if (rc.canThrowRat())
+                rc.throwRat();
             return true;
         }
         else if (VisionManager.closestEnemy == null) {
@@ -46,7 +47,8 @@ public class ActionManager {
             // turn at the nearest enemy if possible
             if (rc.canTurn())
                 rc.turn(d);
-            rc.throwRat();
+            if (rc.canThrowRat())
+                rc.throwRat();
             return true;
         }
         
@@ -71,7 +73,12 @@ public class ActionManager {
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getRawCheese() >= 30 && maxTrap <= Constants.MAX_TRAPS_PER_RAT) {
+            if (
+                rc.canPlaceRatTrap(location.add(d)) && chance == 0 && (
+                    (rc.getCurrentRatCost() > 2 * 20) ||
+                    rc.getRawCheese() >= 30 && maxTrap <= Constants.MAX_TRAPS_PER_RAT
+                )
+            ) {
                 maxTrap ++;
                 rc.placeRatTrap(location.add(d));
                 return true;
@@ -83,8 +90,8 @@ public class ActionManager {
             return true;
         }
         // if can attack the enemy rat, do it
-        else if (rc.canAttack(enemyLocation)) {
-            rc.attack(enemyLocation);
+        else if (rc.canAttack(enemyLocation, rc.getRawCheese())) {
+            rc.attack(enemyLocation, rc.getRawCheese());
             return true;
         }
         
@@ -95,7 +102,8 @@ public class ActionManager {
         if (rc.getCarrying() != null) {
             if (rc.canTurn()) {
                 rc.turn(rc.getLocation().directionTo(VisionManager.allyRatKingLocation).opposite());
-                rc.throwRat();
+                if (rc.canThrowRat())
+                    rc.throwRat();
             }
             return false;
         }
@@ -130,8 +138,8 @@ public class ActionManager {
             rc.attack(VisionManager.closestEnemy.getLocation(), 10);
             return true;    
         }
-        else if (rc.canAttack(VisionManager.closestEnemy.getLocation()) && rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
-                rc.attack(VisionManager.closestEnemy.getLocation());
+        else if (rc.canAttack(VisionManager.closestEnemy.getLocation(), rc.getRawCheese()) && rc.getLocation().isAdjacentTo(VisionManager.closestEnemy.getLocation())) {
+                rc.attack(VisionManager.closestEnemy.getLocation(), rc.getRawCheese());
             return true;
         }
         MapLocation location = rc.getLocation();

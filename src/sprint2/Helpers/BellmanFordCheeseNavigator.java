@@ -28,7 +28,7 @@ public class BellmanFordCheeseNavigator {
         if (info == null) return 0;
         if (info.isDirt()) return 2;
         if (info.getCheeseAmount() > 0) return -1;
-        if (info.getCheeseAmount() > 20) return -2;
+        if (info.getCheeseAmount() >= 40) return -2;
         return 1;
     }
 

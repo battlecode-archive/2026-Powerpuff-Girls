@@ -24,7 +24,6 @@ public class Explore {
             if (RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE) {
                 MapLocation ref = MapData.priorityReflection(Global.readSpawn());
                 if (ref != null) { 
-                    // System.out.println("SPAWN ATTACKER");
                     assignExplore3Dir(Rat.dirTo(ref));
                 } else {               
                     assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);

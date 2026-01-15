@@ -27,6 +27,8 @@ public class VisionManager {
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
 
+    public static RobotInfo secondClosestEnemy;
+
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
         update();
@@ -67,6 +69,16 @@ public class VisionManager {
         } else {
             if (Mine.knownCheeseMine(unknownCheeseMine))
                 unknownCheeseMine = null;
+        }
+
+        secondClosestEnemy = null;
+        for (RobotInfo enemy: enemies) {
+            if (enemy != closestEnemy) {
+                if (secondClosestEnemy == null)
+                    secondClosestEnemy = enemy;
+                if (Rat.distTo(enemy.getLocation()) < Rat.distTo(secondClosestEnemy.getLocation()))
+                    secondClosestEnemy = enemy;
+            }
         }
 
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();

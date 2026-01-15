@@ -7,6 +7,6 @@ public class Calc {
         ratSpawnCost -= 10;
         int cheeseAdditional = ratSpawnCost / 10;
         int numRats = cheeseAdditional * 4;
-        return numRats;
+        return numRats + 2;
     }
 }

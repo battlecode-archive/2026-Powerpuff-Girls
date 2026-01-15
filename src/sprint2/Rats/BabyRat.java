@@ -13,6 +13,7 @@ import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
+import sprint2.Utils.Calc;
 import battlecode.common.*;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
@@ -46,17 +47,17 @@ public class BabyRat extends Rat {
             }
         }
         else {
-            if (Deliver.check() && (VisionManager.unknownCheeseMine != null && Rat.rc.getHealth() <= 40))
+            if (Deliver.check())
                 Deliver.run();
 
-            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
+            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) <= 16) || rc.getCarrying() != null)
                 Fight.runRetreat();
 
             Cat.run();
 
             Cheese.run();
 
-            if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT)
+            if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && VisionManager.unknownCheeseMine != null)
                 Deliver.run();
 
             // Avoid Cats
