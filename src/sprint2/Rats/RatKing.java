@@ -58,7 +58,7 @@ public class RatKing extends Rat {
                 turnsSinceLastCat = 0;
             }
             else {
-                turnsSinceLastCat ++;
+                turnsSinceLastCat++;
             }
             KingManager.fleeCat();
             VisionManager.update();
@@ -70,16 +70,20 @@ public class RatKing extends Rat {
             // System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
             KingManager.spawn();
         }
-        communicate();
+
+        if (KingManager.moveToCheeseRatCondition())
+            KingManager.moveToCheeseRat();
+        if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
+            rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
     }
 
     public void end() throws GameActionException {
+        communicate();
         for (Message message: messages) Comms.ratKingParse(message.getBytes());
-        KingManager.fillRemainingCheeseMines();
+        // KingManager.fillRemainingCheeseMines();
     }
 
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
     }
-
 }

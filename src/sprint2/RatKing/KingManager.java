@@ -3,12 +3,14 @@ package sprint2.RatKing;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
+import sprint2.Rat;
+import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Mine;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
-
+import sprint2.Helpers.Nav;
 
 
 public class KingManager {
@@ -21,31 +23,23 @@ public class KingManager {
     }
     public static void fleeCat() throws GameActionException {
         if (VisionManager.closestCat == null) {
-            if (rc.canTurn()) {
-                rc.turn(lastSeenCat.opposite());
-                if (rc.canMoveForward())
-                    rc.moveForward();
-            }
-            else {
-                if (rc.canMove(lastSeenCat.opposite()))
-                    rc.move(lastSeenCat.opposite());
-            }
+            // if (rc.canTurn()) {
+            //     rc.turn(lastSeenCat.opposite());
+            //     if (rc.canMoveForward())
+            //         rc.moveForward();
+            // }
+            // else {
+            //      if (rc.canMove(lastSeenCat.opposite()))
+            //         rc.move(lastSeenCat.opposite());
+            // }
+            BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
         }
         else if (VisionManager.cats.length > 1) {
 
         }
         else if (VisionManager.cats.length == 1) {
             Direction dirToCat = rc.getLocation().directionTo(VisionManager.closestCat.getLocation());
-            lastSeenCat = dirToCat;
-            if (rc.canTurn()) {
-                rc.turn(dirToCat.opposite());
-                if (rc.canMoveForward())
-                    rc.moveForward();
-            }
-            else {
-                if (rc.canMove(dirToCat.opposite()))
-                    rc.move(dirToCat.opposite());
-            }
+            BugNavigator.fuzzyMove(dirToCat.opposite());
         }
     }
     public static void spawn() throws GameActionException {
@@ -97,17 +91,6 @@ public class KingManager {
             return;
         }
     }
-    
-    public static void fillRemainingCheeseMines() throws GameActionException {
-        int symmetry = Global.readSymmetry();
-        if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
-            for (MapLocation cheeseMine: VisionManager.globalCheeseMines) {
-                MapLocation reflectedMine = MapData.singleReflection(symmetry, cheeseMine);
-                if (!Mine.knownCheeseMine(reflectedMine))
-                    Global.addCheeseMine(reflectedMine.x, reflectedMine.y);
-            }
-        }
-    }
 
     public static int getMaintainCount() {
         int cheese = rc.getAllCheese();
@@ -125,5 +108,29 @@ public class KingManager {
         int additional = Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD;
         float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
         return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);
+    }
+
+    public static boolean moveToCheeseRatCondition() throws GameActionException {
+        return (VisionManager.enemies.length == 0 && RNG.rng.nextInt(100) < 60);
+    }
+
+    public static void moveToCheeseRat() throws GameActionException {
+        if (VisionManager.closestCheeseMine == null) {
+            for (RobotInfo ally: VisionManager.allies) {
+                if (ally.getRawCheeseAmount() >= 20) {
+                    if (rc.canMove(Rat.dirTo(ally.getLocation()))) {
+                        rc.move(Rat.dirTo(ally.getLocation()));
+                        return;
+                    }
+                }
+            }
+        } else {
+            if (VisionManager.closestCheese != null) {
+                MapLocation cheeseLoc = VisionManager.closestCheese.getMapLocation();
+                if (rc.canPickUpCheese(cheeseLoc)) {
+                    rc.pickUpCheese(cheeseLoc);
+                }
+            }
+        }
     }
 }
