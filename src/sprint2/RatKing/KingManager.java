@@ -61,32 +61,34 @@ public class KingManager {
     }
 
     public static void emergencySpawn() throws GameActionException {
-        Direction enemyRatDir = VisionManager.closestEnemy.getDirection();
-        rc.move(enemyRatDir);
-        System.out.println("EMERGENCY SPAWN");
-        int distance = rc.getLocation().distanceSquaredTo(VisionManager.closestEnemy.getLocation());
-        if (distance > 3) {
-            if (rc.canTurn()) 
-                rc.turn(enemyRatDir.opposite());
-            Direction d = rc.getDirection();
-            if (rc.canBuildRat(rc.getLocation().add(d).add(d))); {
-                System.out.println("WORKED");
-                rc.buildRat(rc.getLocation().add(d).add(d));
+        if (VisionManager.closestEnemy == null) return;
+
+        MapLocation currentLoc = rc.getLocation();
+        MapLocation enemy = VisionManager.closestEnemy.getLocation();
+        Direction dirToEnemy = currentLoc.directionTo(enemy);
+
+        Direction[] priorityDirections = {
+            dirToEnemy,
+            dirToEnemy.rotateRight(),
+            dirToEnemy.rotateLeft(),
+            dirToEnemy.rotateRight().rotateRight(),
+            dirToEnemy.rotateLeft().rotateLeft(),
+            dirToEnemy.opposite().rotateRight(),
+            dirToEnemy.opposite().rotateLeft(),
+            dirToEnemy.opposite()
+        };
+
+        for (Direction d : priorityDirections ){
+            MapLocation spawnLoc = currentLoc.add(d).add(d);
+            if (!rc.canBuildRat(spawnLoc)) continue;
+
+            Direction dirTowardEnemy = spawnLoc.directionTo(enemy);
+
+            if (rc.canTurn() && rc.getDirection() != dirTowardEnemy) {
+                rc.turn(dirTowardEnemy);
             }
-        
-        }
-        else {
-            if (rc.canTurn()) 
-                rc.turn(enemyRatDir.opposite().rotateLeft());
-            Direction d = rc.getDirection();
-            Direction d2 = rc.getDirection().opposite();
-            Direction d3 = d2.rotateLeft().rotateLeft().rotateLeft();
-            if (rc.canBuildRat(rc.getLocation().add(d).add(d))); {
-                System.out.println("WORKED");
-                MapLocation spawn = rc.getLocation().add(d2.rotateRight()).add(d2.rotateRight());
-                rc.buildRat(rc.getLocation().add(d).add(d));
-            }
-            
+            rc.buildRat(spawnLoc);
+            return;
         }
     }
 
