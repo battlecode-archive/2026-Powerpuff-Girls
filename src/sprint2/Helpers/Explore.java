@@ -1,11 +1,11 @@
 package sprint2.Helpers;
 
 import sprint2.Rat;
+import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
-import sprint2.Managers.Global;
 
 public class Explore {
     public static MapLocation explore3Target = null;
@@ -22,12 +22,11 @@ public class Explore {
             assignExplore3Dir(Rat.dirTo(away).opposite());
         else 
             if (RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE) {
-                MapLocation ref = priorityReflection(Global.readRatKingLoc(0));
-                if (ref != null) {
-                    System.out.println("SYMM " + ref);
+                MapLocation ref = MapData.priorityReflection(Global.readSpawn());
+                if (ref != null) { 
+                    // System.out.println("SPAWN ATTACKER");
                     assignExplore3Dir(Rat.dirTo(ref));
-                } else {
-                    System.out.println("FAILED");                 
+                } else {               
                     assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
                 }
             }
@@ -83,18 +82,6 @@ public class Explore {
     public static boolean movingOutOfMap(Direction dir){
         MapLocation loc = Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4);
         return !Rat.rc.onTheMap(loc);
-    }
-
-    public static MapLocation priorityReflection(MapLocation loc) throws GameActionException {
-        MapLocation[] allReflections = MapData.possibleReflections(loc);
-        int chance = RNG.rng.nextInt(100);
-        if (chance < 50 && allReflections[2] != null)
-            return allReflections[2];
-        if (chance < 75 && allReflections[1] != null)
-            return allReflections[1];
-        if (allReflections[0] != null)
-            return allReflections[0];
-        return null;
     }
 
     // public static boolean exploringForTooLong() {

@@ -32,8 +32,10 @@ public class RatKing extends Rat {
     public static int turnsSinceLastCat = 100;
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 1)
+        if (rc.getRoundNum() == 1) {
             Global.init();
+            Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
+        }
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
@@ -52,27 +54,30 @@ public class RatKing extends Rat {
     public void turn() throws GameActionException {
         // System.out.println(Global.readSymmetry());
         Global.writeAlarm(0);
-        if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {
-            if (VisionManager.cats.length != 0) {
-                turnsSinceLastCat = 0;
-            }
-            else {
-                turnsSinceLastCat++;
-            }
+
+        if (VisionManager.cats.length > 0)
+            turnsSinceLastCat = 0;
+        else
+            turnsSinceLastCat++;
+
+        if (VisionManager.cats.length > 0 || turnsSinceLastCat < 5) {
             KingManager.fleeCat();
+            if (VisionManager.closestCat != null)
+                KingManager.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
             VisionManager.update();
         }
-        
+
         KingManager.emergencyAction();
 
-        if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
+        if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount())
             KingManager.spawn();
-        }
 
         if (KingManager.moveToCheeseRatCondition())
             KingManager.moveToCheeseRat();
         if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
+
+        KingManager.removeSurroundingDirt();
     }
 
     public void end() throws GameActionException {

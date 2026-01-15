@@ -2,17 +2,12 @@ package sprint2.RatKing;
 
 import sprint2.Utils.RNG;
 import battlecode.common.*;
-import battlecode.schema.GameplayConstants;
 import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
-import sprint2.Helpers.Mine;
-import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 import sprint2.Rats.RatKing;
-import sprint2.Helpers.Nav;
 
 
 public class KingManager {
@@ -30,14 +25,19 @@ public class KingManager {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
                 BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
         }
-        else if (VisionManager.cats.length > 1) {
-
-        }
-        else if (VisionManager.cats.length == 1) {
+        else {
             Direction dirToCat = rc.getLocation().directionTo(VisionManager.closestCat.getLocation());
             BugNavigator.fuzzyMove(dirToCat.opposite());
+            System.out.println(dirToCat);
         }
     }
+
+    public static void fleeEnemy() throws GameActionException {
+        if (VisionManager.closestEnemy != null) {
+            BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.closestEnemy.getLocation()).opposite());
+        }
+    }
+
     public static void spawn() throws GameActionException {
         int dir = RNG.rng.nextInt(9);
         while (directions[dir] == Direction.CENTER) {
@@ -51,15 +51,20 @@ public class KingManager {
     }
 
     public static void emergencyAction() throws GameActionException {
+        fleeEnemy();
         if (VisionManager.enemies.length > 0) {
             consecutiveHighAlarmRounds++;
+
+            if (rc.canAttack(VisionManager.closestEnemy.getLocation()))
+                rc.attack(VisionManager.closestEnemy.getLocation());
+
             Global.writeAlarm(VisionManager.enemies.length);
+
             if (
                 consecutiveHighAlarmRounds == 1 || consecutiveHighAlarmRounds == 2 ||
                 (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
-            ) {
+            )
                 emergencySpawn();
-            }
         } else {
             consecutiveHighAlarmRounds = 0;
         }
@@ -120,27 +125,22 @@ public class KingManager {
         return (
             VisionManager.enemies.length == 0 && 
             RNG.rng.nextInt(100) < Constants.RAT_KING_MOVE_SCORE &&
-            RatKing.turnsSinceLastCat > Constants.ROUNDS_AFTER_CAT
+            RatKing.turnsSinceLastCat >= Constants.ROUNDS_AFTER_CAT &&
+            VisionManager.cheeseMines.length < 2
         );
     }
 
     public static void moveToCheeseRat() throws GameActionException {
-        if (VisionManager.closestCheeseMine == null) {
-            for (RobotInfo ally: VisionManager.allies) {
-                if (ally.getRawCheeseAmount() >= 20) {
-                    if (rc.canMove(Rat.dirTo(ally.getLocation()))) {
-                        rc.move(Rat.dirTo(ally.getLocation()));
-                        return;
-                    }
+        for (RobotInfo ally: VisionManager.allies) {
+            if (ally.getRawCheeseAmount() >= 20) {
+                if (rc.canMove(Rat.dirTo(ally.getLocation()))) {
+                    rc.move(Rat.dirTo(ally.getLocation()));
+                    return;
                 }
             }
-        } else {
-            if (VisionManager.closestCheese != null) {
-                MapLocation cheeseLoc = VisionManager.closestCheese.getMapLocation();
-                if (rc.canPickUpCheese(cheeseLoc)) {
-                    rc.pickUpCheese(cheeseLoc);
-                }
-            }
+        }
+    }
+
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
         if (!rc.isActionReady()) return;
         if (enemyLoc == null) return;
@@ -162,6 +162,17 @@ public class KingManager {
         if (rc.canPlaceDirt(blockLoc)) {
             rc.placeDirt(blockLoc);
             return;
+        }
+    }
+
+    public static void removeSurroundingDirt() throws GameActionException {
+        if (rc.isActionReady()) {
+            for (MapInfo mapInfo: VisionManager.mapInfos) {
+                if (mapInfo.isDirt()) {
+                    if (rc.canRemoveDirt(mapInfo.getMapLocation()))
+                        rc.removeDirt(mapInfo.getMapLocation());
+                }
+            }
         }
     }
 }

@@ -31,7 +31,7 @@ public class Target {
         int alliesNearRatKingCnt = Global.readDefenderCount();
         int allyDefenderPercentage = alliesNearRatKingCnt * 100 / totalAllyCount;
 
-        System.out.println(alliesNearRatKingCnt + "/" + totalAllyCount);
+        // System.out.println(alliesNearRatKingCnt + "/" + totalAllyCount);
 
         // Interpolate
         if (allyDefenderPercentage <= Constants.VALID_ALLY_DEFENDER_PERCENTAGE)

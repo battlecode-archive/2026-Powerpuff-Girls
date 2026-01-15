@@ -41,6 +41,9 @@ public class Mine {
         MapLocation[] cheeseMines = VisionManager.globalCheeseMines;
         for (MapLocation loc: cheeseMines) {
             if (mineLoc == loc) return true;
+            for (MapLocation ref: MapData.possibleReflections(loc)) {
+                if (ref == mineLoc) return true;    
+            }
         }
         return false;
     }

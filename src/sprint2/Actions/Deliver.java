@@ -42,7 +42,7 @@ public class Deliver {
     public static boolean check() throws GameActionException {
         return (
             Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT &&
-            Rat.distTo(VisionManager.allyRatKingLocation) <= 1.4f * Math.max(Rat.H, Rat.W) / 2
+            Rat.distTo(VisionManager.allyRatKingLocation) <= 1.5f * Math.max(Rat.H, Rat.W) / 2
         );
     }
 }
