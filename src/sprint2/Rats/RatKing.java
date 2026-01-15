@@ -34,9 +34,9 @@ public class RatKing extends Rat {
     public static int turnsSinceLastCat = 100;
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 1) {
+        if (rc.getRoundNum() == 1)
             Global.init();
-        else
+        else {
             Global.initSelfGlobal();
             Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
         }
@@ -62,14 +62,6 @@ public class RatKing extends Rat {
 //         MapLocation location = new MapLocation(40, 40);
 //         KingManager.buildKing(ratKingIdx, location, spawnTurn);
 
-
-        if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {
-            if (VisionManager.cats.length != 0) {
-                turnsSinceLastCat = 0;
-            }
-            else {
-                turnsSinceLastCat ++;
-            }
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
         else
@@ -81,12 +73,14 @@ public class RatKing extends Rat {
                 KingManager.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
             VisionManager.update();
         }
+
         if (VisionManager.enemies.length > 0) {
             //KingManager.emergency();
         }
         if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
             // System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
-
+        }
+        
         KingManager.emergencyAction();
 
         if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount())
@@ -99,6 +93,7 @@ public class RatKing extends Rat {
 
         KingManager.removeSurroundingDirt();
     }
+
     public void end() throws GameActionException {
         communicate();
         for (Message message: messages) Comms.ratKingParse(message.getBytes());

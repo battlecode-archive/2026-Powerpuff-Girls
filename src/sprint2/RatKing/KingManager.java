@@ -182,6 +182,7 @@ public class KingManager {
         if (spawnTurn + 1 == rc.getRoundNum())
             Combine.turnOffNewRatKingFlag(idx);
         return true;
+    }
 
     public static boolean moveToCheeseRatCondition() throws GameActionException {
         return (

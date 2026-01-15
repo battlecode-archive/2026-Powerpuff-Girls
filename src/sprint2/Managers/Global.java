@@ -14,8 +14,8 @@ public class Global {
 
     public static final int OFFSET_RAT_KINGS = 0;                                                           // 0
     public static final int OFFSET_CHEESE_MINES = OFFSET_RAT_KINGS + MAX_RAT_KINGS * 2;                     // 0-9
-    public static final int OFFSET_SUMMONS = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;                    // 10-39
-    public static final int OFFSET_SYMMETRY = OFFSET_SUMMONS + MAX_SUMMONS * 2;                             // 40-41
+    public static final int OFFSET_SPAWN = OFFSET_CHEESE_MINES + MAX_CHEESE_MINES * 2;                    // 10-39
+    public static final int OFFSET_SYMMETRY = OFFSET_SPAWN + MAX_SUMMONS * 2;                             // 40-41
     public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;                                             // 42
     public static final int OFFSET_ENEMY_RAT_COORDS = OFFSET_ALARM + 1;                                     // 43
     public static final int OFFSET_DEFENDER_COUNT = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;     // 44-45
