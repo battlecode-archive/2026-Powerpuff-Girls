@@ -1,6 +1,7 @@
 package sprint2.Rats;
 
 import sprint2.Rat;
+import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
@@ -11,7 +12,6 @@ import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
-import sprint2.Helpers.Vision;
 import sprint2.Managers.VisionManager;
 import battlecode.common.*;
 import sprint2.Managers.Global;
@@ -21,8 +21,7 @@ public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
         Global.update();
-        MapLocation allyKingLoc = Global.readRatKingLoc(0);
-        Explore.assignExplore(allyKingLoc);
+        Explore.assignExplore(null);
     }
 
     public void start() throws GameActionException {
@@ -38,28 +37,32 @@ public class BabyRat extends Rat {
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
-            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= 64 ||
+            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
-                Fight.runAggressive();
+                Fight.runDefensive();
             }
             else {
                 Nav.moveTo(rkLoc);
             }
         }
         else {
-            if (Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+            if (Deliver.check() && (VisionManager.unknownCheeseMine != null && Rat.rc.getHealth() <= 40))
                 Deliver.run();
 
-            if (VisionManager.enemies.length != 0 || rc.getCarrying() != null)
-                Fight.runAggressive();
+            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
+                Fight.runRetreat();
+
+            Cat.run();
 
             Cheese.run();
 
-            if (rc.getRawCheese() >= 20)
+            if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT)
                 Deliver.run();
 
+            // Avoid Cats
             if (VisionManager.closestCat != null)
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+
             MapLocation targetLoc = Target.getTargetLocation();
             if (VisionManager.learnedEnemyKingLocation != null)
                 targetLoc = VisionManager.learnedEnemyKingLocation;

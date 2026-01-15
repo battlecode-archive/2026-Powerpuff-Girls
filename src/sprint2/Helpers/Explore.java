@@ -1,6 +1,9 @@
 package sprint2.Helpers;
 
 import sprint2.Rat;
+import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
+import sprint2.Managers.VisionManager;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
 
@@ -18,7 +21,17 @@ public class Explore {
         if (away != null)
             assignExplore3Dir(Rat.dirTo(away).opposite());
         else 
-            assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+            if (RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE) {
+                MapLocation ref = MapData.priorityReflection(Global.readSpawn());
+                if (ref != null) { 
+                    // System.out.println("SPAWN ATTACKER");
+                    assignExplore3Dir(Rat.dirTo(ref));
+                } else {               
+                    assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+                }
+            }
+            else
+                assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
     }
 
     public static boolean expired() throws GameActionException {

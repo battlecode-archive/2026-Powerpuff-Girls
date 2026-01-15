@@ -27,18 +27,20 @@ public class RatKing extends Rat {
     public static final int LOW_CHEESE_THRESHOLD = 400;
     public static final int HIGH_CHEESE_THRESHOLD = 1800;
 
-    static int mineIdx = 10;
     Message[] messages;
 
     int ratKingIdx;
     int spawnTurn = -1;
-    int turnsSinceLastCat = 100;
+    public static int turnsSinceLastCat = 100;
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
-        if (rc.getRoundNum() == 1)
+        if (rc.getRoundNum() == 1) {
             Global.init();
         else
             Global.initSelfGlobal();
+            Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
+        }
+        
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
@@ -57,8 +59,8 @@ public class RatKing extends Rat {
         // System.out.println(Global.readSymmetry());
         Global.writeAlarm(0);
 
-        MapLocation location = new MapLocation(40, 40);
-        KingManager.buildKing(ratKingIdx, location, spawnTurn);
+//         MapLocation location = new MapLocation(40, 40);
+//         KingManager.buildKing(ratKingIdx, location, spawnTurn);
 
 
         if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {
@@ -68,7 +70,15 @@ public class RatKing extends Rat {
             else {
                 turnsSinceLastCat ++;
             }
+        if (VisionManager.cats.length > 0)
+            turnsSinceLastCat = 0;
+        else
+            turnsSinceLastCat++;
+
+        if (VisionManager.cats.length > 0 || turnsSinceLastCat < 5) {
             KingManager.fleeCat();
+            if (VisionManager.closestCat != null)
+                KingManager.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
             VisionManager.update();
         }
         if (VisionManager.enemies.length > 0) {
@@ -76,17 +86,26 @@ public class RatKing extends Rat {
         }
         if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
             // System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
+
+        KingManager.emergencyAction();
+
+        if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount())
             KingManager.spawn();
-        }
-        communicate();
+
+        if (KingManager.moveToCheeseRatCondition())
+            KingManager.moveToCheeseRat();
+        if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
+            rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
+
+        KingManager.removeSurroundingDirt();
     }
     public void end() throws GameActionException {
+        communicate();
         for (Message message: messages) Comms.ratKingParse(message.getBytes());
-        KingManager.fillRemainingCheeseMines();
+        // KingManager.fillRemainingCheeseMines();
     }
 
     private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
     }
-
 }

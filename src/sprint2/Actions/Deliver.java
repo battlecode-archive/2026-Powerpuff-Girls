@@ -5,8 +5,10 @@ import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Rat;
 import sprint2.Helpers.Comms;
+import sprint2.Helpers.Constants;
 import sprint2.Helpers.Nav;
 import sprint2.Managers.VisionManager;
+import sprint2.Rat;
 
 // ASSUMES GLOBAL HAS BEEN UPDATED
 public class Deliver {
@@ -35,5 +37,12 @@ public class Deliver {
             Comms.squeakSymmetry(MapData.symmetry);
         if (VisionManager.unknownCheeseMine != null) 
             Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
+    }
+
+    public static boolean check() throws GameActionException {
+        return (
+            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT &&
+            Rat.distTo(VisionManager.allyRatKingLocation) <= 1.5f * Math.max(Rat.H, Rat.W) / 2
+        );
     }
 }

@@ -2,6 +2,7 @@ package sprint2.Managers;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Utils.RNG;
 
 public class MapData {
     public static MapInfo[][] mapInfos;
@@ -69,14 +70,40 @@ public class MapData {
         else
             res[0] = null;
         if ((symmetry & (1 << 1)) != 0)
-            res[0] = singleReflection(2, loc);
+            res[1] = singleReflection(2, loc);
         else
             res[1] = null;
         if ((symmetry & (1 << 2)) != 0)
-            res[0] = singleReflection(4, loc);
+            res[2] = singleReflection(4, loc);
         else
             res[2] = null;
         return res;
+    }
+
+    public static MapLocation priorityReflection(MapLocation loc) throws GameActionException {
+        MapLocation[] allReflections = MapData.possibleReflections(loc);
+        int chance = RNG.rng.nextInt(100);
+        if (chance < 50 && allReflections[2] != null)
+            return allReflections[2];
+        if (Rat.W < Rat.H && allReflections[1] != null)
+            return allReflections[1];
+        if (Rat.W > Rat.H && allReflections[0] != null)
+            return allReflections[0];
+        if (chance < 75 && allReflections[1] != null)
+            return allReflections[1];
+        if (allReflections[0] != null)
+            return allReflections[0];
+        return null;
+    }
+
+    public static MapLocation existingReflection(MapLocation loc) throws GameActionException {
+        MapLocation[] allReflections = possibleReflections(loc);
+        int idx = RNG.rng.nextInt(3);
+        for (int i = 0; i < 3; i++) {
+            if (allReflections[(idx + i) % 3] != null)
+                return allReflections[i];
+        }
+        return null;
     }
 
     public static MapLocation singleReflection(int symmetry, MapLocation loc) throws GameActionException {

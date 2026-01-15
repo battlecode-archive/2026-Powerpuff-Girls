@@ -19,9 +19,12 @@ public class BugNavigator {
     public static boolean turnRight = true; // BugNav alternate
     public static boolean lookRight = true; // Rat direction
 
-    public static void moveTo(MapLocation loc) throws GameActionException{
+    public static void moveTo(MapLocation loc) throws GameActionException {
         RobotController rc = Rat.rc;
         currentLocation = rc.getLocation();
+
+        if (loc == currentLocation)
+            return;
 
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
         if(!rc.isMovementReady()){

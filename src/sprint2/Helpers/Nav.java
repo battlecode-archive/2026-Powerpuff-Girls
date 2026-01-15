@@ -10,9 +10,9 @@ import sprint2.Managers.*;
 public class Nav {
     public static final int ROUNDS_STUCK_IN_FORD = 2;
     public static final int FORD_BYTECODE_REQ = 12000;
-    public static final int BUGNAV_ROUNDS = 3;
+    public static final int BUGNAV_ROUNDS = 5;
     public static final int FORD_BYTECODE_AFTER = 4000;
-    public static final int ROUNDS_STUCK_SAME_POS = 4;
+    public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -71,7 +71,11 @@ public class Nav {
         }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
-            Direction bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            Direction bellmanFordDirection;
+            if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            else
+                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {
                 Direction turnDir;
                 if (turnRight)
@@ -153,6 +157,8 @@ public class Nav {
         if (rc.canMove(d)) {
             if (rc.canTurn() && rc.getDirection() != d)
                 rc.turn(d);
+            if (rc.canRemoveDirt(rc.getLocation()))
+                rc.removeDirt(rc.getLocation());
             rc.move(d);
             return true;
         }
@@ -175,8 +181,8 @@ public class Nav {
             return false;
         MapLocation allyRatKingLocation = Global.readRatKingLoc(0);
         if (
-            Math.abs(allyRatKingLocation.x - loc.x) <= 2 &&
-            Math.abs(allyRatKingLocation.y - loc.y) <= 2
+            Math.abs(allyRatKingLocation.x - loc.x) <= 1 &&
+            Math.abs(allyRatKingLocation.y - loc.y) <= 1
         )
             return false;
 
