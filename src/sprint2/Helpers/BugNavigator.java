@@ -50,6 +50,8 @@ public class BugNavigator {
         // going directly to the target
         if(bugStackIndex == 0){
             Direction dirToTarget = Rat.dirTo(loc);
+            if (dirToTarget == Direction.CENTER)
+                return;
             Direction bestDir = null;
             int bestScore = -9999;
             boolean ignoreEmpty = false; // rc.getType() == UnitType.SOLDIER && state != UnitState.REFILLING;

@@ -104,23 +104,29 @@ public class Vision {
         }
         return null;
     }
-    //append squeaks with key on right to represent type of message
-    public static Message[] filterSqueaks(Message[] allSqueaks, int filter) throws GameActionException {
-        Message[] messages = null;
-        int count = 0;
-        for (int i = 0; i < allSqueaks.length; i ++) {
-            if (allSqueaks[i].getBytes() % 10 == filter)
-                count ++;
+    public static RobotInfo getClosestType(MapLocation location, RobotInfo[] robots, UnitType type) throws GameActionException {
+        RobotInfo closestRobot = null;
+        for (RobotInfo robot : robots) {
+            if ((closestRobot == null || 
+                location.distanceSquaredTo(robot.getLocation()) < location.distanceSquaredTo(closestRobot.getLocation())) && 
+                robot.getType() == type)
+            closestRobot = robot;
         }
-        messages = new Message[count];
-        int idx = 0;
-        for (int i = 0; i < allSqueaks.length; i ++) {
-            if (allSqueaks[i].getBytes() % 10 == filter) {
-                messages[idx] = allSqueaks[i];
-                idx ++;
-            }
+        return closestRobot;
+    }
+    public static boolean checkRobotInfoOnMapInfo(MapInfo[] mapInfo, MapLocation robotLastSeen, RobotInfo RobotInVision) {
+        for (MapInfo info : mapInfo) {
+            if (info.getMapLocation().equals(robotLastSeen) && RobotInVision == null)
+                return false;
         }
-        return messages;
+        return true;
+    }
+    public static boolean locationOccupiedByRobot(MapLocation loc, RobotInfo[] robotInfo)  throws GameActionException{
+        for (RobotInfo robot : robotInfo) {
+            if (robot.getLocation().equals(loc))
+                return true;
+        }
+        return false;
     }
 }
 

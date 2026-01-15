@@ -2,8 +2,10 @@ package sprint2.Rats;
 
 import sprint2.Rat;
 import sprint2.Actions.Cheese;
+import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
+import sprint2.Actions.Squeak;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
@@ -26,10 +28,13 @@ public class BabyRat extends Rat {
     public void start() throws GameActionException {
         super.start();
     }
-
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
+        int idx = Global.readBuildKingFlag();
+        Combine.buildRatKing(idx);
+
+        // Squeak.runSqueakEnemyKing();
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
@@ -56,6 +61,8 @@ public class BabyRat extends Rat {
             if (VisionManager.closestCat != null)
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
             MapLocation targetLoc = Target.getTargetLocation();
+            if (VisionManager.learnedEnemyKingLocation != null)
+                targetLoc = VisionManager.learnedEnemyKingLocation;
             rc.setIndicatorDot(targetLoc, 0, 255, 0);
             Nav.moveTo(targetLoc);
         }

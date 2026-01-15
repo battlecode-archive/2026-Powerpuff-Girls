@@ -7,6 +7,7 @@ import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
 import sprint2.Managers.MovementManager;
 import sprint2.Managers.VisionManager;
+import sprint2.RatKing.KingManager;
 import sprint2.Helpers.Vision;
 import sprint2.Utils.RNG;
 
@@ -43,6 +44,7 @@ abstract public class Rat {
         VisionManager.init(robot);
         ActionManager.init(robot);
         MovementManager.init(robot);
+        KingManager.init(robot);
     }
 
     // ==========================================================================
@@ -52,6 +54,7 @@ abstract public class Rat {
         VisionManager.update();
         MapData.update(VisionManager.mapInfos);
         currentLocation = rc.getLocation(); 
+        
     };
 
     abstract public void turn() throws GameActionException;
@@ -65,19 +68,5 @@ abstract public class Rat {
 
     public static Direction dirTo(MapLocation loc) throws GameActionException {
         return rc.getLocation().directionTo(loc);
-    }
-
-    public void run() {
-        while (true) {
-            try {
-                start();
-                turn();
-                end();
-            } catch (GameActionException e) {
-
-            } finally {
-                Clock.yield();
-            }
-        }
     }
 }
