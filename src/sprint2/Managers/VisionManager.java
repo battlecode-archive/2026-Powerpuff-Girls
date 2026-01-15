@@ -23,6 +23,7 @@ public class VisionManager {
     public static RobotInfo lastSeenClosestCat;
     public static MapLocation unknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
+    public static int lastRoundSeenCheese = -1;
 
     public static int estimatedAllies;
 
@@ -64,6 +65,8 @@ public class VisionManager {
             if (Mine.knownCheeseMine(unknownCheeseMine))
                 unknownCheeseMine = null;
         }
+
+        if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
         allyRatKingLocation = Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
