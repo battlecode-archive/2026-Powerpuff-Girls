@@ -90,15 +90,11 @@ WHEN SHOULD A TRAP BE PLACED?
 1. When defending the rat king
 2. When fighting and getRawCheese has enough cheese to place a trap
 
-Write a metric that shows how many rats are surrounding the rat king. when a baby rat
-sees that this metric is high, we can convince more rats to start exploring.
 
 Place dirt directly adjacent to rat king when it senses cat. then move away.
-
-Implement heartbeat system for rat kings.
+System for multiple rat kings
 During combat, rat kings that move forward can tank enemy attacks as combat implementations will usually target rat kings.
-
-(START SOON)
+Rat kings should avoid corner spawning when near the corner
 Set a threshold to start attacking cats.
 
 ADDITIONAL

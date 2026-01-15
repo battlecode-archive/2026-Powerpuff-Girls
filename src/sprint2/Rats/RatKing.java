@@ -26,7 +26,7 @@ public class RatKing extends Rat {
     public static final int LOW_CHEESE_THRESHOLD = 400;
     public static final int HIGH_CHEESE_THRESHOLD = 1800;
 
-    static int mineIdx = 10;
+    public static int lastAlarmValue = 0;
     Message[] messages;
 
     int ratKingIdx;
@@ -67,9 +67,9 @@ public class RatKing extends Rat {
             KingManager.emergency();
         }
         if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount()) {
-            // System.out.println(KingManager.determineNumBabyRats(rc.getCurrentRatCost())  + " " + KingManager.getMaintainCount());
             KingManager.spawn();
         }
+        lastAlarmValue = Global.readAlarm();
         communicate();
     }
 
