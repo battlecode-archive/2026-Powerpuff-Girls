@@ -57,8 +57,8 @@ public class RatKing extends Rat {
         // System.out.println(Global.readSymmetry());
         Global.writeAlarm(0);
 
-        
-        //KingManager.buildKing(ratKingIdx, spawnTurn);
+        MapLocation location = new MapLocation(40, 40);
+        KingManager.buildKing(ratKingIdx, location, spawnTurn);
 
 
         if (VisionManager.cats.length != 0 || turnsSinceLastCat < 5) {

@@ -43,6 +43,7 @@ public class KingManager {
                 livingKings[i] = 1;
                 //System.out.println("living king with idx: " + i);
             }
+            System.out.println(Global.readRatKingLoc(i));
         }
         heartbeats = newHeartbeats;
         int idx = -1;
@@ -116,7 +117,7 @@ public class KingManager {
             if (rc.canBuildRat(rc.getLocation().add(d).add(d))); {
                 rc.buildRat(rc.getLocation().add(d).add(d));
             }
-        
+            
         }
         else {
             if (rc.canTurn()) 
