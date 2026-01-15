@@ -17,7 +17,8 @@ import sprint2.Helpers.Nav;
 public class KingManager {
     private static RobotController rc;
     private static Direction[] directions;
-    private static Direction lastSeenCat;
+
+    public static int consecutiveHighAlarmRounds = 0;
     
     public static void init(RobotController robot) {
         rc = robot;
@@ -25,16 +26,8 @@ public class KingManager {
     }
     public static void fleeCat() throws GameActionException {
         if (VisionManager.closestCat == null) {
-            // if (rc.canTurn()) {
-            //     rc.turn(lastSeenCat.opposite());
-            //     if (rc.canMoveForward())
-            //         rc.moveForward();
-            // }
-            // else {
-            //      if (rc.canMove(lastSeenCat.opposite()))
-            //         rc.move(lastSeenCat.opposite());
-            // }
-            BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
+            if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
+                BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
         }
         else if (VisionManager.cats.length > 1) {
 
@@ -56,13 +49,19 @@ public class KingManager {
         }
     }
 
-    public static void emergency() throws GameActionException {
-        Global.writeAlarm(VisionManager.enemies.length);
-        if (
-            RatKing.lastAlarmValue == 0 ||
-            (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
-        )
-            emergencySpawn();
+    public static void emergencyAction() throws GameActionException {
+        if (VisionManager.enemies.length > 0) {
+            consecutiveHighAlarmRounds++;
+            Global.writeAlarm(VisionManager.enemies.length);
+            if (
+                consecutiveHighAlarmRounds == 1 || consecutiveHighAlarmRounds == 2 ||
+                (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
+            ) {
+                emergencySpawn();
+            }
+        } else {
+            consecutiveHighAlarmRounds = 0;
+        }
     }
 
     public static void emergencySpawn() throws GameActionException {
@@ -117,7 +116,11 @@ public class KingManager {
     }
 
     public static boolean moveToCheeseRatCondition() throws GameActionException {
-        return (VisionManager.enemies.length == 0 && RNG.rng.nextInt(100) < 60);
+        return (
+            VisionManager.enemies.length == 0 && 
+            RNG.rng.nextInt(100) < Constants.RAT_KING_MOVE_SCORE &&
+            RatKing.turnsSinceLastCat > Constants.ROUNDS_AFTER_CAT
+        );
     }
 
     public static void moveToCheeseRat() throws GameActionException {

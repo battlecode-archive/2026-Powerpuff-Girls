@@ -47,6 +47,7 @@ public class Target {
     public static MapLocation getTargetLocation() throws GameActionException {
         if (expiredTargetLocation()) 
             setTargetLocation();
+        Rat.rc.setIndicatorDot(targetLocation, 0, 0, 255);
         return targetLocation;
     }
 

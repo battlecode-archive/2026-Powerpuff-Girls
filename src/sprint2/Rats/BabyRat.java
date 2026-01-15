@@ -1,6 +1,7 @@
 package sprint2.Rats;
 
 import sprint2.Rat;
+import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
@@ -44,6 +45,8 @@ public class BabyRat extends Rat {
 
             if (VisionManager.enemies.length != 0 || rc.getCarrying() != null)
                 Fight.runRetreat();
+
+            // Cat.run();
 
             Cheese.run();
 

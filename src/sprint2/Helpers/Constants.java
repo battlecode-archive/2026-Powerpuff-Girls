@@ -20,7 +20,10 @@ public class Constants {
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
     public static final int BYTECODE_REQ_SYMMETRY = 5000;
     public static final int EMERGENCY_RADIUS_SQUARED = 12;
+
+    // Backing out depending how much cheese
     public static final int CHEESE_RETREAT_LIMIT = 40;
+    public static final int CHEESE_DEFAULT_LIMIT = 20;
 
     public static final int START_RAT_LIMIT = 16;
     public static final int START_MAINTAIN_DURATION = 100;
@@ -45,4 +48,11 @@ public class Constants {
 
     public static final int EXPLORE_SYMMETRY_SCORE = 30;
     public static final int MINE_SYMMETRY_SCORE = 60;
+
+    // public static final int CAT_HIT_MAX_CHEESE = 20;
+    public static final int RAT_KING_MOVE_SCORE = 60;
+
+
+    // RAT KING
+    public static final int ROUNDS_AFTER_CAT = 5;
 }

@@ -86,11 +86,6 @@ Rat Kings can place dirt in defense.
 Rat Kings can attack.
 Rat Kings can place traps.
 
-WHEN SHOULD A TRAP BE PLACED?
-1. When defending the rat king
-2. When fighting and getRawCheese has enough cheese to place a trap
-
-
 Place dirt directly adjacent to rat king when it senses cat. then move away.
 System for multiple rat kings
 During combat, rat kings that move forward can tank enemy attacks as combat implementations will usually target rat kings.
