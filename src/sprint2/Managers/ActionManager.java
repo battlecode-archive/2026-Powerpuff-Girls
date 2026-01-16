@@ -4,6 +4,7 @@ import sprint2.Utils.RNG;
 import battlecode.common.*;
 import sprint2.Helpers.Combat;
 import sprint2.Helpers.Constants;
+import sprint2.Helpers.Vision;
 
 public class ActionManager {
     private static RobotController rc;
@@ -71,7 +72,7 @@ public class ActionManager {
         // on the enemy rats turn, they will walk towards our rat to attack and land on the trap
         if (location.distanceSquaredTo(enemyLocation) > 2 && location.distanceSquaredTo(enemyLocation) < 9) {
             int chance = RNG.rng.nextInt(1);
-            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0 && rc.getRawCheese() >= 30 && maxTrap <= Constants.MAX_TRAPS_PER_RAT) {
+            if (rc.canPlaceRatTrap(location.add(d)) && chance == 0) {
                 maxTrap ++;
                 rc.placeRatTrap(location.add(d));
                 return true;
@@ -153,5 +154,77 @@ public class ActionManager {
         // }
         return false;
     }
-    
+    public static void doAction() throws GameActionException {
+        MapLocation location = rc.getLocation();
+        RobotInfo[] nearbyEnemies = Vision.squareSurroundingRobots(location, VisionManager.enemies);
+        // get the lowest nearby health enemy
+        RobotInfo lowestEnemy = null;
+        if (nearbyEnemies.length != 0) {
+            for (RobotInfo enemy : nearbyEnemies) {
+                if (lowestEnemy == null ||
+                    enemy.getHealth() < lowestEnemy.getHealth() ||
+                    (enemy.getHealth() == lowestEnemy.getHealth() &&
+                    enemy.getRawCheeseAmount() > lowestEnemy.getRawCheeseAmount())) {
+                    lowestEnemy = enemy;
+                }
+            }
+        }
+        // get lowest enemy in all of vision
+        RobotInfo allVisionLowestEnemy = null;
+        if (VisionManager.enemies.length != 0) {
+            for (RobotInfo enemy : VisionManager.enemies) {
+                if (allVisionLowestEnemy == null ||
+                    enemy.getHealth() < allVisionLowestEnemy.getHealth() ||
+                    (enemy.getHealth() == allVisionLowestEnemy.getHealth() &&
+                    enemy.getRawCheeseAmount() > allVisionLowestEnemy.getRawCheeseAmount())) {
+                    allVisionLowestEnemy = enemy;
+                }
+            }
+        }
+        // if no enemies but carrying a rat, throw it
+        if (rc.getCarrying() != null) {
+            if (allVisionLowestEnemy != null && rc.canTurn())
+                rc.turn(location.directionTo(allVisionLowestEnemy.getLocation()));
+            if (rc.canThrowRat())
+                rc.throwRat();
+        }
+        
+        // if there is somehow no enemies in vision
+        if (allVisionLowestEnemy == null)
+            return;
+        
+        // if carrying rat, throw it
+        if (rc.getCarrying() != null) {
+            Direction directionToRat = location.directionTo(allVisionLowestEnemy.getLocation());
+            if (rc.canThrowRat() && rc.canTurn()) {
+                rc.turn(directionToRat);
+                rc.throwRat();
+            }
+        }
+        // // for if lowestEnemy is null
+        // if (rc.getGlobalCheese() > 300) {
+        //     int placeTrap = RNG.rng.nextInt(2);
+        //     if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && lowestEnemy == null) {
+        //         if (placeTrap == 0)
+        //             rc.placeRatTrap(location.add(rc.getDirection()));
+        //     }
+        // }
+        if (lowestEnemy == null)
+            return;
+        
+        else if (10 < lowestEnemy.getHealth() && lowestEnemy.getHealth() <= 14 && rc.canAttack(lowestEnemy.getLocation(), 10)) {
+            
+            rc.attack(lowestEnemy.getLocation(), 10);
+        }
+        else if (rc.canCarryRat(lowestEnemy.getLocation())) {
+            rc.carryRat(lowestEnemy.getLocation());
+        }
+        else if (rc.canAttack(lowestEnemy.getLocation())) {
+            //System.out.println("attacking");
+            rc.attack(lowestEnemy.getLocation());
+        }
+        else if (rc.canPlaceRatTrap(location.add(rc.getDirection())) && !rc.getLocation().isAdjacentTo(lowestEnemy.getLocation())) {
+            rc.placeRatTrap(location.add(rc.getDirection()));
+        }
+    }
 }

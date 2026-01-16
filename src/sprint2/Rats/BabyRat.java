@@ -8,6 +8,7 @@ import sprint2.Actions.Deliver;
 import sprint2.Actions.Fight;
 import sprint2.Actions.Squeak;
 import sprint2.Helpers.BugNavigator;
+import sprint2.Helpers.Comms;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Nav;
@@ -31,15 +32,16 @@ public class BabyRat extends Rat {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
         int idx = Global.readBuildKingFlag();
-        Combine.buildRatKing(idx);
+        //Combine.buildRatKing(idx);
 
-        // Squeak.runSqueakEnemyKing();
+        //Squeak.runSqueakEnemyKing();
+        Fight.runRetreat();
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
             
-            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
+            if (VisionManager.targetEnemy != null || VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
                 rc.getCarrying() != null) {
-                Fight.runDefensive();
+                Fight.runRetreat();
             }
             else {
                 Nav.moveTo(rkLoc);
@@ -49,7 +51,7 @@ public class BabyRat extends Rat {
             if (Deliver.check() && (VisionManager.unknownCheeseMine != null && Rat.rc.getHealth() <= 40))
                 Deliver.run();
 
-            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
+            if ((VisionManager.targetEnemy != null || VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) < 16) || rc.getCarrying() != null)
                 Fight.runRetreat();
 
             Cat.run();
@@ -62,6 +64,8 @@ public class BabyRat extends Rat {
             // Avoid Cats
             if (VisionManager.closestCat != null)
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+            VisionManager.update();
+        
 
             MapLocation targetLoc = Target.getTargetLocation();
             if (VisionManager.learnedEnemyKingLocation != null)

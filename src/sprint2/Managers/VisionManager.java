@@ -2,6 +2,7 @@ package sprint2.Managers;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Helpers.Comms;
 import sprint2.Helpers.Mine;
 import sprint2.Helpers.Vision;
 
@@ -15,6 +16,7 @@ public class VisionManager {
     public static RobotInfo[] allies;
     public static RobotInfo[] cats;
     public static RobotInfo closestEnemy;
+    public static MapLocation targetEnemy;
     public static RobotInfo closestAlly;
     public static RobotInfo closestCat;
     public static MapLocation allyRatKingLocation;
@@ -25,6 +27,9 @@ public class VisionManager {
     public static MapLocation learnedEnemyKingLocation;
     public static MapLocation unknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
+    public static MapLocation[] allyAndEnemyLocationsFromSqueaks;
+    public static MapLocation helpLocation;
+    public static int estimatedAllies;
     public static int lastRoundSeenCheese = -1;
 
     public static void init(RobotController robot) throws GameActionException {
@@ -72,6 +77,10 @@ public class VisionManager {
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
         allyRatKingLocation = Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
+        allyAndEnemyLocationsFromSqueaks = Comms.getAllyandEnemyLocations();
+        estimatedAllies = allyAndEnemyLocationsFromSqueaks.length/2;
+        updateAllies();
+        updateHelpLocation();
     };
     public static void updateEnemies() throws GameActionException {
 
@@ -88,4 +97,14 @@ public class VisionManager {
         learnedEnemyKingLocation = location;
     }
     
+
+    public static void updateAllies() throws GameActionException {
+        estimatedAllies = rc.readSqueaks(rc.getRoundNum() - 1).length;
+        // they hear their own squeak
+        if (estimatedAllies == 1)
+            estimatedAllies --;
+    }
+    public static void updateHelpLocation() throws GameActionException {
+        helpLocation = Comms.getHelpLocation(rc.readSqueaks(rc.getRoundNum() - 1));
+    }
 }

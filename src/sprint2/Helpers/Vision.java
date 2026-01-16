@@ -128,5 +128,32 @@ public class Vision {
         }
         return false;
     }
+    public static MapLocation updateTargetRobotInfo(MapLocation self, MapLocation[] robots) throws GameActionException {
+        MapLocation bestLoc = null;
+        int bestScore = Integer.MIN_VALUE;
+
+        // iterate through ally/enemy pairs
+        for (int i = 0; i < robots.length; i += 2) {
+            MapLocation ally = robots[i];
+            MapLocation enemy = robots[i + 1];
+
+            // skip invalid/uninitialized enemies
+            if (enemy.x == 1023 && enemy.y == 1023)
+                continue;
+
+            // compute score: closer to ally = higher score
+            // you can also factor your own distance if you want
+            int score = -self.distanceSquaredTo(enemy) - ally.distanceSquaredTo(enemy);
+
+            // deterministic tie-breaker: lower x, then lower y
+            if (bestLoc == null || score > bestScore ||
+            (score == bestScore && (enemy.x < bestLoc.x || (enemy.x == bestLoc.x && enemy.y < bestLoc.y)))) {
+                bestScore = score;
+                bestLoc = enemy;
+            }
+        }
+
+        return bestLoc;
+    }
 }
 

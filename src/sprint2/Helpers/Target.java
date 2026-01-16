@@ -43,7 +43,7 @@ public class Target {
         float fraction = (float) excessPercentage / (Constants.EXCEED_ALLY_DEFENDER_PERCENTAGE - Constants.VALID_ALLY_DEFENDER_PERCENTAGE);
         int result = Constants.DEFAULT_CHEESE_SCORE - (int) (fraction * (Constants.DEFAULT_CHEESE_SCORE - Constants.EXCEED_CHEESE_SCORE));
         
-        System.out.println(allyDefenderPercentage + " " + result);
+        //System.out.println(allyDefenderPercentage + " " + result);
         return result;
     }
 
