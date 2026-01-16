@@ -7,6 +7,7 @@ import sprint2.Rat;
 import sprint2.Managers.VisionManager;
 import sprint2.RatKing.KingManager;
 import sprint2.Helpers.Nav;
+import sprint2.Helpers.Target;
 
 public class Cat {
     public static void run() throws GameActionException {
@@ -15,6 +16,8 @@ public class Cat {
 
         MapLocation catLoc = VisionManager.closestCat.getLocation();
         Direction catDir = Rat.dirTo(catLoc);
+
+        Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
 
         if (rc.isActionReady()) {
             if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {

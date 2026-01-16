@@ -28,33 +28,32 @@ public class Constants {
     public static final int START_RAT_LIMIT = 16;
     public static final int START_MAINTAIN_DURATION = 100;
 
-    public static final int DANGER_BABY_RAT_LIMIT = 10;
-    public static final int MIN_BABY_RAT_LIMIT = 18;
-    public static final int MAX_BABY_RAT_LIMIT = 28;
+    public static final int DANGER_BABY_RAT_LIMIT = 12;
+    public static final int MIN_BABY_RAT_LIMIT = 16;
 
     public static final int DANGER_CHEESE_THRESHOLD = 1000;
-    public static final int MIN_CHEESE_THRESHOLD = 1500;
+    public static final int MIN_CHEESE_THRESHOLD = 1300;
     public static final int MAX_CHEESE_THRESHOLD = 2000;
     public static final int TRAP_CHEESE_THRESHOLD = 750;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
 
-    public static final int VALID_ALLY_DEFENDER_PERCENTAGE = 20;
-    public static final int EXCEED_ALLY_DEFENDER_PERCENTAGE = 80;
-    public static final int DEFAULT_CHEESE_SCORE = 75;
-    public static final int EXCEED_CHEESE_SCORE = 40;
+    public static final int MIN_CHEESE_GATHER_SCORE = 50;
+    public static final int MAX_CHEESE_GATHER_SCORE = 90;
+    public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
+    public static final int BAD_CHEESE_GAIN_THRESHOLD = -4;
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
     // public static final int STARVING_CHEESE_SCORE_DEDUCTION = 25;
     // public static final int STARVING_ROUNDS_FOR_DEDUCTION = 30;
 
-    public static final int EXPLORE_SYMMETRY_SCORE = 65;
-    public static final int MINE_SYMMETRY_SCORE = 75;
+    public static final int EXPLORE_SYMMETRY_SCORE = 30;
+    public static final int MINE_SYMMETRY_SCORE = 66;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
-    public static final int RAT_KING_MOVE_SCORE = 25;
+    public static final int RAT_KING_MOVE_SCORE = 100;
 
 
     // RAT KING
-    public static final int ROUNDS_AFTER_CAT = 5;
+    public static final int ROUNDS_AFTER_CAT = 20;
 }

@@ -56,39 +56,37 @@ public class RatKing extends Rat {
     public void start() throws GameActionException {
         super.start();
         Global.editRatKingLoc(ratKingIdx, rc.getLocation());
-        if (ratKingIdx == 0)
-            Global.writeDefenderCount(VisionManager.allies.length);
     }
+
     boolean callOnce = false;
     public void turn() throws GameActionException {
         Global.writeAlarm(0);
+        Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
+        Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
 
-//         MapLocation location = new MapLocation(40, 40);
-//         KingManager.buildKing(ratKingIdx, location, spawnTurn);
+        //  MapLocation location = new MapLocation(40, 40);
+        //  KingManager.buildKing(ratKingIdx, location, spawnTurn);
+        KingManager.emergencyAction();
 
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
         else
             turnsSinceLastCat++;
 
-        if (VisionManager.cats.length > 0 || turnsSinceLastCat < 5) {
+        if (VisionManager.cats.length > 0 || turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT) {
             KingManager.fleeCat();
             if (VisionManager.closestCat != null)
                 KingManager.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
-            VisionManager.update();
+            // VisionManager.update();
         }
-
-        Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
-        KingManager.emergencyAction();
-
-        // if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < KingManager.getMaintainCount())
 
         if (spawnCondition()) {
             KingManager.spawn();
         }
 
-        if (KingManager.moveToCheeseRatCondition())
-            KingManager.moveToCheeseRat();
+        if (KingManager.moveToCheeseCondition())
+            KingManager.moveToCheese();
+
         if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
 
@@ -97,13 +95,11 @@ public class RatKing extends Rat {
     }
 
     public void end() throws GameActionException {
-        communicate();
-        for (Message message: messages) Comms.ratKingParse(message.getBytes());
-        // KingManager.fillRemainingCheeseMines();
-    }
-
-    private void communicate() {
         messages = rc.readSqueaks(rc.getRoundNum() - 1);
+        int amountToRead = Math.min(messages.length, 3);
+        for (int i = 0; i < amountToRead; i++) {
+            Comms.ratKingParse(messages[i].getBytes());
+        }
     }
 
     private static boolean spawnCondition() throws GameActionException {
@@ -112,17 +108,24 @@ public class RatKing extends Rat {
         } 
 
         int allCheese = rc.getAllCheese();
+        if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) 
+            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.DANGER_BABY_RAT_LIMIT);
         if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < 14);
+            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.MIN_BABY_RAT_LIMIT);
         }
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
             if (Gain.getAverage() <= 4) {
                 float breakEvenDiff = 4 - Gain.getAverage();
-                if (breakEvenDiff >= 20) return true;
-                return RNG.rng.nextInt(20) < breakEvenDiff;
+                if (breakEvenDiff >= 10) return true;
+                return RNG.rng.nextInt(10) < breakEvenDiff;
             } return false;
         } else {
-            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) <= 20);
+            if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) <= 20) return true;
+            if (Gain.getAverage() <= 5) {
+                float breakEvenDiff = 5 - Gain.getAverage();
+                if (breakEvenDiff >= 15) return true;
+                return RNG.rng.nextInt(15) < breakEvenDiff;
+            } return false;
         }
     }
 }

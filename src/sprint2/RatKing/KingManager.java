@@ -1,5 +1,6 @@
 package sprint2.RatKing;
 
+import sprint2.Utils.Calc;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
@@ -10,6 +11,7 @@ import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Managers.Global;
+import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 import sprint2.Rats.RatKing;
 
@@ -47,7 +49,6 @@ public class KingManager {
                 livingKings[i] = 1;
                 //System.out.println("living king with idx: " + i);
             }
-            System.out.println(Global.readRatKingLoc(i));
         }
         heartbeats = newHeartbeats;
         int idx = -1;
@@ -64,6 +65,7 @@ public class KingManager {
 
 
     public static void fleeCat() throws GameActionException {
+        if (!rc.isMovementReady()) return;
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
                 BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
@@ -93,17 +95,16 @@ public class KingManager {
     }
 
     public static void emergencyAction() throws GameActionException {
+        trySmiteRat();
+
         fleeEnemy();
         if (VisionManager.enemies.length > 0) {
             consecutiveHighAlarmRounds++;
 
-            if (rc.canAttack(VisionManager.closestEnemy.getLocation()))
-                rc.attack(VisionManager.closestEnemy.getLocation());
-
             Global.writeAlarm(VisionManager.enemies.length);
 
             if (
-                consecutiveHighAlarmRounds % 5 == 1 ||
+                (rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD) ||
                 (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
             )
                 emergencySpawn();
@@ -145,23 +146,6 @@ public class KingManager {
         }
     }
 
-    public static int getMaintainCount() {
-        int cheese = rc.getAllCheese();
-        if (rc.getRoundNum() < Constants.START_MAINTAIN_DURATION)
-            return Constants.START_RAT_LIMIT;
-        if (cheese < Constants.DANGER_CHEESE_THRESHOLD)
-            return Constants.DANGER_BABY_RAT_LIMIT;
-        if (cheese < Constants.MIN_CHEESE_THRESHOLD)
-            return Constants.MIN_BABY_RAT_LIMIT;
-        if (cheese > Constants.MAX_CHEESE_THRESHOLD) {
-            if (cheese - rc.getCurrentRatCost() < Constants.MAX_CHEESE_THRESHOLD)
-                return 0;
-            return 9999;
-        }
-        int additional = Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD;
-        float fraction = (cheese - Constants.MIN_CHEESE_THRESHOLD) / (Constants.MAX_CHEESE_THRESHOLD - Constants.MIN_CHEESE_THRESHOLD);
-        return Constants.MIN_CHEESE_THRESHOLD + (int)(fraction * additional);
-    }
     public static boolean attemptToBuildKing(MapLocation dest) throws GameActionException {
         // not at location to build rat king
         if (!rc.getLocation().equals(dest)) return false;
@@ -185,24 +169,38 @@ public class KingManager {
         return true;
     }
 
-    public static boolean moveToCheeseRatCondition() throws GameActionException {
+    public static boolean moveToCheeseCondition() throws GameActionException {
         return (
             VisionManager.enemies.length == 0 && 
             RNG.rng.nextInt(100) < Constants.RAT_KING_MOVE_SCORE &&
             RatKing.turnsSinceLastCat >= Constants.ROUNDS_AFTER_CAT &&
-            VisionManager.cheeseMines.length < 2
+            rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD
         );
     }
 
-    public static void moveToCheeseRat() throws GameActionException {
-        for (RobotInfo ally: VisionManager.allies) {
-            if (ally.getRawCheeseAmount() >= 20) {
-                if (rc.canMove(Rat.dirTo(ally.getLocation()))) {
-                    rc.move(Rat.dirTo(ally.getLocation()));
-                    return;
+    public static void moveToCheese() throws GameActionException {
+        MapLocation[] cheeseMines = Global.readCheeseMineLocations();
+        MapLocation target;
+
+        if (cheeseMines.length > 0) {
+            int bestX = 0; int bestY = 0;
+            int count = 0;
+            for (MapLocation mineLoc: cheeseMines) {
+                count++;
+                bestX += mineLoc.x; bestY += mineLoc.y;
+                for (MapLocation refLoc: MapData.possibleReflections(mineLoc)) {
+                    if (refLoc != null) {
+                        count++;
+                        bestX += refLoc.x; bestY += refLoc.y;
+                    }
                 }
             }
+            target = new MapLocation(bestX / count, bestY / count);
+        } else {
+            target = new MapLocation(Rat.W / 2, Rat.H / 2);
         }
+
+        BugNavigator.fuzzyMove(target);
     }
 
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
@@ -235,6 +233,53 @@ public class KingManager {
                 if (mapInfo.isDirt()) {
                     if (rc.canRemoveDirt(mapInfo.getMapLocation()))
                         rc.removeDirt(mapInfo.getMapLocation());
+                }
+            }
+        }
+    }
+
+    public static int calculateGatherCheeseScore() throws GameActionException {
+        if(VisionManager.globalCheeseMines.length == 0) return 0;
+
+        float averageCheeseGain = Gain.getAverage();
+        if (averageCheeseGain < Constants.BAD_CHEESE_GAIN_THRESHOLD) 
+            return Constants.MAX_CHEESE_GATHER_SCORE;
+        if (averageCheeseGain > Constants.GOOD_CHEESE_GAIN_THRESHOLD) 
+            return Constants.MIN_CHEESE_GATHER_SCORE;
+        return (int) Calc.map(
+            averageCheeseGain,
+            Constants.BAD_CHEESE_GAIN_THRESHOLD,
+            Constants.GOOD_CHEESE_GAIN_THRESHOLD,
+            Constants.MAX_CHEESE_GATHER_SCORE,
+            Constants.MIN_CHEESE_GATHER_SCORE
+        );
+    }
+
+    public static void trySmiteRat() throws GameActionException {
+        if (            
+            VisionManager.enemies.length == 1 &&
+            VisionManager.closestEnemy.getHealth() <= 30 &&
+            rc.getAllCheese() >= 500  &&
+            rc.isActionReady()
+        ) {
+            MapLocation closestEnemyLoc = VisionManager.closestEnemy.getLocation();
+            int cheeseAmt = Calc.cheeseForDamage(VisionManager.closestEnemy.getHealth());
+
+            if (rc.getLocation().isAdjacentTo(closestEnemyLoc)) {
+                if (rc.canAttack(closestEnemyLoc, cheeseAmt)) {
+                    rc.attack(closestEnemyLoc, cheeseAmt);
+                    System.out.println("BOOOM");
+                }
+            } else {
+                Direction dir = Rat.dirTo(closestEnemyLoc);
+                MapLocation next = rc.getLocation().add(dir);
+                if (
+                    rc.canMove(dir) &&
+                    next.isAdjacentTo(closestEnemyLoc) 
+                ) {
+                    rc.move(dir);
+                    rc.attack(closestEnemyLoc, cheeseAmt);
+                    System.out.println("BOOOM");
                 }
             }
         }

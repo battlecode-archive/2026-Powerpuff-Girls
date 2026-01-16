@@ -47,30 +47,25 @@ public class BabyRat extends Rat {
             }
         }
         else {
-            if (Deliver.check())
-                Deliver.run();
-
-            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) <= 16) || rc.getCarrying() != null)
+            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) <= 9) || rc.getCarrying() != null)
                 Fight.runRetreat();
-
-            Cat.run();
 
             Cheese.run();
 
-            if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && VisionManager.unknownCheeseMine != null)
-                Deliver.run();
-
-            // Avoid Cats
-            if (VisionManager.closestCat != null)
-                Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-
-            MapLocation targetLoc = Target.getTargetLocation();
-            if (VisionManager.learnedEnemyKingLocation != null)
-                targetLoc = VisionManager.learnedEnemyKingLocation;
-            rc.setIndicatorDot(targetLoc, 0, 255, 0);
-            Nav.moveTo(targetLoc);
+            if (Deliver.check()) {
+                Deliver.run();           
+            }
+            else {
+                Cat.run();
+                MapLocation targetLoc = Target.getTargetLocation();
+                // if (VisionManager.learnedEnemyKingLocation != null)
+                //     targetLoc = VisionManager.learnedEnemyKingLocation;
+                rc.setIndicatorDot(targetLoc, 0, 255, 0);
+                Nav.moveTo(targetLoc);
+            }
         }
 
+        Cheese.run();
     }
 
     public void end() throws GameActionException {

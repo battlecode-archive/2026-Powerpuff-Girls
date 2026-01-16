@@ -19,16 +19,23 @@ public class Deliver {
 
         RobotController rc = Rat.rc;
         int rawCheeseCount = rc.getRawCheese();
-        if (VisionManager.allyRatKingLocation.distanceSquaredTo(rc.getLocation()) <= GameConstants.SQUEAK_RADIUS_SQUARED) {
-            relayInfo();
-            if (rc.canTurn())
-                rc.turn(Rat.dirTo(VisionManager.allyRatKingLocation));
-            if (rc.canTransferCheese(VisionManager.allyRatKingLocation, rawCheeseCount)) {
-                rc.transferCheese(VisionManager.allyRatKingLocation, rawCheeseCount);
+        MapLocation kingLoc = VisionManager.allyRatKingLocation;
+
+        if (hasInfoToRelay()) {
+            if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.SQUEAK_RADIUS_SQUARED)) {
+                relayInfo();
             }
         }
+
+        if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED)) {
+            if (rc.canTurn())
+                rc.turn(Rat.dirTo(kingLoc));
+            if (rc.canTransferCheese(kingLoc, rawCheeseCount)) {
+                rc.transferCheese(kingLoc, rawCheeseCount);
+            }
+        }
+        
         MapLocation allyKingLoc = Global.readRatKingLoc(0);
-        rc.setIndicatorDot(allyKingLoc, 0, 0, 255);
         Nav.moveTo(allyKingLoc);
     }
 
@@ -39,10 +46,29 @@ public class Deliver {
             Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
     }
 
-    public static boolean check() throws GameActionException {
+    public static boolean hasInfoToRelay() throws GameActionException {
         return (
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT &&
-            Rat.distTo(VisionManager.allyRatKingLocation) <= 1.5f * Math.max(Rat.H, Rat.W) / 2
+            VisionManager.unknownCheeseMine != null || 
+            (Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()
+        );
+    }
+
+    public static boolean check() throws GameActionException {
+        return (         
+            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT 
+            || 
+            (
+                Rat.rc.getHealth() <= 50 && 
+                (
+                    Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT || 
+                    Rat.distTo(VisionManager.allyRatKingLocation) >= 1.5f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
+                )
+            ) 
+            ||
+            (
+                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
+                VisionManager.unknownCheeseMine != null
+            )
         );
     }
 }

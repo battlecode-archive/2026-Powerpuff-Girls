@@ -1,18 +1,61 @@
 package sprint2.Actions;
 
+import sprint2.Helpers.Nav;
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Helpers.Constants;
 import sprint2.Managers.VisionManager;
 
 // ASSUMES VISION MANAGER HAS BEEN UPDATED
 public class Cheese {
+    public static MapInfo lastSeenClosestCheeseInfo;
+
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
-        MapInfo closestCheeseInfo = VisionManager.closestCheese;
-        if (closestCheeseInfo != null) {
-            MapLocation closestCheeseLoc = closestCheeseInfo.getMapLocation();
-            if (rc.canPickUpCheese(closestCheeseLoc))
-                rc.pickUpCheese(closestCheeseLoc);
+
+        // END FUNCTION IF
+        if (!(
+            rc.getRawCheese() < Constants.CHEESE_RETREAT_LIMIT || 
+            VisionManager.closestEnemy == null
+        )) return;
+
+        boolean picked = false;
+        if (
+            VisionManager.closestCheese != null && 
+            rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation())
+        ) {
+            rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
+            picked = true;
+        }
+
+        if (picked) {
+            if (
+                lastSeenClosestCheeseInfo != null && 
+                lastSeenClosestCheeseInfo.getMapLocation() == VisionManager.closestCheese.getMapLocation()
+            ) {
+                lastSeenClosestCheeseInfo = null;
+            }
+        } else {
+            if (lastSeenClosestCheeseInfo == null) {
+                lastSeenClosestCheeseInfo = VisionManager.closestCheese;
+            } else {
+                MapLocation lastSeenLoc = lastSeenClosestCheeseInfo.getMapLocation();
+                if (!rc.canSenseLocation(lastSeenLoc)) {
+                    Direction dir = Rat.dirTo(lastSeenLoc);
+                    if (rc.canTurn(dir)) rc.turn(dir);
+                }
+                if (rc.canSenseLocation(lastSeenLoc)) {
+                    MapInfo sense = rc.senseMapInfo(lastSeenLoc);
+                    if (sense.getCheeseAmount() == 0) lastSeenClosestCheeseInfo = null;
+                }
+            }
+        }
+
+        if (lastSeenClosestCheeseInfo != null) {
+            Direction dir = Rat.dirTo(lastSeenClosestCheeseInfo.getMapLocation());
+            if (rc.canTurn(dir)) rc.turn(dir);
+            rc.setIndicatorDot(lastSeenClosestCheeseInfo.getMapLocation(), 255, 0, 255);
+            Nav.moveTo(lastSeenClosestCheeseInfo.getMapLocation());
         }
     }
 }

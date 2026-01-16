@@ -18,8 +18,8 @@ public class Global {
     public static final int OFFSET_SYMMETRY = OFFSET_SPAWN + MAX_SUMMONS * 2;                             // 40-41
     public static final int OFFSET_ALARM = OFFSET_SYMMETRY + 1;                                             // 42
     public static final int OFFSET_ENEMY_RAT_COORDS = OFFSET_ALARM + 1;                                     // 43
-    public static final int OFFSET_DEFENDER_COUNT = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;     // 44-45
-    public static final int OFFSET_NEW_KING_FLAG = OFFSET_DEFENDER_COUNT + 1;
+    public static final int OFFSET_GATHER_CHEESE_SCORE = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;     // 44-45
+    public static final int OFFSET_NEW_KING_FLAG = OFFSET_GATHER_CHEESE_SCORE + 1;
     public static final int OFFSET_KING_HEARTBEATS = OFFSET_NEW_KING_FLAG + 1;
     public static int[] globalArray = new int[64];
 
@@ -106,12 +106,12 @@ public class Global {
         return globalArray[OFFSET_ALARM];
     }
 
-    public static void writeDefenderCount(int count) throws GameActionException {
-        editPair(OFFSET_DEFENDER_COUNT, count, globalArray[OFFSET_DEFENDER_COUNT + 1]);
+    public static void writeGatherCheeseScore(int count) throws GameActionException {
+        editPair(OFFSET_GATHER_CHEESE_SCORE, count, globalArray[OFFSET_GATHER_CHEESE_SCORE + 1]);
     }
 
-    public static int readDefenderCount() throws GameActionException {
-        return globalArray[OFFSET_DEFENDER_COUNT];
+    public static int readGatherCheeseScore() throws GameActionException {
+        return globalArray[OFFSET_GATHER_CHEESE_SCORE];
     }
 
     public static void setBuildKingFlag(int flag) throws GameActionException {

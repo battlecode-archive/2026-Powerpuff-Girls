@@ -59,7 +59,8 @@ public class MovementManager {
         if (VisionManager.secondClosestEnemy != null)
             if (rc.canTurn())
                 rc.turn(rc.getLocation().directionTo(VisionManager.secondClosestEnemy.getLocation()));
-                    rc.move(bestDir);
+                    if (rc.canMove(bestDir))
+                        rc.move(bestDir);
         return true;
     }
 }

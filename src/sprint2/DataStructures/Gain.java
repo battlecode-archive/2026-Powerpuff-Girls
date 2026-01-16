@@ -1,7 +1,7 @@
 package sprint2.DataStructures;
 
 public class Gain {
-    public static final int CAPACITY = 45;
+    public static final int CAPACITY = 40;
 
     private static int[] values = new int[CAPACITY];
     private static int index = 0;

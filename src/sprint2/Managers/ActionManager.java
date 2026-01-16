@@ -75,8 +75,9 @@ public class ActionManager {
             int chance = RNG.rng.nextInt(1);
             if (
                 rc.canPlaceRatTrap(location.add(d)) && chance == 0 && (
+                    rc.getAllCheese() > 1700 ||
                     (rc.getCurrentRatCost() > 2 * 20) ||
-                    rc.getRawCheese() >= 30 && maxTrap <= Constants.MAX_TRAPS_PER_RAT
+                    (rc.getRawCheese() >= 30 && maxTrap <= Constants.MAX_TRAPS_PER_RAT)
                 )
             ) {
                 maxTrap ++;

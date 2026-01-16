@@ -208,7 +208,7 @@ public class BugNavigator {
             else score -= 5;
         }
         if (VisionManager.lastSeenClosestCat != null)
-            score += 2000 /(1 + Rat.distTo(VisionManager.lastSeenClosestCat.getLocation()));
+            score += Rat.distTo(VisionManager.lastSeenClosestCat.getLocation());
         return score;
         // if(tooCloseToEnemyTower(loc)){
         //     score -= 20;

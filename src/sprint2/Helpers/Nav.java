@@ -10,9 +10,11 @@ import sprint2.Managers.*;
 public class Nav {
     public static final int ROUNDS_STUCK_IN_FORD = 2;
     public static final int FORD_BYTECODE_REQ = 12000;
-    public static final int BUGNAV_ROUNDS = 5;
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
+
+    public static final int STARTING_BUGNAV_ROUNDS = 3;
+    public static final int BUGNAV_ROUNDS = 10;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -22,7 +24,7 @@ public class Nav {
     private static MapLocation prevLoc;
 
     private static boolean turnRight = true;
-    private static int bugnavRounds = BUGNAV_ROUNDS;    
+    private static int bugnavRounds = STARTING_BUGNAV_ROUNDS;    
 
     public static void moveTo(MapLocation target) throws GameActionException {
         //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
@@ -73,7 +75,7 @@ public class Nav {
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection;
             if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
-                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
+                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
             else
                 bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {
