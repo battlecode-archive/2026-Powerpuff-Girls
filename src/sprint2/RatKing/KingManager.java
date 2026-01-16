@@ -82,15 +82,16 @@ public class KingManager {
     }
 
     public static void spawn() throws GameActionException {
-        int dir = RNG.rng.nextInt(9);
-        while (directions[dir] == Direction.CENTER) {
-            dir = RNG.rng.nextInt(9);
+        MapLocation currentLocation = rc.getLocation();
+        for (Direction d : directions) {
+            if (d == Direction.CENTER) continue;
+            MapLocation spawnLocation = currentLocation.add(d).add(d);
+            if (rc.canBuildRat(spawnLocation)) {
+                rc.buildRat(spawnLocation);
+                return;
+            }
         }
-        Direction d = directions[dir];
-
-        if (rc.canBuildRat(rc.getLocation().add(d).add(d))) {
-            rc.buildRat(rc.getLocation().add(d).add(d));
-        }
+        System.out.println("Failed spawn. Should only be because no available squares around king");
     }
 
     public static void emergencyAction() throws GameActionException {
