@@ -14,9 +14,9 @@ public class Cheese {
         RobotController rc = Rat.rc;
 
         // END FUNCTION IF
-        if (!(
-            rc.getRawCheese() < Constants.CHEESE_RETREAT_LIMIT || 
-            VisionManager.closestEnemy == null
+        if ((
+            rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT || 
+            VisionManager.closestEnemy != null
         )) return;
 
         boolean picked = false;

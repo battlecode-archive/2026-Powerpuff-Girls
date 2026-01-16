@@ -143,6 +143,7 @@ public class BugNavigator {
     }
 
     public static void fuzzyMove(Direction dir) throws GameActionException {
+        if (dir == Direction.CENTER) return;
         for(Direction d: fuzzyDirs(dir)){
             Nav.simpleMove(d);
         }

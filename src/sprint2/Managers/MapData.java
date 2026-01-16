@@ -1,6 +1,7 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
+import battlecode.schema.TrapType;
 import sprint2.Rat;
 import sprint2.Utils.RNG;
 
@@ -23,33 +24,57 @@ public class MapData {
 
     public static void updateSymmmetry(MapInfo[] infos) {
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
-            if (symmetry == 1) {
-                for (MapInfo mapInfo: infos) {
-                    if (mapInfo.isWall()) {
-                        int x = mapInfo.getMapLocation().x;
-                        int y = mapInfo.getMapLocation().y;    
-                        mapInfos[Rat.W - 1 - x][y] = new MapInfo(
-                            new MapLocation(Rat.W - 1 - x, y), 
-                            false, true, false, 0, null, false
-                        );
-                    }
-                }
-            }
+        //     if (symmetry == 1) {
+        //         for (MapInfo mapInfo: infos) {
+        //             if (mapInfo.isWall()) {
+        //                 int x = mapInfo.getMapLocation().x;
+        //                 int y = mapInfo.getMapLocation().y;    
+        //                 mapInfos[Rat.W - 1 - x][y] = new MapInfo(
+        //                     new MapLocation(Rat.W - 1 - x, y), 
+        //                     false, true, false, 0, null, false
+        //                 );
+        //             }
+        //         }
+        //     } else if (symmetry == 2) {
+        //         for (MapInfo mapInfo: infos) {
+        //             if (mapInfo.isWall()) {
+        //                 int x = mapInfo.getMapLocation().x;
+        //                 int y = mapInfo.getMapLocation().y;    
+        //                 mapInfos[Rat.W - 1 - x][y] = new MapInfo(
+        //                     new MapLocation(x, Rat.H - 1 - y), 
+        //                     false, true, false, 0, null, false
+        //                 );
+        //             }
+        //         }
+        //     } else if (symmetry == 4) {
+        //         for (MapInfo mapInfo: infos) {
+        //             if (mapInfo.isWall()) {
+        //                 int x = mapInfo.getMapLocation().x;
+        //                 int y = mapInfo.getMapLocation().y;    
+        //                 mapInfos[Rat.W - 1 - x][Rat.H - 1 - y] = new MapInfo(
+        //                     new MapLocation(x, Rat.H - 1 - y), 
+        //                     false, true, false, 0, NONE, false
+        //                 );
+        //             }
+        //         }
+        //     }
         } else {
-            if ((symmetry & (1 << 0)) != 0) {
-                for (MapInfo mapInfo: infos) {
+            for (MapInfo mapInfo: infos) {
+                if (
+                    Rat.W % 2 == 1 && Rat.H % 2 == 1 && 
+                    mapInfo.getMapLocation().x == Rat.W / 2 &&
+                    mapInfo.getMapLocation().y == Rat.H / 2
+                ) continue;
+                if ((symmetry & (1 << 0)) != 0) {
                     int res = checkVerticalSymmetry(mapInfo);
                     if (res == 1) symmetry &= ~(1 << 0);
                 }
-            }
-            if ((symmetry & (1 << 1)) != 0) {
-                for (MapInfo mapInfo: infos) {
+                if ((symmetry & (1 << 1)) != 0) {
                     int res = checkHorizontalSymmetry(mapInfo);
                     if (res == 1) symmetry &= ~(1 << 1);
                 }
-            }
-            if ((symmetry & (1 << 2)) != 0) {
-                for (MapInfo mapInfo: infos) {
+
+                if ((symmetry & (1 << 2)) != 0) {
                     int res = checkRotationalSymmetry(mapInfo);
                     if (res == 1) symmetry &= ~(1 << 2);
                 }

@@ -20,12 +20,11 @@ import sprint2.Rats.RatKing;
 public class KingManager {
     private static RobotController rc;
     private static Direction[] directions;
-    private static Direction lastSeenCat;
 
     private static int[] heartbeats = new int[5];
     private static int[] livingKings;
 
-
+    public static int lastSeenEnemyRound = -100;
     public static int consecutiveHighAlarmRounds = 0;
     
     public static void init(RobotController robot) {
@@ -100,7 +99,7 @@ public class KingManager {
         fleeEnemy();
         if (VisionManager.enemies.length > 0) {
             consecutiveHighAlarmRounds++;
-
+            lastSeenEnemyRound = rc.getRoundNum();
             Global.writeAlarm(VisionManager.enemies.length);
 
             if (
@@ -167,76 +166,7 @@ public class KingManager {
         if (spawnTurn + 1 == rc.getRoundNum())
             Combine.turnOffNewRatKingFlag(idx);
         return true;
-    }
-
-    public static boolean moveToCheeseCondition() throws GameActionException {
-        return (
-            VisionManager.enemies.length == 0 && 
-            RNG.rng.nextInt(100) < Constants.RAT_KING_MOVE_SCORE &&
-            RatKing.turnsSinceLastCat >= Constants.ROUNDS_AFTER_CAT &&
-            rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD
-        );
-    }
-
-    public static void moveToCheese() throws GameActionException {
-        MapLocation[] cheeseMines = Global.readCheeseMineLocations();
-        MapLocation target;
-
-        if (cheeseMines.length > 0) {
-            int bestX = 0; int bestY = 0;
-            int count = 0;
-            for (MapLocation mineLoc: cheeseMines) {
-                count++;
-                bestX += mineLoc.x; bestY += mineLoc.y;
-                for (MapLocation refLoc: MapData.possibleReflections(mineLoc)) {
-                    if (refLoc != null) {
-                        count++;
-                        bestX += refLoc.x; bestY += refLoc.y;
-                    }
-                }
-            }
-            target = new MapLocation(bestX / count, bestY / count);
-        } else {
-            target = new MapLocation(Rat.W / 2, Rat.H / 2);
-        }
-
-        BugNavigator.fuzzyMove(target);
-    }
-
-    public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
-        if (!rc.isActionReady()) return;
-        if (enemyLoc == null) return;
-
-        Direction toEnemy = rc.getLocation().directionTo(enemyLoc);
-        MapLocation blockLoc = rc.getLocation().add(toEnemy).add(toEnemy);
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
-
-        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateLeft());
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
-
-        blockLoc = rc.getLocation().add(toEnemy).add(toEnemy.rotateRight());
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
-    }
-
-    public static void removeSurroundingDirt() throws GameActionException {
-        if (rc.isActionReady()) {
-            for (MapInfo mapInfo: VisionManager.mapInfos) {
-                if (mapInfo.isDirt()) {
-                    if (rc.canRemoveDirt(mapInfo.getMapLocation()))
-                        rc.removeDirt(mapInfo.getMapLocation());
-                }
-            }
-        }
-    }
+    }    
 
     public static int calculateGatherCheeseScore() throws GameActionException {
         if(VisionManager.globalCheeseMines.length == 0) return 0;

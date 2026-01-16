@@ -8,6 +8,8 @@ import sprint2.Helpers.Constants;
 import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.VisionManager;
+import sprint2.RatKing.CheeseMove;
+import sprint2.RatKing.Dirt;
 import sprint2.RatKing.KingManager;
 import sprint2.Utils.Calc;
 import sprint2.Utils.RNG;
@@ -29,6 +31,7 @@ public class RatKing extends Rat {
     public static final int LOW_CHEESE_THRESHOLD = 400;
     public static final int HIGH_CHEESE_THRESHOLD = 1800;
 
+    public static int lastSeenEnemyRound = -100;
     public static int prevCheeseAmountExcludingRatCost = 2500;
 
     Message[] messages;
@@ -76,7 +79,7 @@ public class RatKing extends Rat {
         if (VisionManager.cats.length > 0 || turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT) {
             KingManager.fleeCat();
             if (VisionManager.closestCat != null)
-                KingManager.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
+                Dirt.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
             // VisionManager.update();
         }
 
@@ -84,14 +87,13 @@ public class RatKing extends Rat {
             KingManager.spawn();
         }
 
-        if (KingManager.moveToCheeseCondition())
-            KingManager.moveToCheese();
+        CheeseMove.run();
 
         if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
-        KingManager.removeSurroundingDirt();
+        Dirt.removeSurroundingDirt();
     }
 
     public void end() throws GameActionException {
