@@ -52,6 +52,6 @@ public class CheeseMove {
             target = new MapLocation(Rat.W / 2, Rat.H / 2);
         }
 
-        BugNavigator.fuzzyMove(target);
+        KingManager.fuzzyMove(target);
     }   
 }
