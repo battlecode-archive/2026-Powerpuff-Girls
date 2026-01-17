@@ -17,9 +17,12 @@ public class Explore {
         return explore3Target;
     }
 
-    public static void assignExplore(MapLocation away) throws GameActionException {
-        if (away != null)
-            assignExplore3Dir(Rat.dirTo(away).opposite());
+    public static void assignExplore(MapLocation loc, boolean towards) throws GameActionException {
+        if (loc != null)
+            if (towards)
+                assignExplore3Dir(Rat.dirTo(loc));
+            else
+                assignExplore3Dir(Rat.dirTo(loc).opposite());
         else 
             if (RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE) {
                 MapLocation ref = MapData.priorityReflection(Global.readSpawn());

@@ -36,7 +36,7 @@ public class Target {
             targetLocation = Mine.getTargetCheeseMine();
             exploring = false;
         } else {
-            Explore.assignExplore(null);
+            Explore.assignExplore(null, false);
             targetLocation = Explore.getExploreTarget();
             exploring = true;
         }
@@ -51,10 +51,17 @@ public class Target {
     }
 
     public static void setAwayCatLocation(MapLocation cat) throws GameActionException {
-        Explore.assignExplore(cat);
+        Explore.assignExplore(cat, false);
         targetLocation = Explore.getExploreTarget();
         exploring = true;
         targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 3;
+    }
+
+    public static void setAllyKingLocation(int rounds) throws GameActionException {
+        Explore.assignExplore(VisionManager.allyRatKingLocation, true);
+        targetLocation = Explore.getExploreTarget();
+        exploring = true;
+        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + rounds;
     }
 
     private static int expiredRounds() {

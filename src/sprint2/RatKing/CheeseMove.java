@@ -24,7 +24,6 @@ public class CheeseMove {
             VisionManager.enemies.length == 0 && 
             RNG.rng.nextInt(100) < Constants.RAT_KING_MOVE_SCORE &&
             RatKing.turnsSinceLastCat >= Constants.ROUNDS_AFTER_CAT &&
-            Rat.rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD &&
             Rat.rc.getRoundNum() - KingManager.lastSeenEnemyRound > Constants.ROUNDS_AFTER_ENEMY &&
             Rat.distTo(new MapLocation(Rat.W / 2, Rat.H / 2)) >= Constants.SAFE_DISTANCE_SQUARED_FROM_CENTER &&
             Gain.getAverage() < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD

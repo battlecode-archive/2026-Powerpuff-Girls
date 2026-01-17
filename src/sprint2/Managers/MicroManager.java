@@ -1,6 +1,7 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
+import scala.concurrent.impl.FutureConvertersImpl.P;
 import sprint2.Rat;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Micro;
@@ -89,13 +90,17 @@ public class MicroManager {
         }
 
         Micro.basicAttack(closestEnemy);
+        boolean firstIsGone = false;
+        if (rc.canSenseLocation(closestEnemyLoc) && rc.senseRobotAtLocation(closestEnemyLoc) == null)
+            firstIsGone = true;
+        if (firstIsGone && secondClosestEnemy != null) Micro.turn(secondClosestEnemy);
 
         if (
             rc.getCarrying() != null && 
             roundsCarried == 0 && 
             Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING
         ) {
-            Target.setAwayCatLocation(closestEnemyLoc);
+            Target.setAllyKingLocation(3);
         }
     }
 

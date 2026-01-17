@@ -106,7 +106,7 @@ public class KingManager {
 
             if (
                 (
-                    rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD &&
+                    rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD &&
                     (consecutiveHighAlarmRounds <= 3)
                 ) ||
                 (VisionManager.enemies.length >= VisionManager.allies.length * 0.5f)

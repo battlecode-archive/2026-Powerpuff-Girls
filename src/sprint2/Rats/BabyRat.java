@@ -20,7 +20,7 @@ public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
         Global.update();
-        Explore.assignExplore(null);
+        Explore.assignExplore(null, false);
     }
 
     public void start() throws GameActionException {

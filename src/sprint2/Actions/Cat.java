@@ -48,7 +48,7 @@ public class Cat {
     }
 
     public static boolean fearless() {
-        return true;
+        return false;
     }
 
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {

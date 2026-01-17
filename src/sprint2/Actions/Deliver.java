@@ -7,6 +7,7 @@ import sprint2.Rat;
 import sprint2.Helpers.Comms;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Nav;
+import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
 import sprint2.Rat;
 
@@ -16,6 +17,11 @@ public class Deliver {
         if (VisionManager.unknownCheeseMine != null) {
             Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
         }
+
+        if (lowAndFar()) {
+            Target.setAllyKingLocation(100);
+        }
+
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
         transmit(kingLoc);
@@ -28,10 +34,7 @@ public class Deliver {
             || 
             (
                 Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
-                (
-                    Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT || 
-                    Rat.distTo(VisionManager.allyRatKingLocation) >= 1.5f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
-                )
+                lowAndFar()
             ) 
             ||
             (
@@ -68,6 +71,13 @@ public class Deliver {
             Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
             // System.out.println("CHEESE MINE");
         }
+    }
+
+    public static boolean lowAndFar() throws GameActionException {
+        return (
+            Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT || 
+            Rat.distTo(VisionManager.allyRatKingLocation) >= 1.5f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
+        );
     }
 
     public static boolean hasInfoToRelay() throws GameActionException {
