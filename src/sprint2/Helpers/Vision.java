@@ -128,5 +128,36 @@ public class Vision {
         }
         return false;
     }
+    public static MapInfo getClosestWall(MapLocation loc, MapInfo[] mapInfos) throws GameActionException {
+        MapInfo block = null;
+        for (MapInfo info : mapInfos) {
+            if (block == null && (info.isDirt() || info.isWall()))
+                block = info;
+            else if ((info.isDirt() || info.isWall()) && loc.distanceSquaredTo(info.getMapLocation()) < loc.distanceSquaredTo(block.getMapLocation()))
+                block = info;
+        }
+        return block;
+    }
+    public static MapInfo getClosestWallAllDirections(MapLocation loc, MapInfo[][] map, int mapWidth, int mapHeight) throws GameActionException {
+        MapInfo block = null;
+        int xLowEdge = Math.max(loc.x - 4, 0);
+        int xHighEdge = Math.min(loc.x + 5, mapWidth);
+        int yLowEdge = Math.max(loc.y - 4, 0);
+        int yHighEdge = Math.min(loc.y + 5, mapHeight);
+        for (int i = xLowEdge; i < xHighEdge; i ++) {
+            for (int j = yLowEdge; j < yHighEdge; j ++) {
+                MapInfo info = map[i][j];
+                if (info == null)
+                    continue;
+                if (block == null && (info.isDirt() || info.isWall()))
+                    block = info;
+                else if (block != null && (info.isDirt() || info.isWall()) && 
+                            loc.distanceSquaredTo(block.getMapLocation()) > loc.distanceSquaredTo(info.getMapLocation())) {
+                    block = info;
+                }
+            }
+        }
+        return block;
+    }
 }
 
