@@ -48,6 +48,7 @@ public class Constants {
 
     public static final int MIN_CHEESE_GATHER_SCORE = 50;
     public static final int MAX_CHEESE_GATHER_SCORE = 90;
+    public static final int NEUTRAL_CHEESE_GAIN_THERSHOLD = 2;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
     public static final int BAD_CHEESE_GAIN_THRESHOLD = -4;
 

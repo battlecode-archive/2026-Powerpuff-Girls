@@ -3,6 +3,7 @@ package sprint2.RatKing;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import sprint2.Rat;
+import sprint2.DataStructures.Gain;
 import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Managers.Global;
@@ -25,7 +26,8 @@ public class CheeseMove {
             RatKing.turnsSinceLastCat >= Constants.ROUNDS_AFTER_CAT &&
             Rat.rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD &&
             Rat.rc.getRoundNum() - KingManager.lastSeenEnemyRound > Constants.ROUNDS_AFTER_ENEMY &&
-            Rat.distTo(new MapLocation(Rat.W / 2, Rat.H / 2)) >= Constants.SAFE_DISTANCE_SQUARED_FROM_CENTER
+            Rat.distTo(new MapLocation(Rat.W / 2, Rat.H / 2)) >= Constants.SAFE_DISTANCE_SQUARED_FROM_CENTER &&
+            Gain.getAverage() < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD
         );
     }
 

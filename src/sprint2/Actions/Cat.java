@@ -18,7 +18,7 @@ public class Cat {
         Direction catDir = Rat.dirTo(catLoc);
 
         if (fearless() && rc.getRawCheese() == 0) {
-            Nav.moveTo(catLoc);
+            Nav.simpleMove(catDir);
         } else {
             Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
             if (rc.canTurn() && catDir != Direction.CENTER) rc.turn(catDir.opposite());
@@ -48,7 +48,7 @@ public class Cat {
     }
 
     public static boolean fearless() {
-        return false;
+        return true;
     }
 
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
