@@ -6,6 +6,7 @@ import sprint2.Rat;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Micro;
 import sprint2.Helpers.Target;
+import sprint2.Helpers.Vision;
 
 public class MicroManager {
     public static int roundsCarried = 0;
@@ -135,6 +136,9 @@ public class MicroManager {
         }
         if (VisionManager.closestEnemy != null) {
             Micro.nearAdjustAndThrow(VisionManager.closestEnemy.getLocation());
+        }
+        if (Vision.getClosestWall(Rat.rc.getLocation(), VisionManager.mapInfos) != null && roundsCarried > 5) {
+            Micro.throwAtWall();
         }
         Direction currDir = rc.getDirection();
         MapLocation newLoc = rc.getLocation().add(currDir);

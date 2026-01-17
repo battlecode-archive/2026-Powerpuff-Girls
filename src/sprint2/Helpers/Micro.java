@@ -2,6 +2,7 @@ package sprint2.Helpers;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 import sprint2.Utils.Calc;
 
@@ -159,6 +160,7 @@ public class Micro {
 
     // PROOF OF CONCEPT FOR NOW, FULL IMPLEMENTATION LATER
     public static void nearAdjustAndThrow(MapLocation enemyLoc) throws GameActionException {
+
         RobotController rc = Rat.rc;
         if (!rc.isActionReady()) return;
 
@@ -169,8 +171,17 @@ public class Micro {
         int y = rc.getLocation().y;
         int diffX = enemyLoc.x - x;
         int diffY = enemyLoc.y - y;
-                
-        if (squaresAway <= 2) {
+        System.out.println(squaresAway);
+        if (squaresAway == 1) {
+            if (rc.canMove(rc.getLocation().directionTo(enemyLoc).opposite()))
+                rc.move(rc.getLocation().directionTo(enemyLoc).opposite());
+            if (rc.canTurn())
+                rc.turn(rc.getLocation().directionTo(enemyLoc));
+            if (rc.canThrowRat())
+                rc.throwRat();
+            return;
+        }
+        if (squaresAway == 2) {
             if (diffX == 0 || diffY == 0 || diffX == diffY) {
                 if (rc.getDirection() == toEnemy || rc.canTurn())
                     rc.turn(toEnemy);
@@ -178,6 +189,37 @@ public class Micro {
                 
                 if (rc.canThrowRat())
                     rc.throwRat();
+                return;
+            }
+            else {
+                // if need to move left or right
+                if (x != enemyLoc.x) {
+                    if (rc.canMove(Direction.WEST)) {
+                        rc.move(Direction.WEST);
+                    }
+                    else if (rc.canMove(Direction.EAST)) {
+                        rc.move(Direction.EAST);
+                    }
+                    if (rc.canTurn()) {
+                        rc.turn(rc.getLocation().directionTo(enemyLoc));
+                    }
+                    if (rc.canThrowRat())
+                        rc.throwRat();
+                }
+                // if need to move up or down
+                else if (y != enemyLoc.y) {
+                    if (rc.canMove(Direction.NORTH)) {
+                        rc.move(Direction.NORTH);
+                    }
+                    else if (rc.canMove(Direction.SOUTH)) {
+                        rc.move(Direction.SOUTH);
+                    }
+                    if (rc.canTurn()) {
+                        rc.turn(rc.getLocation().directionTo(enemyLoc));
+                    }
+                    if (rc.canThrowRat())
+                        rc.throwRat();
+                }
                 return;
             }
         }
@@ -197,7 +239,24 @@ public class Micro {
             }
         }
     }
-
+    public static void throwAtWall() throws GameActionException {
+        MapInfo wall = Vision.getClosestWallAllDirections(Rat.rc.getLocation(), MapData.mapInfos, Rat.rc.getMapWidth(), Rat.rc.getMapHeight());
+        if (wall != null) {
+            Direction d = Rat.rc.getLocation().directionTo(wall.getMapLocation());
+            if (Rat.rc.canTurn()) {
+                Rat.rc.turn(d);
+            }
+            if (Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation()) < 3 && Rat.rc.canMove(d.opposite())) {
+                Rat.rc.move(Rat.rc.getDirection().opposite());
+            }
+            else if (Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation()) > 3 && Rat.rc.canMove(d)) {
+                Rat.rc.move(d);
+            }
+            if (Rat.rc.canThrowRat()) {
+                Rat.rc.throwRat();
+            }
+        }
+    }
     // Return Direction.CENTER for out of vision
     // Return null for no options
     public static Direction escapeEnemyVisionDirection(RobotInfo enemy) throws GameActionException {

@@ -62,6 +62,11 @@ public class KingManager {
             KingManager.tryKing(idx, location, spawnTurn);
     }
 
+    public static void fuzzyMove(MapLocation dest) throws GameActionException {
+        if (validateNextSquare(dest)) {
+            BugNavigator.fuzzyMove(dest);
+        }
+    }
 
     public static void fleeCat() throws GameActionException {
         if (!rc.isMovementReady()) return;
@@ -188,6 +193,33 @@ public class KingManager {
             Constants.MAX_CHEESE_GATHER_SCORE,
             Constants.MIN_CHEESE_GATHER_SCORE
         );
+    }
+
+    public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {
+        MapLocation currentLoc = rc.getLocation();
+        Direction dirToTarget = currentLoc.directionTo(targetLocation);
+        if (dirToTarget == Direction.CENTER) return true;
+        MapLocation nextLoc = currentLoc.add(dirToTarget);
+        return (!isNextToWall(nextLoc));
+    }
+
+    public static boolean isNextToWall(MapLocation location) throws GameActionException {
+
+        int[][] ringAround = {
+                {-1, -2}, {0, -2}, {1, -2},
+        {-2, -1},                         {2, -1},
+        {-2,  0},                         {2,  0},
+        {-2,  1},                         {2,  1},
+                {-1,  2}, {0,  2}, {1,  2}
+        };
+
+        for (int[] delta : ringAround) {
+            MapLocation adj = location.translate(delta[0], delta[1]);
+            // if (!rc.onTheMap(adj)) return true; // consider off map a wall
+            if (!rc.sensePassability(adj)) return true;
+        }
+
+        return false;
     }
 
     public static void trySmiteRat() throws GameActionException {
