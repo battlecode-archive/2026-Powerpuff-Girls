@@ -97,6 +97,14 @@ public class Micro {
         if (Rat.rc.canAttack(enemy.getLocation(), 4))
             Rat.rc.attack(enemy.getLocation(), 4);
     }
+    public static void attackKing(RobotInfo enemy) throws GameActionException {
+        Direction d = enemy.getLocation().directionTo(Rat.rc.getLocation());
+        MapLocation adjKing = enemy.getLocation().add(d);
+        if (Rat.rc.canAttack(adjKing, 10)) 
+            Rat.rc.attack(adjKing, 10);
+        else if (Rat.rc.canAttack(adjKing))
+            Rat.rc.attack(adjKing);
+    }
 
     public static boolean directMoveToEnemy(RobotInfo enemy, Direction d) throws GameActionException {
         RobotController rc = Rat.rc;

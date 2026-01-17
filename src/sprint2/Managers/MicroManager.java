@@ -54,7 +54,10 @@ public class MicroManager {
         if (adjSquares == 2) {
             Micro.carry(closestEnemy);
             if (rc.getCarrying() != null) return;
-
+            if (closestEnemy.getType() == UnitType.RAT_KING) {
+                Micro.attackKing(closestEnemy);
+                return;
+            }
             Micro.moveToEnemy(closestEnemy, d);
 
             // Enemy is looking at us
