@@ -21,7 +21,8 @@ public class Cat {
             Nav.moveTo(catLoc);
         } else {
             Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-            if (rc.canTurn()) rc.turn(Rat.dirTo(VisionManager.closestCat.getLocation()).opposite());
+            if (rc.canTurn() && catDir != Direction.CENTER) rc.turn(catDir.opposite());
+            else if (rc.canTurn()) rc.turn(rc.getDirection().opposite());
         }
 
         if (rc.isActionReady()) {
@@ -47,7 +48,7 @@ public class Cat {
     }
 
     public static boolean fearless() {
-        return Gain.getAverage() > Constants.GOOD_CHEESE_GAIN_THRESHOLD - 3;
+        return false;
     }
 
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
