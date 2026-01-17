@@ -13,6 +13,7 @@ public class Target {
     public static int targetSetRound;
 
     public static boolean exploring = false;
+    public static boolean runningFromCat = false;
 
     public static final float MAP_LENGTH_MULTIPLIER = 2f;
 
@@ -29,6 +30,7 @@ public class Target {
     }
 
     private static void setTargetLocation() throws GameActionException {
+        runningFromCat = false;
         int chance = gatherCheeseScore();
         // if (exploring) chance = Math.max(0, chance - 30);
         if (RNG.rng.nextInt(100) < chance) {
@@ -54,7 +56,8 @@ public class Target {
         Explore.assignExplore(cat, false);
         targetLocation = Explore.getExploreTarget();
         exploring = true;
-        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 3;
+        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + Constants.ROUNDS_RUN_FROM_CAT;
+        runningFromCat = true;
     }
 
     public static void setAllyKingLocation(int rounds) throws GameActionException {
@@ -66,5 +69,9 @@ public class Target {
 
     private static int expiredRounds() {
         return (int) ((float)(Rat.W + Rat.H) / 2 * MAP_LENGTH_MULTIPLIER);
+    }
+
+    public static boolean isRunningFromCat() throws GameActionException {
+        return runningFromCat;
     }
 }

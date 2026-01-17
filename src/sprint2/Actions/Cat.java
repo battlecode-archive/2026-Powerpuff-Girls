@@ -4,7 +4,6 @@ import sprint2.Helpers.Constants;
 
 import battlecode.common.*;
 import sprint2.Rat;
-import sprint2.DataStructures.Gain;
 import sprint2.Managers.VisionManager;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
@@ -12,18 +11,38 @@ import sprint2.Helpers.Target;
 public class Cat {
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
+
+        Direction oppAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation).opposite();
+        if (
+            (
+                VisionManager.enemies.length > VisionManager.allies.length + 2
+            )
+            ||
+            (
+                Target.isRunningFromCat() && 
+                (
+                    oppAllyKing == Rat.dirTo(Target.targetLocation) ||
+                    oppAllyKing.rotateLeft() == Rat.dirTo(Target.targetLocation) ||
+                    oppAllyKing.rotateRight() == Rat.dirTo(Target.targetLocation)
+                ) &&
+                rc.getRawCheese() == 0 &&
+                (
+                    VisionManager.enemies.length >= VisionManager.allies.length ||
+                    VisionManager.allies.length <= 1
+                ) && (
+                    rc.getCarrying() == null
+                )
+            )
+        ) {
+            System.out.println("LMAO");
+            Nav.moveTo(Target.getTargetLocation());
+            rc.squeak(41111);
+        }
+
         if (VisionManager.cats.length == 0) return;
 
         MapLocation catLoc = VisionManager.closestCat.getLocation();
         Direction catDir = Rat.dirTo(catLoc);
-
-        if (fearless() && rc.getRawCheese() == 0) {
-            Nav.simpleMove(catDir);
-        } else {
-            Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-            if (rc.canTurn() && catDir != Direction.CENTER) rc.turn(catDir.opposite());
-            else if (rc.canTurn()) rc.turn(rc.getDirection().opposite());
-        }
 
         if (rc.isActionReady()) {
             if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
@@ -42,37 +61,24 @@ public class Cat {
             int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
             if (rc.canAttack(catLoc, excess))
                 rc.attack(catLoc, excess);
+            if (rc.canAttack(catLoc.add(Direction.NORTH), excess))
+                rc.attack(catLoc.add(Direction.NORTH), excess);
+            if (rc.canAttack(catLoc.add(Direction.EAST), excess))
+                rc.attack(catLoc.add(Direction.EAST), excess);
+            if (rc.canAttack(catLoc.add(Direction.NORTHEAST), excess))
+                rc.attack(catLoc.add(Direction.NORTHEAST), excess);
         }
 
-
+        if (fearless() && rc.getRawCheese() == 0) {
+            Nav.simpleMove(catDir);
+        } else {
+            Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+            if (rc.canTurn() && catDir != Direction.CENTER) rc.turn(catDir.opposite());
+            else if (rc.canTurn()) rc.turn(rc.getDirection().opposite());
+        }
     }
 
     public static boolean fearless() {
-        return false;
-    }
-
-    public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {
-        RobotController rc = Rat.rc;
-        if (!rc.isActionReady()) return;
-        if (enemyLoc == null) return;
-
-        Direction toEnemy = rc.getLocation().directionTo(enemyLoc);
-        MapLocation blockLoc = rc.getLocation().add(toEnemy);
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
-
-        blockLoc = rc.getLocation().add(toEnemy.rotateLeft());
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
-
-        blockLoc = rc.getLocation().add(toEnemy.rotateRight());
-        if (rc.canPlaceDirt(blockLoc)) {
-            rc.placeDirt(blockLoc);
-            return;
-        }
+        return Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD;
     }
 }
