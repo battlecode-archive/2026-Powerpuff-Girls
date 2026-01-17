@@ -8,16 +8,13 @@ import sprint2.Managers.VisionManager;
 
 // ASSUMES VISION MANAGER HAS BEEN UPDATED
 public class Cheese {
+    public static int roundsOnCheese = 0;
+    public static MapLocation stuckCheeseLoc;
+
     public static MapInfo lastSeenClosestCheeseInfo;
 
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
-
-        // END FUNCTION IF
-        if ((
-            rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT || 
-            VisionManager.closestEnemy != null
-        )) return;
 
         boolean picked = false;
         if (
@@ -52,11 +49,36 @@ public class Cheese {
         }
 
         if (lastSeenClosestCheeseInfo != null) {
+            if (stuckCheeseLoc == null) {
+                stuckCheeseLoc = lastSeenClosestCheeseInfo.getMapLocation();
+                roundsOnCheese = 0;
+            } else {
+                if (stuckCheeseLoc.equals(lastSeenClosestCheeseInfo.getMapLocation())) {
+                    roundsOnCheese++;
+                } else {
+                    roundsOnCheese = 0;
+                    stuckCheeseLoc = lastSeenClosestCheeseInfo.getMapLocation();
+                }
+            }
+        } else {
+            roundsOnCheese = 0;
+        }
+
+        if (lastSeenClosestCheeseInfo != null) {
             Direction dir = Rat.dirTo(lastSeenClosestCheeseInfo.getMapLocation());
             if (rc.canTurn(dir)) rc.turn(dir);
             rc.setIndicatorDot(lastSeenClosestCheeseInfo.getMapLocation(), 255, 0, 255);
             Nav.moveTo(lastSeenClosestCheeseInfo.getMapLocation());
         }
+    }
+
+    public static boolean check() throws GameActionException {
+        return !(
+            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT || 
+            VisionManager.closestEnemy != null ||
+            roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE ||
+            VisionManager.closestCheese == null
+        );
     }
 
     public static void afterPick() throws GameActionException {

@@ -5,18 +5,16 @@ import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
-import sprint2.Actions.Fight;
-import sprint2.Actions.Squeak;
-import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
+import sprint2.Helpers.Micro;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
 import sprint2.Managers.VisionManager;
-import sprint2.Utils.Calc;
 import battlecode.common.*;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
+import sprint2.Managers.MicroManager;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -34,31 +32,31 @@ public class BabyRat extends Rat {
         int idx = Global.readBuildKingFlag();
         Combine.buildRatKing(idx);
 
-        // Squeak.runSqueakEnemyKing();
-        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
-                rc.getCarrying() != null) {
-            
-            if (VisionManager.enemies.length != 0 && VisionManager.closestEnemy.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED ||
-                rc.getCarrying() != null) {
-                Fight.runDefensive();
-            }
-            else {
-                Nav.moveTo(rkLoc);
-            }
+        // if (VisionManager.closestEnemy != null) {
+        //     rc.setIndicatorDot(VisionManager.closestEnemy.getLocation(), 255, 255, 0);
+        //     Direction d = Micro.escapeEnemyVisionDirection(VisionManager.closestEnemy);
+        //     if (d != null) {
+        //         MapLocation newloc = Rat.rc.getLocation().add(d);
+        //         rc.setIndicatorDot(newloc, 122, 122, 122);
+        //     }
+        // } 
 
+        // Squeak.runSqueakEnemyKing();
+        MicroManager.fight();
+
+        if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
+            Nav.moveTo(rkLoc);
+            Cheese.afterPick();
             Deliver.transmit(rkLoc);
         }
         else {
-            if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) <= 9) || rc.getCarrying() != null)
-                Fight.runRetreat();
+            Cat.run();
 
-            Cheese.run();
-
-            if (Deliver.check()) {
+            if (Cheese.check())
+                Cheese.run();
+            else if (Deliver.check()) {
                 Deliver.run();           
-            }
-            else {
-                Cat.run();
+            } else {
                 MapLocation targetLoc = Target.getTargetLocation();
                 // if (VisionManager.learnedEnemyKingLocation != null)
                 //     targetLoc = VisionManager.learnedEnemyKingLocation;

@@ -62,11 +62,11 @@ public class Deliver {
     public static void relayInfo() throws GameActionException {
         if ((Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()) {
             Comms.squeakSymmetry(MapData.symmetry);
-            System.out.println("SYMMETRY");
+            // System.out.println("SYMMETRY");
         }
         if (VisionManager.unknownCheeseMine != null) {
             Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
-            System.out.println("CHEESE MINE");
+            // System.out.println("CHEESE MINE");
         }
     }
 

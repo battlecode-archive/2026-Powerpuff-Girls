@@ -1,5 +1,7 @@
 package sprint2.Helpers;
 
+import com.fasterxml.jackson.core.io.ContentReference;
+
 import battlecode.common.Direction;
 
 public class Constants {
@@ -15,11 +17,17 @@ public class Constants {
         Direction.NORTHWEST
     };
 
+    // 0 -> CENTER
+    // 1 -> WEST
+    // 2 -> NORTHWEST
+    // 3 -> NORTH...
+
     public static final int INF = 9999;
     public static final int HEALTH_PLAY_AGGRESSIVE = 40;
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
     public static final int BYTECODE_REQ_SYMMETRY = 4000;
     public static final int EMERGENCY_RADIUS_SQUARED = 13;
+    public static final int EMERGENCY_RADIUS_SQUARED_WITH_PADDING = 20;
 
     // Backing out depending how much cheese
     public static final int CHEESE_RETREAT_LIMIT = 40;
@@ -47,16 +55,19 @@ public class Constants {
     // public static final int STARVING_CHEESE_SCORE_DEDUCTION = 25;
     // public static final int STARVING_ROUNDS_FOR_DEDUCTION = 30;
 
+    public static final int ROUNDS_STUCK_ON_CHEESE = 10;
     public static final int EXPLORE_SYMMETRY_SCORE = 30;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
-
     public static final int RETREAT_HEALTH = 50;
-
 
     // RAT KING
     public static final int ROUNDS_AFTER_CAT = 20;
     public static final int ROUNDS_AFTER_ENEMY = 8;
     public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 64;
+
+
+    // GAME CONSTANTS
+    public static final int TRAP_DAMAGE = 50;
 }

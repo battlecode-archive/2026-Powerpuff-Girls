@@ -6,17 +6,14 @@ import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 
 public class BugNavigator {
-
     private static int MAX_STACK_SIZE = 100;
     private static Direction[] bugStack = new Direction[MAX_STACK_SIZE];
     private static int bugStackIndex = 0;
     private static MapLocation lastTargetLocation = null;
     private static MapLocation lastLocation;
     private static MapLocation currentLocation;
-    private static int stuckTurns = 0;
-    private static boolean jiggleRight = false;
 
-    public static boolean turnRight = true; // BugNav alternate
+    public static boolean turnRight; // BugNav alternate
     public static boolean lookRight = true; // Rat direction
 
     public static void moveTo(MapLocation loc) throws GameActionException {
@@ -101,7 +98,7 @@ public class BugNavigator {
             bugStackIndex++;
         }
         // add subsequent directions if cant move towards the target
-        if(turnRight) {
+        if (turnRight) {
             Direction dir = bugStack[bugStackIndex - 1].rotateRight();
             for (int i = 0; i < 8; i++) {
                 if (!rc.canMove(dir) || tooCloseToEnemyTower(rc.getLocation().add(dir))) {
@@ -197,7 +194,8 @@ public class BugNavigator {
         //         }
         //     }
         // }
-        return !Nav.valid(loc);
+        // return !Nav.valid(loc);
+        return false;
     }
 
     public static int tileScore(MapLocation loc, boolean ignoreEmpty) throws GameActionException{

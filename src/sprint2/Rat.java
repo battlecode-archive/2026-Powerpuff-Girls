@@ -2,10 +2,8 @@ package sprint2;
 
 import battlecode.common.*;
 import sprint2.Helpers.*;
-import sprint2.Managers.ActionManager;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
-import sprint2.Managers.MovementManager;
 import sprint2.Managers.VisionManager;
 import sprint2.RatKing.KingManager;
 import sprint2.Helpers.Vision;
@@ -42,9 +40,10 @@ abstract public class Rat {
 
         // MANAGER INITIALIZATION
         VisionManager.init(robot);
-        ActionManager.init(robot);
-        MovementManager.init(robot);
         KingManager.init(robot);
+
+        // NAV INITIALIZATION
+        BugNavigator.turnRight = rc.getRoundNum() % 2 == 0;
     }
 
     // ==========================================================================

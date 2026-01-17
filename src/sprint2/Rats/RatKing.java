@@ -5,6 +5,7 @@ import sprint2.DataStructures.Gain;
 import battlecode.common.*;
 import sprint2.Helpers.Comms;
 import sprint2.Helpers.Constants;
+import sprint2.Helpers.Micro;
 import sprint2.Helpers.Vision;
 import sprint2.Managers.Global;
 import sprint2.Managers.VisionManager;
@@ -63,12 +64,6 @@ public class RatKing extends Rat {
 
     boolean callOnce = false;
     public void turn() throws GameActionException {
-        String x= "";
-        for (MapLocation ml: Global.readCheeseMineLocations()) {
-            x += ml + " ";
-        }
-        System.out.println(x);
-
         Global.writeAlarm(0);
         Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);

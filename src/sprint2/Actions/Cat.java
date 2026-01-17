@@ -4,8 +4,8 @@ import sprint2.Helpers.Constants;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.DataStructures.Gain;
 import sprint2.Managers.VisionManager;
-import sprint2.RatKing.KingManager;
 import sprint2.Helpers.Nav;
 import sprint2.Helpers.Target;
 
@@ -17,7 +17,12 @@ public class Cat {
         MapLocation catLoc = VisionManager.closestCat.getLocation();
         Direction catDir = Rat.dirTo(catLoc);
 
-        Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+        if (fearless() && rc.getRawCheese() == 0) {
+            Nav.moveTo(catLoc);
+        } else {
+            Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+            if (rc.canTurn()) rc.turn(Rat.dirTo(VisionManager.closestCat.getLocation()).opposite());
+        }
 
         if (rc.isActionReady()) {
             if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
@@ -36,21 +41,13 @@ public class Cat {
             int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
             if (rc.canAttack(catLoc, excess))
                 rc.attack(catLoc, excess);
-
-            // if (fearless() && rc.getRawCheese() == 0 && rc.isActionReady()) {
-            //     MapLocation moveLoc = rc.adjacentLocation(catDir);
-            //     if (moveLoc.isAdjacentTo(catLoc))
-            //         Nav.simpleMove(catDir);
-            //     if (rc.canAttack(catLoc))
-            //         rc.attack(catLoc);
-            // }
         }
 
 
     }
 
     public static boolean fearless() {
-        return true;
+        return Gain.getAverage() > Constants.GOOD_CHEESE_GAIN_THRESHOLD - 3;
     }
 
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {

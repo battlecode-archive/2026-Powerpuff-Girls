@@ -1,6 +1,5 @@
 package sprint2.Helpers;
 
-import sprint2.Helpers.*;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
 import sprint2.Rat;
@@ -8,13 +7,13 @@ import sprint2.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 2;
-    public static final int FORD_BYTECODE_REQ = 12000;
+    public static final int ROUNDS_STUCK_IN_FORD = 4;
+    public static final int FORD_BYTECODE_REQ = 9000;
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 10;
+    public static final int BUGNAV_ROUNDS = 16;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -68,9 +67,9 @@ public class Nav {
         }
         prevLoc = rc.getLocation();
 
-        // if (roundsSinceSamePosition > 2) {
-        //     randomMove();
-        // }
+        if (roundsSinceSamePosition > 2) {
+            BugNavigator.reset();
+        }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);;

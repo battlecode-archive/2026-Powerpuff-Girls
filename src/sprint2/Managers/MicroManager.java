@@ -1,0 +1,162 @@
+package sprint2.Managers;
+
+import battlecode.common.*;
+import sprint2.Rat;
+import sprint2.Helpers.Constants;
+import sprint2.Helpers.Micro;
+import sprint2.Helpers.Target;
+
+public class MicroManager {
+    public static int roundsCarried = 0;
+
+    public static void fight() throws GameActionException {
+        RobotController rc = Rat.rc;
+        if (rc.getCarrying() != null) {
+            roundsCarried++;
+            carryingAction();
+        } else {
+            roundsCarried = 0;
+        }
+
+        if (VisionManager.closestEnemy == null) return;
+        if (rc.isActionReady()) 
+            attackAction();
+        else
+            cooldownAction();
+
+    }
+
+    // ASSUMES RC IS ACTION READY
+    public static void attackAction() throws GameActionException {
+        RobotController rc = Rat.rc;
+        RobotInfo closestEnemy = VisionManager.closestEnemy;
+        RobotInfo secondClosestEnemy = VisionManager.secondClosestEnemy;
+        MapLocation closestEnemyLoc = closestEnemy.getLocation();
+
+        int adjSquares = Micro.adjSquares(rc.getLocation(), closestEnemyLoc);
+        Direction d = Micro.escapeEnemyVisionDirection(closestEnemy);
+
+        if (adjSquares == 0) {
+            System.out.println("OOPSIE");
+        }
+        
+        if (adjSquares == 1) {
+            Micro.adjacentOneShot(closestEnemy);
+            Micro.carry(closestEnemy);
+            if (rc.getCarrying() != null) return;
+
+            Micro.moveToEnemy(closestEnemy, d);
+            Micro.turn(closestEnemy);
+            Micro.carry(closestEnemy);
+        }
+
+        if (adjSquares == 2) {
+            Micro.carry(closestEnemy);
+            if (rc.getCarrying() != null) return;
+
+            Micro.moveToEnemy(closestEnemy, d);
+
+            // Enemy is looking at us
+            if (d == null) {
+                Micro.adjacentOneShot(closestEnemy);
+                Micro.turn(closestEnemy);
+                if (
+                    secondClosestEnemy == null ||
+                    Micro.adjSquares(rc.getLocation(), secondClosestEnemy.getLocation()) >= 3
+                ) {
+                    Micro.carry(closestEnemy);
+                    if (rc.getCarrying() != null) return;
+                }
+                Micro.trapOnEnemy(closestEnemy);
+            } 
+            // Probably not looking at us
+            else {
+                Micro.adjacentOneShot(closestEnemy);
+                Micro.carry(closestEnemy);        
+            }         
+        }
+
+        if (adjSquares == 3) {
+            if (d == null && closestEnemy.getHealth() >= rc.getHealth()) {
+                Micro.trapOnEnemy(closestEnemy);
+                Micro.moveSideways(closestEnemy);
+                Micro.turn(closestEnemy);
+            }
+            // Probably not looking at us
+            else {
+                Micro.moveToEnemy(closestEnemy, d);
+            }
+        }
+
+        Micro.basicAttack(closestEnemy);
+
+        if (
+            rc.getCarrying() != null && 
+            roundsCarried == 0 && 
+            Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING
+        ) {
+            Target.setAwayCatLocation(closestEnemyLoc);
+        }
+    }
+
+    public static void cooldownAction() throws GameActionException {
+        RobotController rc = Rat.rc;
+        RobotInfo closestEnemy = VisionManager.closestEnemy;
+        Direction d = Micro.escapeEnemyVisionDirection(closestEnemy);
+
+        if (d != null && d != Direction.CENTER) {
+            if (rc.canMove(d)) rc.move(d);
+            Micro.turn(closestEnemy);
+        }
+    }
+
+    public static void carryingAction() throws GameActionException {
+        if (Rat.rc.isActionReady())
+            carryingAttackAction();
+        else
+            carryingCooldownAction();
+    }
+
+    public static void carryingAttackAction() throws GameActionException {
+        RobotController rc = Rat.rc;
+        RobotInfo carried = rc.getCarrying();
+
+        if (VisionManager.closestCat != null) {
+            Micro.turn(VisionManager.closestCat);
+            Micro.throwRat();
+        }
+        if (VisionManager.closestEnemy != null) {
+            Micro.nearAdjustAndThrow(VisionManager.closestEnemy.getLocation());
+        }
+        Direction currDir = rc.getDirection();
+        MapLocation newLoc = rc.getLocation().add(currDir);
+        for (int i = 0; i < 2; i++) {
+            if (rc.canSenseLocation(newLoc) && rc.senseMapInfo(newLoc).isWall()) {
+                Micro.throwRat();
+            }
+        }        
+        if (VisionManager.allies.length > 2 && roundAppliesCooldown() && Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING) {
+            Micro.dropRat();
+        }
+
+        if (lastRoundsToCarry()) {
+            Direction dir = Rat.dirTo(VisionManager.allyRatKingLocation).opposite();
+            if (rc.canTurn()) {
+                rc.turn(dir);
+                Micro.throwRat();
+            }
+        }
+    }
+
+    public static void carryingCooldownAction() throws GameActionException {
+
+    }
+
+    public static boolean roundAppliesCooldown() {
+        return roundsCarried >= 4;
+    }
+
+    public static boolean lastRoundsToCarry() {
+        return roundsCarried >= 7;
+    }
+}

@@ -14,7 +14,7 @@ public class Target {
 
     public static boolean exploring = false;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 1.5f;
+    public static final float MAP_LENGTH_MULTIPLIER = 2f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {
@@ -54,7 +54,7 @@ public class Target {
         Explore.assignExplore(cat);
         targetLocation = Explore.getExploreTarget();
         exploring = true;
-        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 5;
+        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 3;
     }
 
     private static int expiredRounds() {
