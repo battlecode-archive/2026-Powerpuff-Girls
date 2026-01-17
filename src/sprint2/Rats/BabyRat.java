@@ -45,6 +45,8 @@ public class BabyRat extends Rat {
             else {
                 Nav.moveTo(rkLoc);
             }
+
+            Deliver.transmit(rkLoc);
         }
         else {
             if ((VisionManager.closestEnemy != null && Rat.distTo(VisionManager.closestEnemy.getLocation()) <= 9) || rc.getCarrying() != null)
@@ -65,7 +67,7 @@ public class BabyRat extends Rat {
             }
         }
 
-        Cheese.run();
+        Cheese.afterPick();
     }
 
     public void end() throws GameActionException {

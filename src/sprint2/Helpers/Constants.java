@@ -18,7 +18,7 @@ public class Constants {
     public static final int INF = 9999;
     public static final int HEALTH_PLAY_AGGRESSIVE = 40;
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
-    public static final int BYTECODE_REQ_SYMMETRY = 5000;
+    public static final int BYTECODE_REQ_SYMMETRY = 4000;
     public static final int EMERGENCY_RADIUS_SQUARED = 13;
 
     // Backing out depending how much cheese
@@ -48,10 +48,11 @@ public class Constants {
     // public static final int STARVING_ROUNDS_FOR_DEDUCTION = 30;
 
     public static final int EXPLORE_SYMMETRY_SCORE = 30;
-    public static final int MINE_SYMMETRY_SCORE = 66;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
+
+    public static final int RETREAT_HEALTH = 50;
 
 
     // RAT KING

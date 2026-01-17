@@ -29,7 +29,9 @@ public class Target {
     }
 
     private static void setTargetLocation() throws GameActionException {
-        if (RNG.rng.nextInt(100) < gatherCheeseScore()) {
+        int chance = gatherCheeseScore();
+        // if (exploring) chance = Math.max(0, chance - 30);
+        if (RNG.rng.nextInt(100) < chance) {
             Mine.assignTargetCheeseMine();
             targetLocation = Mine.getTargetCheeseMine();
             exploring = false;

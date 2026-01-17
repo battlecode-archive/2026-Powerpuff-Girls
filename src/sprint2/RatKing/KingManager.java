@@ -83,8 +83,9 @@ public class KingManager {
 
     public static void spawn() throws GameActionException {
         MapLocation currentLocation = rc.getLocation();
-        for (Direction d : directions) {
-            if (d == Direction.CENTER) continue;
+        int rand = RNG.rng.nextInt(8);
+        for (int i = 0; i < 8; i++) {
+            Direction d = Constants.adjacentDirections[(i + rand) % 8];
             MapLocation spawnLocation = currentLocation.add(d).add(d);
             if (rc.canBuildRat(spawnLocation)) {
                 rc.buildRat(spawnLocation);
@@ -104,8 +105,11 @@ public class KingManager {
             Global.writeAlarm(VisionManager.enemies.length);
 
             if (
-                (rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD) ||
-                (VisionManager.enemies.length * 1.5f >= VisionManager.allies.length)
+                (
+                    rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD &&
+                    (consecutiveHighAlarmRounds <= 3)
+                ) ||
+                (VisionManager.enemies.length >= VisionManager.allies.length * 0.5f)
             )
                 emergencySpawn();
         } else {

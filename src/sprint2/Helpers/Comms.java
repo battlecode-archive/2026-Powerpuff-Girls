@@ -44,11 +44,9 @@ public class Comms {
         int y = Encoder.getY(msg);
 
         if (type == CHEESE_MINE_VALUE) {
-            MapLocation[] cheeseMineLocs = Global.readCheeseMineLocations();
-            for (MapLocation loc: cheeseMineLocs) {
-                if (loc.x == x && loc.y == y) return;
-            }
-            Global.addCheeseMine(x, y);
+            MapLocation cheeseMineLoc = new MapLocation(x, y);
+            if (!Mine.knownCheeseMine(cheeseMineLoc))
+                Global.addCheeseMine(x, y);
         } else if (type == SYMMETRY_VALUE) {
             int currSymm = Global.readSymmetry();
             if (currSymm != y) {

@@ -17,10 +17,33 @@ public class Deliver {
             Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
         }
 
-        RobotController rc = Rat.rc;
-        int rawCheeseCount = rc.getRawCheese();
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
+        transmit(kingLoc);
+        Nav.moveTo(kingLoc);
+    }
 
+    public static boolean check() throws GameActionException {
+        return (         
+            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT 
+            || 
+            (
+                Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
+                (
+                    Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT || 
+                    Rat.distTo(VisionManager.allyRatKingLocation) >= 1.5f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
+                )
+            ) 
+            ||
+            (
+                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
+                hasInfoToRelay()
+            )
+        );
+    }
+
+    public static void transmit(MapLocation kingLoc) throws GameActionException {
+        RobotController rc = Rat.rc;        
+        int rawCheeseCount = rc.getRawCheese();
         if (hasInfoToRelay()) {
             if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.SQUEAK_RADIUS_SQUARED)) {
                 relayInfo();
@@ -34,41 +57,23 @@ public class Deliver {
                 rc.transferCheese(kingLoc, rawCheeseCount);
             }
         }
-        
-        MapLocation allyKingLoc = Global.readRatKingLoc(0);
-        Nav.moveTo(allyKingLoc);
     }
 
     public static void relayInfo() throws GameActionException {
-        if ((Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry())
+        if ((Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()) {
             Comms.squeakSymmetry(MapData.symmetry);
-        if (VisionManager.unknownCheeseMine != null) 
+            System.out.println("SYMMETRY");
+        }
+        if (VisionManager.unknownCheeseMine != null) {
             Comms.squeakCheeseMine(VisionManager.unknownCheeseMine);
+            System.out.println("CHEESE MINE");
+        }
     }
 
     public static boolean hasInfoToRelay() throws GameActionException {
         return (
             VisionManager.unknownCheeseMine != null || 
             (Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()
-        );
-    }
-
-    public static boolean check() throws GameActionException {
-        return (         
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT 
-            || 
-            (
-                Rat.rc.getHealth() <= 50 && 
-                (
-                    Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT || 
-                    Rat.distTo(VisionManager.allyRatKingLocation) >= 1.5f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
-                )
-            ) 
-            ||
-            (
-                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
-                VisionManager.unknownCheeseMine != null
-            )
         );
     }
 }

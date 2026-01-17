@@ -63,6 +63,12 @@ public class RatKing extends Rat {
 
     boolean callOnce = false;
     public void turn() throws GameActionException {
+        String x= "";
+        for (MapLocation ml: Global.readCheeseMineLocations()) {
+            x += ml + " ";
+        }
+        System.out.println(x);
+
         Global.writeAlarm(0);
         Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);

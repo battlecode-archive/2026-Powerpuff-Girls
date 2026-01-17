@@ -23,7 +23,7 @@ public class BugNavigator {
         RobotController rc = Rat.rc;
         currentLocation = rc.getLocation();
 
-        if (loc == currentLocation)
+        if (loc.equals(currentLocation))
             return;
 
         rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
@@ -177,6 +177,13 @@ public class BugNavigator {
         }
     }
 
+    public static void reset() throws GameActionException {
+        bugStackIndex = 0; 
+        lastTargetLocation = null; 
+        lastLocation = null; 
+        turnRight = !turnRight;
+    }
+
     public static boolean tooCloseToEnemyTower(MapLocation loc) throws GameActionException{
         // for(RobotInfo enemyTower : enemyTowers){
         //     if(enemyTower.location.distanceSquaredTo(loc) <= enemyTower.type.actionRadiusSquared){
@@ -206,7 +213,7 @@ public class BugNavigator {
         if (info.isWall()) return -9999;
         if (info.isDirt()) {
             if (rc.getActionCooldownTurns() != 0) return -5000;
-            else score -= 5;
+            // else score -= 5;
         }
         if (VisionManager.lastSeenClosestCat != null)
             score += Rat.distTo(VisionManager.lastSeenClosestCat.getLocation());

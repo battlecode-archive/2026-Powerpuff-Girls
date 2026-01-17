@@ -1,7 +1,8 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import battlecode.schema.TrapType;
+import battlecode.common.TrapType;
+import battlecode.world.Trap;
 import sprint2.Rat;
 import sprint2.Utils.RNG;
 
@@ -24,40 +25,40 @@ public class MapData {
 
     public static void updateSymmmetry(MapInfo[] infos) {
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
-        //     if (symmetry == 1) {
-        //         for (MapInfo mapInfo: infos) {
-        //             if (mapInfo.isWall()) {
-        //                 int x = mapInfo.getMapLocation().x;
-        //                 int y = mapInfo.getMapLocation().y;    
-        //                 mapInfos[Rat.W - 1 - x][y] = new MapInfo(
-        //                     new MapLocation(Rat.W - 1 - x, y), 
-        //                     false, true, false, 0, null, false
-        //                 );
-        //             }
-        //         }
-        //     } else if (symmetry == 2) {
-        //         for (MapInfo mapInfo: infos) {
-        //             if (mapInfo.isWall()) {
-        //                 int x = mapInfo.getMapLocation().x;
-        //                 int y = mapInfo.getMapLocation().y;    
-        //                 mapInfos[Rat.W - 1 - x][y] = new MapInfo(
-        //                     new MapLocation(x, Rat.H - 1 - y), 
-        //                     false, true, false, 0, null, false
-        //                 );
-        //             }
-        //         }
-        //     } else if (symmetry == 4) {
-        //         for (MapInfo mapInfo: infos) {
-        //             if (mapInfo.isWall()) {
-        //                 int x = mapInfo.getMapLocation().x;
-        //                 int y = mapInfo.getMapLocation().y;    
-        //                 mapInfos[Rat.W - 1 - x][Rat.H - 1 - y] = new MapInfo(
-        //                     new MapLocation(x, Rat.H - 1 - y), 
-        //                     false, true, false, 0, NONE, false
-        //                 );
-        //             }
-        //         }
-        //     }
+            if (symmetry == 1) {
+                for (MapInfo mapInfo: infos) {
+                    if (mapInfo.isWall()) {
+                        int x = mapInfo.getMapLocation().x;
+                        int y = mapInfo.getMapLocation().y;    
+                        mapInfos[Rat.W - 1 - x][y] = new MapInfo(
+                            new MapLocation(Rat.W - 1 - x, y), 
+                            false, true, false, 0, TrapType.NONE, false
+                        );
+                    }
+                }
+            } else if (symmetry == 2) {
+                for (MapInfo mapInfo: infos) {
+                    if (mapInfo.isWall()) {
+                        int x = mapInfo.getMapLocation().x;
+                        int y = mapInfo.getMapLocation().y;    
+                        mapInfos[Rat.W - 1 - x][y] = new MapInfo(
+                            new MapLocation(x, Rat.H - 1 - y), 
+                            false, true, false, 0, TrapType.NONE, false
+                        );
+                    }
+                }
+            } else if (symmetry == 4) {
+                for (MapInfo mapInfo: infos) {
+                    if (mapInfo.isWall()) {
+                        int x = mapInfo.getMapLocation().x;
+                        int y = mapInfo.getMapLocation().y;    
+                        mapInfos[Rat.W - 1 - x][Rat.H - 1 - y] = new MapInfo(
+                            new MapLocation(x, Rat.H - 1 - y), 
+                            false, true, false, 0, TrapType.NONE, false
+                        );
+                    }
+                }
+            }
         } else {
             for (MapInfo mapInfo: infos) {
                 if (
@@ -83,9 +84,12 @@ public class MapData {
 
     }
 
-
     public static MapInfo getMapInfo(MapLocation loc) {
         return mapInfos[loc.x][loc.y];
+    }
+
+    public static int reflectionCount() {
+        return Integer.bitCount(symmetry);
     }
 
     public static MapLocation[] possibleReflections(MapLocation loc) throws GameActionException {

@@ -61,23 +61,23 @@ public class Nav {
             roundsSinceMovingCloserToTarget++;
         }
 
-        if (prevLoc == myLocation) {
+        if (prevLoc != null && prevLoc.equals(myLocation)) {
             roundsSinceSamePosition++;
         } else {
             roundsSinceSamePosition = 0;
         }
         prevLoc = rc.getLocation();
 
-        if (roundsSinceSamePosition > ROUNDS_STUCK_SAME_POS) {
-            randomMove();
-        }
+        // if (roundsSinceSamePosition > 2) {
+        //     randomMove();
+        // }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
-            Direction bellmanFordDirection;
-            if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
-                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
-            else
-                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
+            Direction bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);;
+            // if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+            //     bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            // else
+            //     bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {
                 Direction turnDir;
                 if (turnRight)
@@ -100,6 +100,7 @@ public class Nav {
         }
 
         bugnavRounds = BUGNAV_ROUNDS;
+        BugNavigator.reset();
         BugNavigator.moveTo(target);
     }
 

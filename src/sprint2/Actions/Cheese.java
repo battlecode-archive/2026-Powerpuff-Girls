@@ -31,7 +31,7 @@ public class Cheese {
         if (picked) {
             if (
                 lastSeenClosestCheeseInfo != null && 
-                lastSeenClosestCheeseInfo.getMapLocation() == VisionManager.closestCheese.getMapLocation()
+                lastSeenClosestCheeseInfo.getMapLocation().equals(VisionManager.closestCheese.getMapLocation())
             ) {
                 lastSeenClosestCheeseInfo = null;
             }
@@ -56,6 +56,15 @@ public class Cheese {
             if (rc.canTurn(dir)) rc.turn(dir);
             rc.setIndicatorDot(lastSeenClosestCheeseInfo.getMapLocation(), 255, 0, 255);
             Nav.moveTo(lastSeenClosestCheeseInfo.getMapLocation());
+        }
+    }
+
+    public static void afterPick() throws GameActionException {
+        MapInfo[] nearby = Rat.rc.senseNearbyMapInfos(2);
+        for (MapInfo map: nearby) {
+            if (map.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(map.getMapLocation())) {
+                Rat.rc.pickUpCheese(map.getMapLocation());
+            } 
         }
     }
 }
