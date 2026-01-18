@@ -16,7 +16,7 @@ public class Target {
     public static boolean runningFromCat = false;
     public static MapLocation targetBeforeCat = null;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 1.5f;
+    public static final float MAP_LENGTH_MULTIPLIER = 1f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {
@@ -24,7 +24,7 @@ public class Target {
     }
 
     public static MapLocation getTargetLocation() throws GameActionException {
-        if (expiredTargetLocation()) 
+        while (expiredTargetLocation() || targetLocation == Rat.rc.getLocation()) 
             setTargetLocation();
         // Rat.rc.setIndicatorDot(targetLocation, 0, 0, 255);
         return targetLocation;
@@ -44,6 +44,7 @@ public class Target {
             if (RNG.rng.nextInt(100) < chance) {
                 Mine.assignTargetCheeseMine();
                 targetLocation = Mine.getTargetCheeseMine();
+                if (targetLocation == null) System.out.println("KABOOSH");
                 exploring = false;
             } else {
                 Explore.assignExplore(null, false);
@@ -77,7 +78,7 @@ public class Target {
         targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + rounds;
     }
 
-    private static int expiredRounds() {
+    private static int expiredRounds() throws GameActionException {
         return (int) ((float)(Rat.W + Rat.H) / 2 * MAP_LENGTH_MULTIPLIER);
     }
 
