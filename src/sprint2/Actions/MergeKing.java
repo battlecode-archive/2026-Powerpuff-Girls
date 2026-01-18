@@ -10,27 +10,31 @@ import sprint2.RatKing.KingManager;
 
 
 public class MergeKing {
-    public static void buildKing() throws GameActionException {
+    public static boolean buildKing() throws GameActionException {
         int idx = Global.readBuildKingFlag();
-        //System.out.println("index to build to " + idx);
         // return if no need to build king
         if (idx == 1023)
-            return;
+            return false;
         //System.out.println(idx);
         MapLocation loc = Global.readRatKingLoc(idx);
-        // if we are already there
-        if (loc.equals(Rat.rc.getLocation()))
-            return;
-        else if (Rat.rc.getLocation().isAdjacentTo(loc) && !Rat.rc.canMove(Rat.rc.getLocation().directionTo(loc)))
-            return;
+        // if we are already there or we're out of range to build the rat king
+        if (Rat.rc.getLocation().distanceSquaredTo(loc) > 100)
+            return false;
+        if (loc.equals(Rat.rc.getLocation())) {
+            if (Rat.rc.canBecomeRatKing()) {
+                Rat.rc.becomeRatKing();
+            }
+            return true;
+        }
+        else if (Rat.rc.getLocation().isAdjacentTo(loc) && !Rat.rc.canMove(Rat.rc.getLocation().directionTo(loc))) {
+            if (Rat.rc.canBecomeRatKing()) {
+                Rat.rc.becomeRatKing();
+            }
+            return true;
+        }
         else {
-            //Rat.rc.setIndicatorDot(loc, 255, 0, 0);
-            //System.out.println(loc);
             Nav.moveTo(loc);
         }
-        if (Rat.rc.canBecomeRatKing()) {
-            Rat.rc.becomeRatKing();
-        }
-        return;
+        return false;
     }
 }

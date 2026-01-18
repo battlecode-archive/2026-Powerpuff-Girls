@@ -45,8 +45,8 @@ public class BabyRat extends Rat {
         // } 
 
         // Squeak.runSqueakEnemyKing();
-        MergeKing.buildKing();
-            
+        if (MergeKing.buildKing())
+            return;
         Squeak.squeakBeingCarried(beingCarried);
         MicroManager.fight();
 
@@ -70,6 +70,7 @@ public class BabyRat extends Rat {
                 // if (VisionManager.learnedEnemyKingLocation != null)
                 //     targetLoc = VisionManager.learnedEnemyKingLocation;
                 rc.setIndicatorDot(targetLoc, 0, 255, 0);
+                
                 Nav.moveTo(targetLoc);
             }
         }

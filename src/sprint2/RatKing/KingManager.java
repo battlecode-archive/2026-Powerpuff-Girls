@@ -28,7 +28,8 @@ public class KingManager {
 
     public static int lastSeenEnemyRound = -100;
     public static int consecutiveHighAlarmRounds = 0;
-    
+    public static int[] missedBeats = new int[5];
+
     public static void init(RobotController robot) {
         rc = robot;
         directions = Direction.values();
@@ -192,13 +193,17 @@ public class KingManager {
         for (int i = 0; i < 5; i ++) {
             // heartbeat dies;
             if (heartbeats[i] == newHeartbeats[i] && Global.readBuildKingFlag() != i) {
+                missedBeats[i] ++;
                 // set maplocation of dead hearts to 1023, 1023
-                Global.editRatKingLoc(i, new MapLocation(1023, 1023));
-                Global.killHeartbeat(i);
-                System.out.print(i);
+                if (missedBeats[i] > Constants.MISSED_HEARTBEATS) {
+                    Global.editRatKingLoc(i, new MapLocation(1023, 1023));
+                    Global.killHeartbeat(i);
+                }
+            }
+            else {
+                missedBeats[i] = 0;
             }
         }
-        System.out.println("");
         heartbeats = newHeartbeats;
     }
     public static void manageHearts(int idx) throws GameActionException {
@@ -219,7 +224,6 @@ public class KingManager {
     public static int spawnAndTakeGlobalIndex() throws GameActionException {
         MapLocation[] kings = Global.readKingLocations();
         for (int i = 0; i < kings.length; i ++) {
-            MapLocation loc = kings[i];
             if (Global.readBuildKingFlag() == i) {
                 Global.setBuildKingFlag(1023);
                 return i;
