@@ -3,7 +3,7 @@ package sprint2.DEBUG;
 import java.util.Arrays;
 
 import battlecode.common.*;
-import previous.Helpers.Global;
+import sprint2.Managers.Global;
 import sprint2.Rat;
 
 public class debug {
