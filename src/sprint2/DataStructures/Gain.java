@@ -1,19 +1,23 @@
 package sprint2.DataStructures;
 
 public class Gain {
-    public static final int CAPACITY = 40;
-
-    private static int[] values = new int[CAPACITY];
+    private static int capacity;
+    private static int[] values;
     private static int index = 0;
     private static int count = 0;
     private static int sum = 0;
+
+    public static void init(int cap) {
+        capacity = cap;
+        values = new int[capacity];
+    }
 
     /**
      * Add a new value to the running window.
      */
     public static void add(int value) {
         // If buffer is full, remove the value being overwritten
-        if (count == CAPACITY) {
+        if (count == capacity) {
             sum -= values[index];
         } else {
             count++;
@@ -22,7 +26,7 @@ public class Gain {
         values[index] = value;
         sum += value;
 
-        index = (index + 1) % CAPACITY;
+        index = (index + 1) % capacity;
     }
 
     /**
@@ -39,7 +43,7 @@ public class Gain {
     public static int[] getValues() {
         int[] result = new int[count];
         for (int i = 0; i < count; i++) {
-            int pos = (index - count + i + CAPACITY) % CAPACITY;
+            int pos = (index - count + i + capacity) % capacity;
             result[i] = values[pos];
         }
         return result;
@@ -49,7 +53,7 @@ public class Gain {
      * Reset all stored data.
      */
     public static void reset() {
-        values = new int[CAPACITY];
+        values = new int[capacity];
         index = 0;
         count = 0;
         sum = 0;

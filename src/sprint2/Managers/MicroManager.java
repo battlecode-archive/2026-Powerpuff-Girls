@@ -1,7 +1,6 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import scala.concurrent.impl.FutureConvertersImpl.P;
 import sprint2.Rat;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Micro;
@@ -25,7 +24,6 @@ public class MicroManager {
             attackAction();
         else
             cooldownAction();
-
     }
 
     // ASSUMES RC IS ACTION READY
@@ -46,6 +44,10 @@ public class MicroManager {
             Micro.adjacentOneShot(closestEnemy);
             Micro.carry(closestEnemy);
             if (rc.getCarrying() != null) return;
+
+            if (VisionManager.allies.length > 1) {
+                Micro.basicAttack(closestEnemy);
+            }
 
             Micro.moveToEnemy(closestEnemy, d);
             Micro.turn(closestEnemy);
@@ -71,12 +73,18 @@ public class MicroManager {
                 ) {
                     Micro.carry(closestEnemy);
                     if (rc.getCarrying() != null) return;
+                }            
+                if (VisionManager.allies.length > 1) {
+                    Micro.basicAttack(closestEnemy);
                 }
                 Micro.trapOnEnemy(closestEnemy);
             } 
             // Probably not looking at us
             else {
                 Micro.adjacentOneShot(closestEnemy);
+                if (VisionManager.allies.length > 1) {
+                    Micro.basicAttack(closestEnemy);
+                }
                 Micro.carry(closestEnemy);        
             }         
         }
