@@ -34,31 +34,29 @@ public class Constants {
     public static final int CHEESE_DEFAULT_LIMIT = 20;
 
     public static final int START_RAT_LIMIT = 16;
-    public static final int START_MAINTAIN_DURATION = 100;
+    public static final int START_MAINTAIN_DURATION = 70;
 
     public static final int DANGER_BABY_RAT_LIMIT = 8;
     public static final int MIN_BABY_RAT_LIMIT = 12;
 
-    public static final int DANGER_CHEESE_THRESHOLD = 500;
-    public static final int MIN_CHEESE_THRESHOLD = 800;
-    public static final int MAX_CHEESE_THRESHOLD = 2000;
-    public static final int WEALTHY_CHEESE_THRESHOLD = 3000;
-    public static final int TRAP_CHEESE_THRESHOLD = 1000;
+    public static final int DANGER_CHEESE_THRESHOLD = 700;
+    public static final int MIN_CHEESE_THRESHOLD = 1000;
+    public static final int MAX_CHEESE_THRESHOLD = 1500;
+    public static final int WEALTHY_CHEESE_THRESHOLD = 2500;
+    public static final int TRAP_CHEESE_THRESHOLD = 1200;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
 
-    public static final int MIN_CHEESE_GATHER_SCORE = 50;
+    public static final int MIN_CHEESE_GATHER_SCORE = 70;
     public static final int MAX_CHEESE_GATHER_SCORE = 90;
-    public static final int NEUTRAL_CHEESE_GAIN_THERSHOLD = 2;
-    public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
-    public static final int BAD_CHEESE_GAIN_THRESHOLD = -4;
+    public static final int NEUTRAL_CHEESE_GAIN_THERSHOLD = 3;
+    public static final int GOOD_CHEESE_GAIN_THRESHOLD = 5;
+    public static final int BAD_CHEESE_GAIN_THRESHOLD = 0;
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
-    // public static final int STARVING_CHEESE_SCORE_DEDUCTION = 25;
-    // public static final int STARVING_ROUNDS_FOR_DEDUCTION = 30;
 
-    public static final int ROUNDS_STUCK_ON_CHEESE = 2;
-    public static final int EXPLORE_SYMMETRY_SCORE = 30;
+    public static final int ROUNDS_STUCK_ON_CHEESE = 3;
+    public static final int EXPLORE_SYMMETRY_SCORE = 50;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
@@ -69,7 +67,6 @@ public class Constants {
     public static final int ROUNDS_AFTER_CAT = 12;
     public static final int ROUNDS_AFTER_ENEMY = 8;
     public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 64;
-
 
     // GAME CONSTANTS
     public static final int TRAP_DAMAGE = 50;

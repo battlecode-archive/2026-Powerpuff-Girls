@@ -13,7 +13,7 @@ public class Nav {
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 16;
+    public static final int BUGNAV_ROUNDS = 10;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
