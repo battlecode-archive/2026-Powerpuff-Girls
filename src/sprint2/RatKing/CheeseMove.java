@@ -46,12 +46,12 @@ public class CheeseMove {
             for (MapLocation mineLoc: cheeseMines) {
                 count++;
                 bestX += mineLoc.x; bestY += mineLoc.y;
-                for (MapLocation refLoc: MapData.possibleReflections(mineLoc)) {
-                    if (refLoc != null) {
-                        count++;
-                        bestX += refLoc.x; bestY += refLoc.y;
-                    }
-                }
+                // for (MapLocation refLoc: MapData.possibleReflections(mineLoc)) {
+                //     if (refLoc != null) {
+                //         count++;
+                //         bestX += refLoc.x; bestY += refLoc.y;
+                //     }
+                // }
             }
             target = new MapLocation(bestX / count, bestY / count);
         } else {

@@ -50,31 +50,31 @@ public class Cat {
             }
         }
 
-        Direction oppAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation).opposite();
-        if (
-            (
-                VisionManager.enemies.length > VisionManager.allies.length + 2
-            )
-            ||
-            (
-                Target.isRunningFromCat() && 
-                (
-                    oppAllyKing == Rat.dirTo(Target.targetLocation) ||
-                    oppAllyKing.rotateLeft() == Rat.dirTo(Target.targetLocation) ||
-                    oppAllyKing.rotateRight() == Rat.dirTo(Target.targetLocation)
-                ) &&
-                rc.getRawCheese() == 0 &&
-                (
-                    VisionManager.enemies.length >= VisionManager.allies.length ||
-                    VisionManager.allies.length <= 1
-                ) && (
-                    rc.getCarrying() == null
-                )
-            )
-        ) {
-            Nav.moveTo(Target.getTargetLocation());
-            rc.squeak(41111);
-        }
+        // Direction oppAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation).opposite();
+        // if (
+        //     (
+        //         VisionManager.enemies.length > VisionManager.allies.length + 2
+        //     )
+        //     ||
+        //     (
+        //         Target.isRunningFromCat() && 
+        //         (
+        //             oppAllyKing == Rat.dirTo(Target.targetLocation) ||
+        //             oppAllyKing.rotateLeft() == Rat.dirTo(Target.targetLocation) ||
+        //             oppAllyKing.rotateRight() == Rat.dirTo(Target.targetLocation)
+        //         ) &&
+        //         rc.getRawCheese() == 0 &&
+        //         (
+        //             VisionManager.enemies.length >= VisionManager.allies.length ||
+        //             VisionManager.allies.length <= 1
+        //         ) && (
+        //             rc.getCarrying() == null
+        //         )
+        //     )
+        // ) {
+        //     Nav.moveTo(Target.getTargetLocation());
+        //     rc.squeak(41111);
+        // }
     }
 
     // public static void attackCatSquare(MapLocation loc) throws GameActionException {

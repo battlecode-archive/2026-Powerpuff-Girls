@@ -63,7 +63,10 @@ public class Micro {
     }
 
     public static void trapOnEnemy(RobotInfo enemy) throws GameActionException {
-        if (Rat.rc.getAllCheese() < Constants.TRAP_CHEESE_THRESHOLD) return;
+        if (
+            Rat.rc.getAllCheese() < Constants.TRAP_CHEESE_THRESHOLD &&
+            Rat.rc.getRawCheese() < 20
+        ) return;
 
         MapLocation enemyLoc = enemy.getLocation();
         MapLocation currLoc = Rat.rc.getLocation();

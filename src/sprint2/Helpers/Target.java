@@ -16,7 +16,7 @@ public class Target {
     public static boolean runningFromCat = false;
     public static MapLocation targetBeforeCat = null;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 2f;
+    public static final float MAP_LENGTH_MULTIPLIER = 3f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {
@@ -36,7 +36,7 @@ public class Target {
             Explore.assignExplore(targetBeforeCat, true);
             targetLocation = Explore.getExploreTarget();
             exploring = true;
-            targetSetRound = Rat.rc.getRoundNum();
+            targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 20;
             targetBeforeCat = null;
         } else {
             int chance = gatherCheeseScore();
