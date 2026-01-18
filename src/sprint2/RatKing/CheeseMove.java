@@ -5,9 +5,9 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import battlecode.common.RobotInfo;
 import sprint2.Rat;
 import sprint2.DataStructures.Gain;
-import sprint2.Helpers.BugNavigator;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Nav;
 import sprint2.Managers.Global;
@@ -25,6 +25,7 @@ public class CheeseMove {
     }
 
     public static boolean moveToCheeseCondition() throws GameActionException {
+
         return (
             Rat.rc.isMovementReady() &&
             VisionManager.enemies.length == 0 && 
@@ -37,28 +38,16 @@ public class CheeseMove {
     }
 
     public static void moveToCheese() throws GameActionException {
-        MapLocation[] cheeseMines = Global.readCheeseMineLocations();
-        MapLocation target;
-
-        if (cheeseMines.length > 0) {
-            int bestX = 0; int bestY = 0;
-            int count = 0;
-            for (MapLocation mineLoc: cheeseMines) {
-                count++;
-                bestX += mineLoc.x; bestY += mineLoc.y;
-                // for (MapLocation refLoc: MapData.possibleReflections(mineLoc)) {
-                //     if (refLoc != null) {
-                //         count++;
-                //         bestX += refLoc.x; bestY += refLoc.y;
-                //     }
-                // }
+        if (VisionManager.closestAlly != null) {
+            if (VisionManager.closestAlly.getRawCheeseAmount() >= 20) {
+                fuzzyMove(Rat.dirTo(VisionManager.closestAlly.getLocation()));
             }
-            target = new MapLocation(bestX / count, bestY / count);
         } else {
-            target = new MapLocation(Rat.W / 2, Rat.H / 2);
+            MapLocation target = new MapLocation(Rat.W / 2, Rat.H / 2);
+            fuzzyMove(Rat.dirTo(target));
         }
 
-        fuzzyMove(Rat.dirTo(target));
+
     }   
 
     public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {

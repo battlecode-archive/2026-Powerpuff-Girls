@@ -33,7 +33,6 @@ public class Explore {
                 )
             ) {
                 MapLocation ref = MapData.priorityReflection(Global.readSpawn());
-                System.out.println(ref);
                 if (ref != null) { 
                     assignExplore3Dir(Rat.dirTo(ref));
                 } else {               

@@ -17,10 +17,17 @@ public class Constants {
         Direction.NORTHWEST
     };
 
-    // 0 -> CENTER
-    // 1 -> WEST
-    // 2 -> NORTHWEST
-    // 3 -> NORTH...
+    public static Direction[] values = {
+        Direction.CENTER,
+        Direction.WEST,
+        Direction.NORTHWEST,
+        Direction.NORTH,
+        Direction.NORTHEAST,
+        Direction.EAST,
+        Direction.SOUTHEAST,
+        Direction.SOUTH,
+        Direction.SOUTHWEST
+    };
 
     public static final int INF = 9999;
     public static final int HEALTH_PLAY_AGGRESSIVE = 40;
@@ -30,30 +37,30 @@ public class Constants {
     public static final int EMERGENCY_RADIUS_SQUARED_WITH_PADDING = 20;
 
     // Backing out depending how much cheese
-    public static final int CHEESE_RETREAT_LIMIT = 60;
+    public static final int CHEESE_RETREAT_LIMIT = 40;
     public static final int CHEESE_DEFAULT_LIMIT = 20;
 
-    public static final int START_RAT_LIMIT = 16;
+    public static final int START_RAT_LIMIT = 20;
     public static final int START_MAINTAIN_DURATION = 70;
 
     public static final int DANGER_BABY_RAT_LIMIT = 8;
     public static final int MIN_BABY_RAT_LIMIT = 12;
-    public static final int MAX_BABY_RAT_LIMIT = 16;
-    public static final int WEALTHY_BABY_RAT_LIMIT = 20;
+    public static final int MAX_BABY_RAT_LIMIT = 20;
+    public static final int WEALTHY_BABY_RAT_LIMIT = 24;
 
-    public static final int DANGER_CHEESE_THRESHOLD = 700;
-    public static final int MIN_CHEESE_THRESHOLD = 900;
-    public static final int MAX_CHEESE_THRESHOLD = 1300;
+    public static final int DANGER_CHEESE_THRESHOLD = 500;
+    public static final int MIN_CHEESE_THRESHOLD = 800;
+    public static final int MAX_CHEESE_THRESHOLD = 1200;
     public static final int WEALTHY_CHEESE_THRESHOLD = 1600;
-    public static final int TRAP_CHEESE_THRESHOLD = 1200;
+    public static final int TRAP_CHEESE_THRESHOLD = 1000;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
 
-    public static final int MIN_CHEESE_GATHER_SCORE = 70;
-    public static final int MAX_CHEESE_GATHER_SCORE = 90;
+    public static final int MIN_CHEESE_GATHER_SCORE = 80;
+    public static final int MAX_CHEESE_GATHER_SCORE = 100;
     public static final float NEUTRAL_CHEESE_GAIN_THERSHOLD = 2.5f;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
-    public static final int BAD_CHEESE_GAIN_THRESHOLD = -5;
+    public static final int BAD_CHEESE_GAIN_THRESHOLD = 0;
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
@@ -63,7 +70,7 @@ public class Constants {
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
     public static final int RETREAT_HEALTH = 50;
-    public static final int ROUNDS_RUN_FROM_CAT = 3;
+    public static final int ROUNDS_RUN_FROM_CAT = 10;
 
     // RAT KING
     public static final int ROUNDS_AFTER_CAT = 8;

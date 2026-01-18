@@ -1,5 +1,7 @@
 package sprint2.Managers;
 
+import java.sql.SQLClientInfoException;
+
 import battlecode.common.*;
 import battlecode.common.TrapType;
 import sprint2.Rat;
@@ -125,7 +127,7 @@ public class MapData {
             return allReflections[1];
         if (allReflections[0] != null)
             return allReflections[0];
-        return null;
+        return allReflections[2];
     }
 
     public static MapLocation existingReflection(MapLocation loc) throws GameActionException {
@@ -133,7 +135,7 @@ public class MapData {
         int idx = RNG.rng.nextInt(3);
         for (int i = 0; i < 3; i++) {
             if (allReflections[(idx + i) % 3] != null)
-                return allReflections[i];
+                return allReflections[(idx + i) % 3];
         }
         return null;
     }

@@ -14,21 +14,22 @@ public class Cat {
 
         if (VisionManager.cats.length > 0) {
             MapLocation catLoc = VisionManager.closestCat.getLocation();
-            Direction catDir = Rat.dirTo(catLoc);
+            Direction dirToCat = Rat.dirTo(catLoc);
+            Direction catDir = VisionManager.closestCat.getDirection();
     
             if (rc.isActionReady()) {
-                if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
-                    for (RobotInfo ally: VisionManager.allies) {
-                        MapLocation allyLoc = ally.getLocation();
-                        if (ally.getHealth() <= 20 && rc.canCarryRat(allyLoc)) {
-                            rc.carryRat(allyLoc);
-                            rc.turn(catDir);
-                            if (rc.canThrowRat()) {
-                                rc.throwRat();
-                            }
-                        } 
-                    }
-                }
+                // if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
+                //     for (RobotInfo ally: VisionManager.allies) {
+                //         MapLocation allyLoc = ally.getLocation();
+                //         if (ally.getHealth() <= 20 && rc.canCarryRat(allyLoc)) {
+                //             rc.carryRat(allyLoc);
+                //             rc.turn(dirToCat);
+                //             if (rc.canThrowRat()) {
+                //                 rc.throwRat();
+                //             }
+                //         } 
+                //     }
+                // }
     
                 int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
                 if (rc.canAttack(catLoc, excess))
@@ -42,10 +43,15 @@ public class Cat {
             }
     
             if (fearless()) {
-                Nav.simpleMove(catDir);
+                Nav.simpleMove(dirToCat);
             } else {
+                if (
+                    dirToCat == catDir.opposite() ||
+                    dirToCat.rotateLeft() == catDir.opposite() ||
+                    dirToCat.rotateRight() == catDir.opposite()
+                )
                 Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-                if (rc.canTurn() && catDir != Direction.CENTER) rc.turn(catDir.opposite());
+                if (rc.canTurn() && dirToCat != Direction.CENTER) rc.turn(dirToCat.opposite());
                 else if (rc.canTurn()) rc.turn(rc.getDirection().opposite());
             }
         }
