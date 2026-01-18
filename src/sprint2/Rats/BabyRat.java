@@ -57,10 +57,11 @@ public class BabyRat extends Rat {
         else {
             Cat.run();
 
+            if (Save.check())
+                Save.run();
+
             if (Cheese.check())
                 Cheese.run();
-            else if (Save.check())
-                Save.run();
             else if (Deliver.check()) {
                 Deliver.run();           
             } else {

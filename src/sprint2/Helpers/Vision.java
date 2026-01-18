@@ -150,7 +150,11 @@ public class Vision {
                 MapInfo info = MapData.mapInfos[i][j];
                 if (info == null)
                     continue;
-                if (block == null && (info.isDirt() || info.isWall()) && perfectAngle(loc, info.getMapLocation()))
+                if (
+                    block == null 
+                    && (info.isDirt() || info.isWall()) 
+                    && perfectAngle(loc, info.getMapLocation())
+                )
                     block = info;
                 else if (block != null && (info.isDirt() || info.isWall()) && 
                             loc.distanceSquaredTo(block.getMapLocation()) > loc.distanceSquaredTo(info.getMapLocation()) && perfectAngle(loc, info.getMapLocation())) {
@@ -164,8 +168,12 @@ public class Vision {
         int diffX = Math.abs(target.x - org.x);
         int diffY = Math.abs(target.y - org.y);
 
-        if (diffX == 0 || diffY == 0 || Math.abs(diffX - diffY) == 0)
-            return true;
+        if (diffX == 0)
+            return diffY > 2;
+        if (diffY == 0)
+            return diffX > 2;
+        if (diffX - diffY == 0)
+            return diffX > 2;
         return false;
     }
 }

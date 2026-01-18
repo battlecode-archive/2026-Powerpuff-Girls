@@ -175,56 +175,36 @@ public class Micro {
         int diffX = enemyLoc.x - x;
         int diffY = enemyLoc.y - y;
         System.out.println(squaresAway);
-        if (squaresAway == 1) {
-            if (rc.canMove(rc.getLocation().directionTo(enemyLoc).opposite()))
-                rc.move(rc.getLocation().directionTo(enemyLoc).opposite());
-            if (rc.canTurn())
-                rc.turn(rc.getLocation().directionTo(enemyLoc));
-            if (rc.canThrowRat())
-                rc.throwRat();
-            return;
-        }
-        if (squaresAway == 2) {
-            if (diffX == 0 || diffY == 0 || diffX == diffY) {
-                if (rc.getDirection() == toEnemy || rc.canTurn())
-                    rc.turn(toEnemy);
-                else return;
-                
+        if (squaresAway == 3) {
+            // if need to move left or right
+            if (x != enemyLoc.x) {
+                if (rc.canMove(Direction.WEST)) {
+                    rc.move(Direction.WEST);
+                }
+                else if (rc.canMove(Direction.EAST)) {
+                    rc.move(Direction.EAST);
+                }
+                if (rc.canTurn()) {
+                    rc.turn(rc.getLocation().directionTo(enemyLoc));
+                }
                 if (rc.canThrowRat())
                     rc.throwRat();
-                return;
             }
-            else {
-                // if need to move left or right
-                if (x != enemyLoc.x) {
-                    if (rc.canMove(Direction.WEST)) {
-                        rc.move(Direction.WEST);
-                    }
-                    else if (rc.canMove(Direction.EAST)) {
-                        rc.move(Direction.EAST);
-                    }
-                    if (rc.canTurn()) {
-                        rc.turn(rc.getLocation().directionTo(enemyLoc));
-                    }
-                    if (rc.canThrowRat())
-                        rc.throwRat();
+            // if need to move up or down
+            else if (y != enemyLoc.y) {
+                if (rc.canMove(Direction.NORTH)) {
+                    rc.move(Direction.NORTH);
                 }
-                // if need to move up or down
-                else if (y != enemyLoc.y) {
-                    if (rc.canMove(Direction.NORTH)) {
-                        rc.move(Direction.NORTH);
-                    }
-                    else if (rc.canMove(Direction.SOUTH)) {
-                        rc.move(Direction.SOUTH);
-                    }
-                    if (rc.canTurn()) {
-                        rc.turn(rc.getLocation().directionTo(enemyLoc));
-                    }
-                    if (rc.canThrowRat())
-                        rc.throwRat();
+                else if (rc.canMove(Direction.SOUTH)) {
+                    rc.move(Direction.SOUTH);
                 }
-                return;
+                if (rc.canTurn()) {
+                    rc.turn(rc.getLocation().directionTo(enemyLoc));
+                }
+                if (rc.canThrowRat())
+                    rc.throwRat();
             }
+            return;
         }
 
         if (!rc.isMovementReady()) return;

@@ -16,7 +16,7 @@ public class Target {
     public static boolean runningFromCat = false;
     public static MapLocation targetBeforeCat = null;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 3f;
+    public static final float MAP_LENGTH_MULTIPLIER = 1.5f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {

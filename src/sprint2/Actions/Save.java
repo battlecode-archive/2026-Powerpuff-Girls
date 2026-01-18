@@ -42,7 +42,7 @@ public class Save {
 
         if (closestCarriedRatX != -1 && closestCarriedRatY != -1) return true;
 
-        Message[] messages = Comms.getSqueaksLastTurn();
+        Message[] messages = Rat.rc.readSqueaks(Rat.rc.getRoundNum());
 
         if (messages.length != 0) {
             for (Message message : messages) {

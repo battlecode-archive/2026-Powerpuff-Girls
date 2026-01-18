@@ -61,7 +61,7 @@ public class Constants {
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
     public static final int RETREAT_HEALTH = 50;
-    public static final int ROUNDS_RUN_FROM_CAT = 3;
+    public static final int ROUNDS_RUN_FROM_CAT = 2;
 
     // RAT KING
     public static final int ROUNDS_AFTER_CAT = 12;
