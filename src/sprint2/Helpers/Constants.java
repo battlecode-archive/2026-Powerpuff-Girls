@@ -69,6 +69,8 @@ public class Constants {
     public static final int ROUNDS_AFTER_CAT = 8;
     public static final int ROUNDS_AFTER_ENEMY = 8;
     public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 64;
+    public static final int ROUND_SPAWN_KING = 300;
+    public static final int WEALTH = 500;
 
     // GAME CONSTANTS
     public static final int TRAP_DAMAGE = 50;

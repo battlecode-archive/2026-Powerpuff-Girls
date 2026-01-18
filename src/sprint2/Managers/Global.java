@@ -166,7 +166,13 @@ public class Global {
         }
         return 0;
     }
-
+    public static int getEmptyKingIdx() throws GameActionException {
+        for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
+            if (globalArray[i] == 1023)
+                return i/2;
+        }
+        return -1;
+    }
     // ==============================================================================
     private static void editPair(int idx, int x, int y) throws GameActionException {
         Rat.rc.writeSharedArray(idx, x);

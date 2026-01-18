@@ -3,7 +3,6 @@ package sprint2.Rats;
 import sprint2.Rat;
 import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
-import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
 import sprint2.Actions.Save;
 import sprint2.Actions.Squeak;
@@ -33,7 +32,7 @@ public class BabyRat extends Rat {
 
         MapLocation rkLoc = Global.readRatKingLoc(0);
         int idx = Global.readBuildKingFlag();
-        Combine.buildRatKing(idx);
+        
         boolean beingCarried = rc.isBeingCarried();
 
         // if (VisionManager.closestEnemy != null) {

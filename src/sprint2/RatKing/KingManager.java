@@ -5,7 +5,7 @@ import sprint2.Utils.RNG;
 import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
 import sprint2.Rat;
-import sprint2.Actions.Combine;
+import sprint2.Actions.MergeKing;
 import sprint2.DataStructures.Gain;
 import sprint2.Rat;
 import sprint2.Helpers.BugNavigator;
@@ -18,6 +18,8 @@ import sprint2.Rats.RatKing;
 
 
 public class KingManager {
+    
+
     private static RobotController rc;
     private static Direction[] directions;
 
@@ -34,34 +36,8 @@ public class KingManager {
     }
 
     static boolean newloc = true;
-        
-    public static void buildKing(int myIdx, MapLocation location, int spawnTurn) throws GameActionException {
-                // this to manage number of kings in global array
-        Global.pumpHeartbeat(myIdx);
-        int[] newHeartbeats = Global.readHeartbeats();
-        for (int i = 0; i < 5; i ++) {
-            if (newHeartbeats[i] == heartbeats[i]) {
-                livingKings[i] = 0;
-                Global.editRatKingLoc(i, new MapLocation(1023, 1023));
-            }
-            else {
-                livingKings[i] = 1;
-                //System.out.println("living king with idx: " + i);
-            }
-        }
-        heartbeats = newHeartbeats;
-        int idx = -1;
-        for (int i = 0; i < 5; i ++) {
-            if (livingKings[i] == 0) {
-                idx = i;
-                break;
-            }
-        }
 
-        if (idx != -1)
-            KingManager.tryKing(idx, location, spawnTurn);
-    }
-
+    
     public static void fleeCat() throws GameActionException {
         if (!rc.isMovementReady()) return;
         if (VisionManager.closestCat == null) {
@@ -91,7 +67,7 @@ public class KingManager {
                 return;
             }
         }
-        System.out.println("Failed spawn. Should only be because no available squares around king");
+        //System.out.println("Failed spawn. Should only be because no available squares around king");
     }
 
     public static void emergencyAction() throws GameActionException {
@@ -149,28 +125,13 @@ public class KingManager {
         }
     }
 
-    public static boolean attemptToBuildKing(MapLocation dest) throws GameActionException {
-        // not at location to build rat king
-        if (!rc.getLocation().equals(dest)) return false;
-
-        if (rc.canBecomeRatKing()) {
-            rc.becomeRatKing();
-            return true;
-        }
-        return false;
-    }
+    
     public static boolean moveToBuildLocation(MapLocation dest) throws GameActionException {
         if (rc.getLocation().equals(dest))
             return false;
         return true;
     }
 
-    public static boolean tryKing(int idx, MapLocation location, int spawnTurn) throws GameActionException {
-        Combine.writeNewRatKing(location, idx);
-        if (spawnTurn + 1 == rc.getRoundNum())
-            Combine.turnOffNewRatKingFlag(idx);
-        return true;
-    }    
 
     public static int calculateGatherCheeseScore() throws GameActionException {
         if(VisionManager.globalCheeseMines.length == 0) return 0;
@@ -220,5 +181,53 @@ public class KingManager {
                 }
             }
         }
+    }
+
+    public static void pulseHeart(int idx) throws GameActionException {
+        Global.pumpHeartbeat(idx);
+    }
+    public static void setHeartbeats() throws GameActionException {
+        int[] newHeartbeats = Global.readHeartbeats();
+        
+        for (int i = 0; i < 5; i ++) {
+            // heartbeat dies;
+            if (heartbeats[i] == newHeartbeats[i] && Global.readBuildKingFlag() != heartbeats[i]) {
+                // set maplocation of dead hearts to 1023, 1023
+                //Global.editRatKingLoc(i, new MapLocation(1023, 1023));
+                livingKings[i] = 0;
+                Global.killHeartbeat(i);
+            }
+            else {
+                livingKings[i] = 1;
+            }
+        }
+        
+        heartbeats = newHeartbeats;
+    }
+    public static void manageHearts(int idx) throws GameActionException {
+        pulseHeart(idx);
+        setHeartbeats();
+    }
+    public static void spawnKing(MapLocation destToSpawnKing) throws GameActionException {
+        int emptyIdx = Global.getEmptyKingIdx();
+        // return if no empty space for a new king
+        if (emptyIdx == -1)
+            return;
+        // return if buildKingFlag is already set
+        if (Global.readBuildKingFlag() != 1023) return;
+
+        Global.editRatKingLoc(emptyIdx, destToSpawnKing);
+        Global.setBuildKingFlag(emptyIdx);
+    }
+    public static int spawnAndTakeGlobalIndex() throws GameActionException {
+        MapLocation[] kings = Global.readKingLocations();
+        for (int i = 0; i < kings.length; i ++) {
+            MapLocation loc = kings[i];
+            if (Rat.rc.getLocation().distanceSquaredTo(loc) < 7 && Global.readBuildKingFlag() == i) {
+                Global.setBuildKingFlag(1023);
+                return i;
+            }
+        }
+        return 0;
     }
 }
