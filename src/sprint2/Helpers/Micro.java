@@ -177,6 +177,7 @@ public class Micro {
         int y = rc.getLocation().y;
         int diffX = enemyLoc.x - x;
         int diffY = enemyLoc.y - y;
+        //System.out.println(squaresAway);
         if (squaresAway == 3) {
             // if need to move left or right
             if (x != enemyLoc.x) {
@@ -220,6 +221,7 @@ public class Micro {
 
                 if (rc.canThrowRat()) {
                     rc.throwRat();
+                    //System.out.println("OK!");
                 }
                 return;
             }

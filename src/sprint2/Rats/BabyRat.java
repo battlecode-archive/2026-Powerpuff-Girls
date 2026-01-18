@@ -3,8 +3,8 @@ package sprint2.Rats;
 import sprint2.Rat;
 import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
-import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
+import sprint2.Actions.MergeKing;
 import sprint2.Actions.Save;
 import sprint2.Actions.Squeak;
 import sprint2.Helpers.Constants;
@@ -32,8 +32,7 @@ public class BabyRat extends Rat {
         RobotController rc = Rat.rc;
 
         MapLocation rkLoc = Global.readRatKingLoc(0);
-        int idx = Global.readBuildKingFlag();
-        Combine.buildRatKing(idx);
+        
         boolean beingCarried = rc.isBeingCarried();
 
         // if (VisionManager.closestEnemy != null) {
@@ -46,6 +45,8 @@ public class BabyRat extends Rat {
         // } 
 
         // Squeak.runSqueakEnemyKing();
+        if (MergeKing.buildKing())
+            return;
         Squeak.squeakBeingCarried(beingCarried);
         Cat.run();
 
@@ -69,6 +70,7 @@ public class BabyRat extends Rat {
                 // if (VisionManager.learnedEnemyKingLocation != null)
                 //     targetLoc = VisionManager.learnedEnemyKingLocation;
                 rc.setIndicatorDot(targetLoc, 0, 255, 0);
+                
                 Nav.moveTo(targetLoc);
             }
         }

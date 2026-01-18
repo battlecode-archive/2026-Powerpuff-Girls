@@ -23,7 +23,7 @@ public class BugNavigator {
         if (loc.equals(currentLocation))
             return;
 
-        rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
+        //rc.setIndicatorLine(rc.getLocation(),loc,0,255,0);
         if(!rc.isMovementReady()){
             return;
         }

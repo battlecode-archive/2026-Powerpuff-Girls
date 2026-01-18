@@ -156,7 +156,7 @@ public class Global {
         }
     }
     public static void killHeartbeat(int idx) throws GameActionException {
-        editSingle(idx, 1023);
+        editSingle(OFFSET_KING_HEARTBEATS + idx, 1023);
     }
     public static int getKingIdx() throws GameActionException {
         for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
@@ -166,7 +166,21 @@ public class Global {
         }
         return 0;
     }
-
+    public static int getEmptyKingIdx() throws GameActionException {
+        for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
+            if (globalArray[i] == 1023)
+                return i/2;
+        }
+        return -1;
+    }
+    public static int getLivingKings() throws GameActionException {
+        int count = 0;
+        for (int i = 0; i < 5; i ++) {
+            if (globalArray[i * 2] != 1023)
+                count ++;
+        }
+        return count;
+    }
     // ==============================================================================
     private static void editPair(int idx, int x, int y) throws GameActionException {
         Rat.rc.writeSharedArray(idx, x);
@@ -185,4 +199,5 @@ public class Global {
         while (idx < end && globalArray[idx] != 1023) idx++;
         return idx; 
     }
+    
 }

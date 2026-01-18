@@ -1,6 +1,7 @@
 package sprint2.Rats;
 import sprint2.Rat;
-import sprint2.Actions.Combine;
+import sprint2.Actions.MergeKing;
+import sprint2.DEBUG.debug;
 import sprint2.DataStructures.Gain;
 import battlecode.common.*;
 import sprint2.Helpers.Comms;
@@ -34,11 +35,9 @@ public class RatKing extends Rat {
 
     public static int lastSeenEnemyRound = -100;
     public static int prevCheeseAmountExcludingRatCost = 2500;
-
     Message[] messages;
 
-    int ratKingIdx;
-    int spawnTurn = -1;
+    public static int ratKingIdx;
     public static int turnsSinceLastCat = 100;
     public RatKing(RobotController robot) throws GameActionException {
         super(robot);
@@ -55,8 +54,9 @@ public class RatKing extends Rat {
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
-        ratKingIdx = Global.getKingIdx();
-        spawnTurn = rc.getRoundNum();
+        ratKingIdx = KingManager.spawnAndTakeGlobalIndex();
+        System.out.println("RatKing idx: " + ratKingIdx);
+        System.out.println("living kings: " + Global.getLivingKings());
     }
 
     public void start() throws GameActionException {
@@ -66,15 +66,25 @@ public class RatKing extends Rat {
 
     boolean callOnce = false;
     public void turn() throws GameActionException {
-        // System.out.println(Global.readSymmetry());
+        
+        // pulse the heart and kill dead rat kings from global array
+        KingManager.manageHearts(ratKingIdx);
 
         Global.writeAlarm(0);
         Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
 
-        //  MapLocation location = new MapLocation(40, 40);
-        //  KingManager.buildKing(ratKingIdx, location, spawnTurn);
         KingManager.emergencyAction();
+        
+        Global.update();
+        if (rc.getRoundNum() == 1100 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {    
+            KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
+        }
+        if (rc.getRoundNum() == 1920 && Global.getLivingKings() < 2) {
+            KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
+        }
+        
+        //debug.printGlobalArray();
 
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;

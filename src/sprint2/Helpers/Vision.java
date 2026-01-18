@@ -4,6 +4,18 @@ import sprint2.Rat;
 import sprint2.Managers.MapData;
 
 public class Vision {
+    public static MapLocation getClosestRatKing(MapLocation location, MapLocation[] kingLocations) {
+        MapLocation loc = null;
+        for (MapLocation kl : kingLocations) {
+            if (kl.x == 1023)
+                continue;
+            if (loc == null)
+                loc = kl;
+            else if (location.distanceSquaredTo(kl) < location.distanceSquaredTo(loc))
+                loc = kl;
+        }
+        return loc;
+    }
     // 
     public static RobotInfo getClosestRobot(MapLocation location, RobotInfo[] robots) throws GameActionException {
         RobotInfo cRobot = null;
