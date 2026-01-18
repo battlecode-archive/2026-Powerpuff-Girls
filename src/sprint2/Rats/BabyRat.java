@@ -4,6 +4,7 @@ import sprint2.Rat;
 import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Deliver;
+import sprint2.Actions.MergeKing;
 import sprint2.Actions.Save;
 import sprint2.Actions.Squeak;
 import sprint2.Helpers.Constants;
@@ -31,7 +32,6 @@ public class BabyRat extends Rat {
         RobotController rc = Rat.rc;
 
         MapLocation rkLoc = Global.readRatKingLoc(0);
-        int idx = Global.readBuildKingFlag();
         
         boolean beingCarried = rc.isBeingCarried();
 
@@ -45,6 +45,8 @@ public class BabyRat extends Rat {
         // } 
 
         // Squeak.runSqueakEnemyKing();
+        MergeKing.buildKing();
+            
         Squeak.squeakBeingCarried(beingCarried);
         MicroManager.fight();
 

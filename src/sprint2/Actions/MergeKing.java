@@ -16,15 +16,21 @@ public class MergeKing {
         // return if no need to build king
         if (idx == 1023)
             return;
-        // MapLocation loc = Global.readRatKingLoc(idx);
-        // // if we are already there
-        // if (loc == Rat.rc.getLocation())
-        //     return;
-        // else
-        //     Nav.moveTo(loc);
-
-        // if (Rat.rc.getLocation() == loc && Rat.rc.canBuildRat(loc)) {
-        //     Rat.rc.buildRat(loc);
-        // }
+        //System.out.println(idx);
+        MapLocation loc = Global.readRatKingLoc(idx);
+        // if we are already there
+        if (loc.equals(Rat.rc.getLocation()))
+            return;
+        else if (Rat.rc.getLocation().isAdjacentTo(loc) && !Rat.rc.canMove(Rat.rc.getLocation().directionTo(loc)))
+            return;
+        else {
+            //Rat.rc.setIndicatorDot(loc, 255, 0, 0);
+            //System.out.println(loc);
+            Nav.moveTo(loc);
+        }
+        if (Rat.rc.canBecomeRatKing()) {
+            Rat.rc.becomeRatKing();
+        }
+        return;
     }
 }

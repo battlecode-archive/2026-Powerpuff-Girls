@@ -191,17 +191,14 @@ public class KingManager {
         
         for (int i = 0; i < 5; i ++) {
             // heartbeat dies;
-            if (heartbeats[i] == newHeartbeats[i] && Global.readBuildKingFlag() != heartbeats[i]) {
+            if (heartbeats[i] == newHeartbeats[i] && Global.readBuildKingFlag() != i) {
                 // set maplocation of dead hearts to 1023, 1023
-                //Global.editRatKingLoc(i, new MapLocation(1023, 1023));
-                livingKings[i] = 0;
+                Global.editRatKingLoc(i, new MapLocation(1023, 1023));
                 Global.killHeartbeat(i);
-            }
-            else {
-                livingKings[i] = 1;
+                System.out.print(i);
             }
         }
-        
+        System.out.println("");
         heartbeats = newHeartbeats;
     }
     public static void manageHearts(int idx) throws GameActionException {
@@ -223,7 +220,7 @@ public class KingManager {
         MapLocation[] kings = Global.readKingLocations();
         for (int i = 0; i < kings.length; i ++) {
             MapLocation loc = kings[i];
-            if (Rat.rc.getLocation().distanceSquaredTo(loc) < 7 && Global.readBuildKingFlag() == i) {
+            if (Global.readBuildKingFlag() == i) {
                 Global.setBuildKingFlag(1023);
                 return i;
             }

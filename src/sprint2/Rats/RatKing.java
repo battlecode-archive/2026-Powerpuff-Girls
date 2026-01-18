@@ -1,6 +1,7 @@
 package sprint2.Rats;
 import sprint2.Rat;
 import sprint2.Actions.MergeKing;
+import sprint2.DEBUG.debug;
 import sprint2.DataStructures.Gain;
 import battlecode.common.*;
 import sprint2.Helpers.Comms;
@@ -54,6 +55,8 @@ public class RatKing extends Rat {
         //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
         ratKingIdx = KingManager.spawnAndTakeGlobalIndex();
+        System.out.println("RatKing idx: " + ratKingIdx);
+        System.out.println("living kings: " + Global.getLivingKings());
     }
 
     public void start() throws GameActionException {
@@ -72,10 +75,13 @@ public class RatKing extends Rat {
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
 
         KingManager.emergencyAction();
-
-        if (rc.getRoundNum() > 300) {
+        
+        Global.update();
+        if (rc.getRoundNum() == 200 && Global.getLivingKings() == 1) {
             KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
+            
         }
+        //debug.printGlobalArray();
 
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
