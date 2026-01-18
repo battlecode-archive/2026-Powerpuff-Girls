@@ -5,6 +5,8 @@ import sprint2.Actions.Cat;
 import sprint2.Actions.Cheese;
 import sprint2.Actions.Combine;
 import sprint2.Actions.Deliver;
+import sprint2.Actions.Save;
+import sprint2.Actions.Squeak;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Explore;
 import sprint2.Helpers.Micro;
@@ -31,6 +33,7 @@ public class BabyRat extends Rat {
         MapLocation rkLoc = Global.readRatKingLoc(0);
         int idx = Global.readBuildKingFlag();
         Combine.buildRatKing(idx);
+        boolean beingCarried = rc.isBeingCarried();
 
         // if (VisionManager.closestEnemy != null) {
         //     rc.setIndicatorDot(VisionManager.closestEnemy.getLocation(), 255, 255, 0);
@@ -42,6 +45,7 @@ public class BabyRat extends Rat {
         // } 
 
         // Squeak.runSqueakEnemyKing();
+        Squeak.squeakBeingCarried(beingCarried);
         MicroManager.fight();
 
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
@@ -54,6 +58,8 @@ public class BabyRat extends Rat {
 
             if (Cheese.check())
                 Cheese.run();
+            else if (Save.check())
+                Save.run();
             else if (Deliver.check()) {
                 Deliver.run();           
             } else {
