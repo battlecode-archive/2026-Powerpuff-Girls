@@ -49,6 +49,8 @@ public class RatKing extends Rat {
         else {
             Global.initSelfGlobal();
         }
+
+        Gain.init((int) (Math.max(Rat.H, Rat.W) * 1.2f));
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
@@ -64,6 +66,8 @@ public class RatKing extends Rat {
 
     boolean callOnce = false;
     public void turn() throws GameActionException {
+        // System.out.println(Global.readSymmetry());
+
         Global.writeAlarm(0);
         Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
@@ -117,17 +121,17 @@ public class RatKing extends Rat {
             return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.MIN_BABY_RAT_LIMIT);
         }
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= 4) {
-                float breakEvenDiff = 4 - Gain.getAverage();
-                if (breakEvenDiff >= 10) return true;
-                return RNG.rng.nextInt(10) < breakEvenDiff;
+            if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
+                float breakEvenDiff = Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD - Gain.getAverage();
+                if (breakEvenDiff >= 6) return true;
+                return RNG.rng.nextInt(6) < breakEvenDiff;
             } return false;
         } else {
             if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) <= 20) return true;
-            if (Gain.getAverage() <= 5) {
-                float breakEvenDiff = 5 - Gain.getAverage();
-                if (breakEvenDiff >= 15) return true;
-                return RNG.rng.nextInt(15) < breakEvenDiff;
+            if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+                float breakEvenDiff = Constants.GOOD_CHEESE_GAIN_THRESHOLD - Gain.getAverage();
+                if (breakEvenDiff >= 6) return true;
+                return RNG.rng.nextInt(6) < breakEvenDiff;
             } return false;
         }
     }

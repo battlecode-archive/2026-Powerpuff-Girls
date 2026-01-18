@@ -1,11 +1,11 @@
 package sprint2.Managers;
 
 import battlecode.common.*;
-import scala.concurrent.impl.FutureConvertersImpl.P;
 import sprint2.Rat;
 import sprint2.Helpers.Constants;
 import sprint2.Helpers.Micro;
 import sprint2.Helpers.Target;
+import sprint2.Helpers.Vision;
 
 public class MicroManager {
     public static int roundsCarried = 0;
@@ -20,11 +20,11 @@ public class MicroManager {
         }
 
         if (VisionManager.closestEnemy == null) return;
+
         if (rc.isActionReady()) 
             attackAction();
-        else
+        if (!rc.isActionReady())
             cooldownAction();
-
     }
 
     // ASSUMES RC IS ACTION READY
@@ -42,50 +42,71 @@ public class MicroManager {
         }
         
         if (adjSquares == 1) {
-            Micro.adjacentOneShot(closestEnemy);
-            Micro.carry(closestEnemy);
-            if (rc.getCarrying() != null) return;
 
-            Micro.moveToEnemy(closestEnemy, d);
-            Micro.turn(closestEnemy);
-            Micro.carry(closestEnemy);
+
+            Micro.adjacentOneShot(closestEnemy);
+            if (
+                secondClosestEnemy == null ||
+                Micro.adjSquares(rc.getLocation(), secondClosestEnemy.getLocation()) >= 3
+            ) {
+                Micro.carry(closestEnemy);
+                if (rc.getCarrying() != null) return;
+
+                Micro.moveToEnemy(closestEnemy, d);
+                Micro.turn(closestEnemy);
+                Micro.carry(closestEnemy);
+                if (closestEnemy.getHealth() >= rc.getHealth())
+                Micro.trapOnEnemy(closestEnemy);
+            } else {
+                if (VisionManager.allies.length > 1 && Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED) {
+                    Micro.basicAttack(closestEnemy);
+                }
+                Micro.trapOnEnemy(closestEnemy);
+            }
         }
 
         if (adjSquares == 2) {
             Micro.carry(closestEnemy);
             if (rc.getCarrying() != null) return;
+            if (closestEnemy.getType() == UnitType.RAT_KING) {
+                Micro.attackKing(closestEnemy);
+                return;
+            }
 
             Micro.moveToEnemy(closestEnemy, d);
+            Micro.adjacentOneShot(closestEnemy);
 
             // Enemy is looking at us
             if (d == null) {
-                Micro.adjacentOneShot(closestEnemy);
-                Micro.turn(closestEnemy);
+                if (!rc.canSenseLocation(closestEnemyLoc)) Micro.turn(closestEnemy);
+
                 if (
                     secondClosestEnemy == null ||
                     Micro.adjSquares(rc.getLocation(), secondClosestEnemy.getLocation()) >= 3
                 ) {
                     Micro.carry(closestEnemy);
                     if (rc.getCarrying() != null) return;
-                }
-                Micro.trapOnEnemy(closestEnemy);
+                } else {
+                    Micro.trapOnEnemy(closestEnemy);
+                }          
+                if (VisionManager.allies.length > 1 && Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED) {
+                    Micro.basicAttack(closestEnemy);
+                }    
             } 
             // Probably not looking at us
             else {
-                Micro.adjacentOneShot(closestEnemy);
+                if (VisionManager.allies.length > 1) {
+                    Micro.basicAttack(closestEnemy);
+                }
                 Micro.carry(closestEnemy);        
             }         
         }
 
         if (adjSquares == 3) {
+            // Looking at us!!
             if (d == null && closestEnemy.getHealth() >= rc.getHealth()) {
-                Micro.trapOnEnemy(closestEnemy);
-                Micro.moveSideways(closestEnemy);
-                Micro.turn(closestEnemy);
-            }
-            // Probably not looking at us
-            else {
-                Micro.moveToEnemy(closestEnemy, d);
+                if (closestEnemy.getHealth() >= rc.getHealth())
+                    Micro.trapOnEnemy(closestEnemy);
             }
         }
 
@@ -95,13 +116,13 @@ public class MicroManager {
             firstIsGone = true;
         if (firstIsGone && secondClosestEnemy != null) Micro.turn(secondClosestEnemy);
 
-        if (
-            rc.getCarrying() != null && 
-            roundsCarried == 0 && 
-            Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING
-        ) {
-            Target.setAllyKingLocation(3);
-        }
+        // if (
+        //     rc.getCarrying() != null && 
+        //     roundsCarried == 0 && 
+        //     Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING
+        // ) {
+        //     Target.setAllyKingLocation(3);
+        // }
     }
 
     public static void cooldownAction() throws GameActionException {
@@ -111,6 +132,11 @@ public class MicroManager {
 
         if (d != null && d != Direction.CENTER) {
             if (rc.canMove(d)) rc.move(d);
+        } else {
+            if (rc.canMove(rc.getDirection().opposite())) rc.move(rc.getDirection().opposite());
+        }
+
+        if (rc.canTurn()) {
             Micro.turn(closestEnemy);
         }
     }
@@ -133,6 +159,9 @@ public class MicroManager {
         if (VisionManager.closestEnemy != null) {
             Micro.nearAdjustAndThrow(VisionManager.closestEnemy.getLocation());
         }
+        if (Vision.getClosestWall(Rat.rc.getLocation(), VisionManager.mapInfos) != null) {
+            Micro.throwAtWall();
+        }
         Direction currDir = rc.getDirection();
         MapLocation newLoc = rc.getLocation().add(currDir);
         for (int i = 0; i < 2; i++) {
@@ -140,7 +169,15 @@ public class MicroManager {
                 Micro.throwRat();
             }
         }        
-        if (VisionManager.allies.length > 2 && roundAppliesCooldown() && Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING) {
+        if ( roundAppliesCooldown() &&
+            (
+                (
+                    VisionManager.allies.length > 2 &&
+                    Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED_WITH_PADDING
+                ) ||
+                carried.getHealth() <= 24
+            ) 
+        ) {
             Micro.dropRat();
         }
 
@@ -164,4 +201,5 @@ public class MicroManager {
     public static boolean lastRoundsToCarry() {
         return roundsCarried >= 7;
     }
+
 }

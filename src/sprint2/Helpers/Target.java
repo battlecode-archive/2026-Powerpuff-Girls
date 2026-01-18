@@ -13,8 +13,10 @@ public class Target {
     public static int targetSetRound;
 
     public static boolean exploring = false;
+    public static boolean runningFromCat = false;
+    public static MapLocation targetBeforeCat = null;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 2f;
+    public static final float MAP_LENGTH_MULTIPLIER = 3f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {
@@ -29,18 +31,27 @@ public class Target {
     }
 
     private static void setTargetLocation() throws GameActionException {
-        int chance = gatherCheeseScore();
-        // if (exploring) chance = Math.max(0, chance - 30);
-        if (RNG.rng.nextInt(100) < chance) {
-            Mine.assignTargetCheeseMine();
-            targetLocation = Mine.getTargetCheeseMine();
-            exploring = false;
-        } else {
-            Explore.assignExplore(null, false);
+        if (runningFromCat && targetBeforeCat != null) {
+            runningFromCat = false;        
+            Explore.assignExplore(targetBeforeCat, true);
             targetLocation = Explore.getExploreTarget();
             exploring = true;
+            targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 20;
+            targetBeforeCat = null;
+        } else {
+            int chance = gatherCheeseScore();
+            // if (exploring) chance = Math.max(0, chance - 30);
+            if (RNG.rng.nextInt(100) < chance) {
+                Mine.assignTargetCheeseMine();
+                targetLocation = Mine.getTargetCheeseMine();
+                exploring = false;
+            } else {
+                Explore.assignExplore(null, false);
+                targetLocation = Explore.getExploreTarget();
+                exploring = true;
+            }
+            targetSetRound = Rat.rc.getRoundNum();
         }
-        targetSetRound = Rat.rc.getRoundNum();
     }
 
     private static boolean expiredTargetLocation() throws GameActionException {
@@ -52,9 +63,11 @@ public class Target {
 
     public static void setAwayCatLocation(MapLocation cat) throws GameActionException {
         Explore.assignExplore(cat, false);
+        targetBeforeCat = targetLocation;
         targetLocation = Explore.getExploreTarget();
         exploring = true;
-        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 3;
+        targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + Constants.ROUNDS_RUN_FROM_CAT;
+        runningFromCat = true;
     }
 
     public static void setAllyKingLocation(int rounds) throws GameActionException {
@@ -66,5 +79,9 @@ public class Target {
 
     private static int expiredRounds() {
         return (int) ((float)(Rat.W + Rat.H) / 2 * MAP_LENGTH_MULTIPLIER);
+    }
+
+    public static boolean isRunningFromCat() throws GameActionException {
+        return runningFromCat;
     }
 }

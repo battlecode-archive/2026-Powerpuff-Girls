@@ -62,7 +62,6 @@ public class KingManager {
             KingManager.tryKing(idx, location, spawnTurn);
     }
 
-
     public static void fleeCat() throws GameActionException {
         if (!rc.isMovementReady()) return;
         if (VisionManager.closestCat == null) {
@@ -105,10 +104,10 @@ public class KingManager {
             Global.writeAlarm(VisionManager.enemies.length);
 
             if (
-                (
-                    rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD &&
-                    (consecutiveHighAlarmRounds <= 3)
-                ) ||
+                // (
+                //     rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD &&
+                //     (consecutiveHighAlarmRounds == 1)
+                // ) ||
                 (VisionManager.enemies.length >= VisionManager.allies.length * 0.5f)
             )
                 emergencySpawn();
@@ -175,6 +174,9 @@ public class KingManager {
 
     public static int calculateGatherCheeseScore() throws GameActionException {
         if(VisionManager.globalCheeseMines.length == 0) return 0;
+
+        if (rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD)
+            return Constants.MIN_CHEESE_GATHER_SCORE;
 
         float averageCheeseGain = Gain.getAverage();
         if (averageCheeseGain < Constants.BAD_CHEESE_GAIN_THRESHOLD) 

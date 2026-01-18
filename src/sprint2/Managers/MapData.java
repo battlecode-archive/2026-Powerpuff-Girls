@@ -2,7 +2,6 @@ package sprint2.Managers;
 
 import battlecode.common.*;
 import battlecode.common.TrapType;
-import battlecode.world.Trap;
 import sprint2.Rat;
 import sprint2.Utils.RNG;
 
@@ -23,7 +22,11 @@ public class MapData {
         }
     }
 
-    public static void updateSymmmetry(MapInfo[] infos) {
+    public static void updateSymmmetry(MapInfo[] infos) throws GameActionException {
+        int globalSymm = Global.readSymmetry();
+        if (symmetry != globalSymm) {
+            symmetry &= globalSymm;
+        }
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
             if (symmetry == 1) {
                 for (MapInfo mapInfo: infos) {

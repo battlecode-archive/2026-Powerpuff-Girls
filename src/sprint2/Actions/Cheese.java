@@ -16,6 +16,8 @@ public class Cheese {
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
 
+        rc.setIndicatorString(roundsOnCheese + "");
+
         boolean picked = false;
         if (
             VisionManager.closestCheese != null && 
@@ -62,6 +64,19 @@ public class Cheese {
             }
         } else {
             roundsOnCheese = 0;
+        }
+
+        if (VisionManager.closestCheeseMine != null) {
+            MapLocation loc = VisionManager.closestCheeseMine.getMapLocation();
+            if (rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT || rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD)
+                if (rc.canPlaceRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH)))
+                    rc.placeRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH));
+                if (rc.canPlaceRatTrap(loc.add(Direction.SOUTH).add(Direction.SOUTH)))
+                    rc.placeRatTrap(loc.add(Direction.SOUTH).add(Direction.SOUTH));
+                if (rc.canPlaceRatTrap(loc.add(Direction.EAST).add(Direction.EAST)))
+                    rc.placeRatTrap(loc.add(Direction.EAST).add(Direction.EAST));
+                if (rc.canPlaceRatTrap(loc.add(Direction.WEST).add(Direction.WEST)))
+                    rc.placeRatTrap(loc.add(Direction.WEST).add(Direction.WEST));
         }
 
         if (lastSeenClosestCheeseInfo != null) {

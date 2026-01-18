@@ -1,6 +1,7 @@
 package sprint2.Helpers;
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Managers.MapData;
 
 public class Vision {
     // 
@@ -126,6 +127,45 @@ public class Vision {
             if (robot.getLocation().equals(loc))
                 return true;
         }
+        return false;
+    }
+    public static MapInfo getClosestWall(MapLocation loc, MapInfo[] mapInfos) throws GameActionException {
+        MapInfo block = null;
+        for (MapInfo info : mapInfos) {
+            if (block == null && (info.isDirt() || info.isWall()))
+                block = info;
+            else if ((info.isDirt() || info.isWall()) && loc.distanceSquaredTo(info.getMapLocation()) < loc.distanceSquaredTo(block.getMapLocation()))
+                block = info;
+        }
+        return block;
+    }
+    public static MapInfo getClosestWallAllDirections(MapLocation loc, int mapWidth, int mapHeight) throws GameActionException {
+        MapInfo block = null;
+        int xLowEdge = Math.max(loc.x - 4, 0);
+        int xHighEdge = Math.min(loc.x + 5, mapWidth);
+        int yLowEdge = Math.max(loc.y - 4, 0);
+        int yHighEdge = Math.min(loc.y + 5, mapHeight);
+        for (int i = xLowEdge; i < xHighEdge; i ++) {
+            for (int j = yLowEdge; j < yHighEdge; j ++) {
+                MapInfo info = MapData.mapInfos[i][j];
+                if (info == null)
+                    continue;
+                if (block == null && (info.isDirt() || info.isWall()) && perfectAngle(loc, info.getMapLocation()))
+                    block = info;
+                else if (block != null && (info.isDirt() || info.isWall()) && 
+                            loc.distanceSquaredTo(block.getMapLocation()) > loc.distanceSquaredTo(info.getMapLocation()) && perfectAngle(loc, info.getMapLocation())) {
+                    block = info;
+                }
+            }
+        }
+        return block;
+    }
+    public static boolean perfectAngle(MapLocation org, MapLocation target) throws GameActionException {
+        int diffX = Math.abs(target.x - org.x);
+        int diffY = Math.abs(target.y - org.y);
+
+        if (diffX == 0 || diffY == 0 || Math.abs(diffX - diffY) == 0)
+            return true;
         return false;
     }
 }

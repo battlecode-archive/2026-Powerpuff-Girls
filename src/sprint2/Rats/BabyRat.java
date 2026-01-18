@@ -30,6 +30,7 @@ public class BabyRat extends Rat {
     }
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
+
         MapLocation rkLoc = Global.readRatKingLoc(0);
         int idx = Global.readBuildKingFlag();
         Combine.buildRatKing(idx);

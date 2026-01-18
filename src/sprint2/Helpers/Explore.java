@@ -1,9 +1,9 @@
 package sprint2.Helpers;
 
 import sprint2.Rat;
+import sprint2.DataStructures.Gain;
 import sprint2.Managers.Global;
 import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
 import sprint2.Utils.RNG;
 import battlecode.common.*;
 
@@ -24,8 +24,17 @@ public class Explore {
             else
                 assignExplore3Dir(Rat.dirTo(loc).opposite());
         else 
-            if (RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE) {
+            if (
+                RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE ||
+                (
+                    Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION && (
+                        Rat.rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD ||
+                        Gain.getAverage() > Constants.GOOD_CHEESE_GAIN_THRESHOLD
+                    )
+                )
+            ) {
                 MapLocation ref = MapData.priorityReflection(Global.readSpawn());
+                System.out.println(ref);
                 if (ref != null) { 
                     assignExplore3Dir(Rat.dirTo(ref));
                 } else {               
@@ -82,7 +91,7 @@ public class Explore {
     }
 
     public static boolean movingOutOfMap(Direction dir){
-        MapLocation loc = Rat.rc.getLocation().translate(dir.getDeltaX() * 4, dir.getDeltaY() * 4);
+        MapLocation loc = Rat.rc.getLocation().translate(dir.getDeltaX() * 3, dir.getDeltaY() * 3);
         return !Rat.rc.onTheMap(loc);
     }
 
