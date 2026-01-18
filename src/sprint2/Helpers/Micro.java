@@ -22,7 +22,7 @@ public class Micro {
                 if (rc.canAttack(enemyLoc, Calc.cheeseForDamage(enemy.getHealth()))) {
                     rc.attack(enemyLoc, Calc.cheeseForDamage(enemy.getHealth()));
                 }
-            } else {
+            } else if (enemy.health >= 40) {
                 if (rc.canPlaceRatTrap(enemyLoc)) {
                     rc.placeRatTrap(enemyLoc);
                 }
@@ -63,7 +63,7 @@ public class Micro {
     }
 
     public static void trapOnEnemy(RobotInfo enemy) throws GameActionException {
-        if (Rat.rc.getAllCheese() < Constants.MIN_CHEESE_THRESHOLD) return;
+        if (Rat.rc.getAllCheese() < Constants.TRAP_CHEESE_THRESHOLD) return;
 
         MapLocation enemyLoc = enemy.getLocation();
         MapLocation currLoc = Rat.rc.getLocation();

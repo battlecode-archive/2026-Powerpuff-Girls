@@ -24,6 +24,7 @@ public class Comms {
     public static void squeakEnemyKingLocation(MapLocation enemyLocation) {
         Rat.rc.squeak(Encoder.Encode(7, enemyLocation));
     }
+    
     public static MapLocation getClosestEnemyKingLocationSqueaked(Message[] messages) {
         MapLocation location = null;
         for (int i = 0; i < messages.length; i ++) {
@@ -35,9 +36,11 @@ public class Comms {
         }
         return location;
     }
+
     public static Message[] getSqueaksLastTurn() {
         return Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
     }
+
     public static void ratKingParse(int msg) throws GameActionException {
         int type = Encoder.getType(msg);
         int x = Encoder.getX(msg);
