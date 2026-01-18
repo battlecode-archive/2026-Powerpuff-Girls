@@ -28,8 +28,7 @@ public class Explore {
                 RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE ||
                 (
                     Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION && (
-                        Rat.rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD ||
-                        Gain.getAverage() > Constants.GOOD_CHEESE_GAIN_THRESHOLD
+                        Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD
                     )
                 )
             ) {

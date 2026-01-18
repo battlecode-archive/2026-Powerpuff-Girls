@@ -27,15 +27,15 @@ public class Mine {
 
     public static void assignTargetCheeseMine() throws GameActionException {
         targetCheeseMine = randomCheeseMine();
-
-        int refs = MapData.reflectionCount();
-        float param = 1.5f;
-        float total = 1 + refs * param;
-
-        if (RNG.rng.nextFloat(total) > 1) {
+        
+        if (canExploreCheeseMineReflection()) {
             MapLocation randRef = MapData.existingReflection(randomCheeseMine());
             if (randRef != null) targetCheeseMine = randRef;
         }
+        // int refs = MapData.reflectionCount();
+        // float param = 1.5f;
+        // float total = 1 + refs * param;
+
     }
 
     public static MapLocation randomCheeseMine() throws GameActionException {
@@ -47,10 +47,14 @@ public class Mine {
         MapLocation[] cheeseMines = VisionManager.globalCheeseMines;
         for (MapLocation loc: cheeseMines) {
             if (mineLoc.equals(loc)) return true;
-            for (MapLocation ref: MapData.possibleReflections(loc)) {
-                if (ref != null && ref.equals(mineLoc)) return true;    
-            }
+            // for (MapLocation ref: MapData.possibleReflections(loc)) {
+            //     if (ref != null && ref.equals(mineLoc)) return true;    
+            // }
         }
         return false;
+    }
+
+    public static boolean canExploreCheeseMineReflection() throws GameActionException {
+        return RNG.rng.nextInt(100) < Target.gatherCheeseScore();
     }
 }

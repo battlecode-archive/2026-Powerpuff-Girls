@@ -68,7 +68,7 @@ public class Cheese {
 
         if (VisionManager.closestCheeseMine != null) {
             MapLocation loc = VisionManager.closestCheeseMine.getMapLocation();
-            if (rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT || rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD)
+            if (rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD)
                 if (rc.canPlaceRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH)))
                     rc.placeRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH));
                 if (rc.canPlaceRatTrap(loc.add(Direction.SOUTH).add(Direction.SOUTH)))

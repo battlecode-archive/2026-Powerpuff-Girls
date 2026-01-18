@@ -1,5 +1,6 @@
 package sprint2.Managers;
 
+import sprint2.Helpers.Nav;
 import battlecode.common.*;
 import sprint2.Rat;
 import sprint2.Helpers.Constants;
@@ -86,9 +87,9 @@ public class MicroManager {
                 ) {
                     Micro.carry(closestEnemy);
                     if (rc.getCarrying() != null) return;
-                } else {
-                    Micro.trapOnEnemy(closestEnemy);
-                }          
+                } 
+                    
+                Micro.trapOnEnemy(closestEnemy);        
                 if (VisionManager.allies.length > 1 && Rat.distTo(VisionManager.allyRatKingLocation) > Constants.EMERGENCY_RADIUS_SQUARED) {
                     Micro.basicAttack(closestEnemy);
                 }    
@@ -144,7 +145,7 @@ public class MicroManager {
     public static void carryingAction() throws GameActionException {
         if (Rat.rc.isActionReady())
             carryingAttackAction();
-        else
+        if (!Rat.rc.isActionReady())
             carryingCooldownAction();
     }
 
@@ -191,7 +192,9 @@ public class MicroManager {
     }
 
     public static void carryingCooldownAction() throws GameActionException {
-
+        if (VisionManager.enemies.length > 1 && roundsCarried <= 2) {
+            Nav.moveTo(VisionManager.allyRatKingLocation);
+        }
     }
 
     public static boolean roundAppliesCooldown() {

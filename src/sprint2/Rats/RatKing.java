@@ -110,29 +110,38 @@ public class RatKing extends Rat {
     }
 
     private static boolean spawnCondition() throws GameActionException {
+        int ratCount = Calc.determineNumBabyRats(rc.getCurrentRatCost());
+        int allCheese = rc.getAllCheese();
+        
         if (rc.getRoundNum() <= 100) {
-            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < 18);
+            return (ratCount < 18);
         } 
 
-        int allCheese = rc.getAllCheese();
         if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) 
-            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.DANGER_BABY_RAT_LIMIT);
+            return (ratCount < Constants.DANGER_BABY_RAT_LIMIT);
         if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            return (Calc.determineNumBabyRats(rc.getCurrentRatCost()) < Constants.MIN_BABY_RAT_LIMIT);
+            return (ratCount < Constants.MIN_BABY_RAT_LIMIT);
         }
+        
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
             if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
-                float breakEvenDiff = Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD - Gain.getAverage();
-                if (breakEvenDiff >= 6) return true;
-                return RNG.rng.nextInt(6) < breakEvenDiff;
-            } return false;
-        } else {
-            if (Calc.determineNumBabyRats(rc.getCurrentRatCost()) <= 20) return true;
+                if (ratCount <= Constants.MAX_BABY_RAT_LIMIT) return true;
+                return rc.getRoundNum() % spawnInterval() == 0;
+            }
+        } else if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
             if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
-                float breakEvenDiff = Constants.GOOD_CHEESE_GAIN_THRESHOLD - Gain.getAverage();
-                if (breakEvenDiff >= 6) return true;
-                return RNG.rng.nextInt(6) < breakEvenDiff;
-            } return false;
+                if (ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT) return true;
+                return rc.getRoundNum() % spawnInterval() == 0;
+            }
+        } else {
+            if (rc.getAllCheese() - rc.getCurrentRatCost() > Constants.WEALTHY_CHEESE_THRESHOLD) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    private static int spawnInterval() {
+        return (Rat.H + Rat.W) / 12;
     }
 }

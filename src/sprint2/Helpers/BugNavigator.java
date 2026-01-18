@@ -255,14 +255,18 @@ public class BugNavigator {
 
     public static void wrappedStrafeMove(Direction d) throws GameActionException {
         Nav.removeDirtPriority(d);
-        Direction turnDirection;
-        if (lookRight) 
-            turnDirection = d.rotateRight();
-        else
-            turnDirection = d.rotateLeft();
-        boolean success = Nav.strafeMove(d, turnDirection);
-        if (success)
-            lookRight = !lookRight;
+        if (Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT) {
+            Nav.simpleMove(d);
+        } else {
+            Direction turnDirection;
+            if (lookRight) 
+                turnDirection = d.rotateRight();
+            else
+                turnDirection = d.rotateLeft();
+            boolean success = Nav.strafeMove(d, turnDirection);
+            if (success)
+                lookRight = !lookRight;
+        }
     
     }
 

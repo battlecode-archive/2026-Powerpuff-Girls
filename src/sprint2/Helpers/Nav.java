@@ -13,7 +13,7 @@ public class Nav {
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 10;
+    public static final int BUGNAV_ROUNDS = 5;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -32,6 +32,9 @@ public class Nav {
             BugNavigator.moveTo(target);
             return;
         }
+
+        if (Rat.distTo(target) <= GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) if (Rat.rc.canTurn()) Rat.rc.turn(Rat.dirTo(target));
+
 
         Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
 
@@ -72,11 +75,11 @@ public class Nav {
         }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
-            Direction bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);;
-            // if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
-            //     bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
-            // else
-            //     bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
+            Direction bellmanFordDirection; //= BellmanFordNavigator.getBestDirection(target);;
+            if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
+                bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
+            else
+                bellmanFordDirection = BellmanFordCheeseNavigator.getBestDirection(target);
             if (bellmanFordDirection != null) {
                 Direction turnDir;
                 if (turnRight)
@@ -86,9 +89,13 @@ public class Nav {
                 rc.setIndicatorDot(rc.adjacentLocation(bellmanFordDirection), 255, 0, 0);
 
                 removeDirtPriority(bellmanFordDirection);
-                boolean success = strafeMove(bellmanFordDirection, turnDir);
-                if (success)
-                    turnRight = !turnRight;
+                if (rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT) {
+                    simpleMove(bellmanFordDirection);
+                } else {
+                    boolean success = strafeMove(bellmanFordDirection, turnDir);
+                    if (success)
+                        turnRight = !turnRight;
+                }
                 // System.out.println("bf " + bellmanFordDirection);
                 return;
             } else {
