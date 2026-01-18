@@ -149,15 +149,23 @@ public class Vision {
                 MapInfo info = map[i][j];
                 if (info == null)
                     continue;
-                if (block == null && (info.isDirt() || info.isWall()))
+                if (block == null && (info.isDirt() || info.isWall()) && perfectAngle(loc, info.getMapLocation()))
                     block = info;
                 else if (block != null && (info.isDirt() || info.isWall()) && 
-                            loc.distanceSquaredTo(block.getMapLocation()) > loc.distanceSquaredTo(info.getMapLocation())) {
+                            loc.distanceSquaredTo(block.getMapLocation()) > loc.distanceSquaredTo(info.getMapLocation()) && perfectAngle(loc, info.getMapLocation())) {
                     block = info;
                 }
             }
         }
         return block;
+    }
+    public static boolean perfectAngle(MapLocation org, MapLocation target) throws GameActionException {
+        int diffX = Math.abs(target.x - org.x);
+        int diffY = Math.abs(target.y - org.y);
+
+        if (diffX == 0 || diffY == 0 || Math.abs(diffX - diffY) == 0)
+            return true;
+        return false;
     }
 }
 

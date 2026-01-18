@@ -257,6 +257,7 @@ public class Micro {
             }
         }
     }
+
     // Return Direction.CENTER for out of vision
     // Return null for no options
     public static Direction escapeEnemyVisionDirection(RobotInfo enemy) throws GameActionException {
