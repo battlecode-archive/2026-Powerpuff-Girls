@@ -77,10 +77,10 @@ public class RatKing extends Rat {
         KingManager.emergencyAction();
         
         Global.update();
-        if (rc.getRoundNum() == 1100 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {    
-            KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
-        }
-        if (rc.getRoundNum() == 1920 && Global.getLivingKings() < 2) {
+        // if (rc.getRoundNum() == 1100 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {    
+        //     KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
+        // }
+        if (rc.getRoundNum() == 1920 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {
             KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
         }
         
