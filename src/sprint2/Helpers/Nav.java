@@ -7,13 +7,13 @@ import sprint2.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 4;
-    public static final int FORD_BYTECODE_REQ = 9000;
+    public static final int ROUNDS_STUCK_IN_FORD = 5;
+    public static final int FORD_BYTECODE_REQ = 12000;
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 5;
+    public static final int BUGNAV_ROUNDS = 20;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -34,7 +34,6 @@ public class Nav {
         }
 
         if (Rat.distTo(target) <= GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) if (Rat.rc.canTurn()) Rat.rc.turn(Rat.dirTo(target));
-
 
         Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
 

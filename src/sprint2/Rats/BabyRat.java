@@ -48,6 +48,8 @@ public class BabyRat extends Rat {
         if (MergeKing.buildKing())
             return;
         Squeak.squeakBeingCarried(beingCarried);
+        Cat.run();
+
         MicroManager.fight();
 
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
@@ -56,15 +58,13 @@ public class BabyRat extends Rat {
             Deliver.transmit(rkLoc);
         }
         else {
-            Cat.run();
-
+            Deliver.transmit(rkLoc);
             if (Save.check())
                 Save.run();
-
-            if (Cheese.check())
-                Cheese.run();
-            else if (Deliver.check()) {
-                Deliver.run();           
+            if (Deliver.check())
+                Deliver.run();
+            else if (Cheese.check()) {
+                Cheese.run();           
             } else {
                 MapLocation targetLoc = Target.getTargetLocation();
                 // if (VisionManager.learnedEnemyKingLocation != null)

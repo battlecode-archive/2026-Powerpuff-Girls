@@ -49,7 +49,7 @@ public class RatKing extends Rat {
             Global.initSelfGlobal();
         }
 
-        Gain.init((int) (Math.max(Rat.H, Rat.W) * 1.2f));
+        Gain.init((int) ((Rat.H + Rat.W) / 4));
         
         MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
         //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);

@@ -89,10 +89,16 @@ public class Cheese {
 
     public static boolean check() throws GameActionException {
         return !(
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT || 
-            VisionManager.closestEnemy != null ||
+            (
+                Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT &&
+                VisionManager.closestEnemy != null
+            ) 
+             ||
             roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE ||
-            VisionManager.closestCheese == null
+            (
+                lastSeenClosestCheeseInfo == null &&
+                VisionManager.closestCheese == null
+            )
         );
     }
 

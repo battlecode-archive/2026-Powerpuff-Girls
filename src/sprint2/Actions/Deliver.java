@@ -28,7 +28,7 @@ public class Deliver {
 
     public static boolean check() throws GameActionException {
         return (         
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT 
+            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
             || 
             (
                 Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
@@ -38,6 +38,11 @@ public class Deliver {
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
                 hasInfoToRelay()
+            )
+            ||
+            (
+                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT &&
+                Rat.rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION
             )
         );
     }
@@ -51,7 +56,10 @@ public class Deliver {
             }
         }
 
-        if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED)) {
+        if (
+            kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) &&
+            rawCheeseCount >= 20
+        ) {
             if (rc.canTurn())
                 rc.turn(Rat.dirTo(kingLoc));
             if (rc.canTransferCheese(kingLoc, rawCheeseCount)) {

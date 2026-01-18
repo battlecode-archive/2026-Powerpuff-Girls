@@ -2,6 +2,7 @@ package sprint2.Helpers;
 
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Utils.Encoder;
 import sprint2.Managers.MapData;
 import sprint2.Managers.VisionManager;
 import sprint2.Utils.Calc;
@@ -34,6 +35,7 @@ public class Micro {
         RobotController rc = Rat.rc;
         if (rc.canCarryRat(enemy.getLocation())) {
             rc.carryRat(enemy.getLocation());
+            retreat();
         }
     }
 
@@ -41,6 +43,7 @@ public class Micro {
         RobotController rc = Rat.rc;
         if (enemy.getLocation().equals(rc.getLocation())) return false;
         if (!rc.isMovementReady()) return false;
+        if (rc.getHealth() <= Constants.RETREAT_HEALTH) return false;
 
         boolean success = false;
         if (recommended != null && recommended != Direction.CENTER) {
@@ -132,13 +135,13 @@ public class Micro {
         if (Rat.rc.canThrowRat()) Rat.rc.throwRat();
     }
 
-    // public static void evade(RobotInfo enemy) throws GameActionException {
-    //     RobotController rc = Rat.rc;
-    //     if (rc.isMovementReady()) {
-    //         Direction d = escapeEnemyVisionDirection(enemy);
-    //         if (rc.canMove(d)) rc.move(d);
-    //     }
-    // }
+    public static void retreat() throws GameActionException {
+        RobotController rc = Rat.rc;
+        Direction back = rc.getDirection().opposite();
+        if (rc.canMove(back)) rc.move(back);
+        if (rc.canMove(back.rotateLeft())) rc.move(back.rotateLeft());
+        if (rc.canMove(back.rotateRight())) rc.move(back.rotateRight());
+    }
 
     public static void moveSideways(RobotInfo enemy) throws GameActionException {
         Direction toEnemy = Rat.dirTo(enemy.getLocation());
@@ -303,5 +306,32 @@ public class Micro {
         return d.getDirectionOrderNum() % 2 == 1;
     }
 
+    public static void processSqueak() throws GameActionException {
+        if (VisionManager.closestEnemy == null && Rat.rc.canTurn()) {
+            for (Message message: VisionManager.messages) {
+                int bytes = message.getBytes();
+                int type = Encoder.getType(bytes);
+                if (type == Comms.ALERT_ALLY) {
+                    int x = Encoder.getX(bytes);
+                    int y = Encoder.getY(bytes);
+                    MapLocation enemy = new MapLocation(x, y);
+                    if (Rat.distTo(enemy) <= 20 && !enemy.equals(Rat.rc.getLocation())) {
+                        if (Rat.rc.canTurn()) {
+                            Rat.rc.turn(Rat.dirTo(enemy));
+                            VisionManager.update();                
+                            return;
+                        }
+                    }
+                }
 
+            }
+        }
+    }
+
+    public static void supportAlly() throws GameActionException {
+        RobotInfo ally = VisionManager.closestAlly;
+        if (ally != null) {
+            BugNavigator.fuzzyMove(Rat.dirTo(ally.getLocation()));
+        }
+    }
 }

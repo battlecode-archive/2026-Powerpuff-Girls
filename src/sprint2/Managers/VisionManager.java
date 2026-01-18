@@ -27,6 +27,8 @@ public class VisionManager {
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
 
+    public static Message[] messages;
+
     public static RobotInfo secondClosestEnemy;
 
     public static void init(RobotController robot) throws GameActionException {
@@ -50,6 +52,8 @@ public class VisionManager {
         closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
         closestEnemyRatKing = Vision.getClosestType(currentLocation, enemies, UnitType.RAT_KING);
         globalCheeseMines = Global.readCheeseMineLocations();
+
+        messages = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
         if (!Vision.checkRobotInfoOnMapInfo(mapInfos, learnedEnemyKingLocation, closestEnemyRatKing)) {
             learnedEnemyKingLocation = null;
         }
