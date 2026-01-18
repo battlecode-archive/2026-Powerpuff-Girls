@@ -14,6 +14,7 @@ public class Target {
 
     public static boolean exploring = false;
     public static boolean runningFromCat = false;
+    public static MapLocation targetBeforeCat = null;
 
     public static final float MAP_LENGTH_MULTIPLIER = 2f;
 
@@ -30,19 +31,27 @@ public class Target {
     }
 
     private static void setTargetLocation() throws GameActionException {
-        runningFromCat = false;
-        int chance = gatherCheeseScore();
-        // if (exploring) chance = Math.max(0, chance - 30);
-        if (RNG.rng.nextInt(100) < chance) {
-            Mine.assignTargetCheeseMine();
-            targetLocation = Mine.getTargetCheeseMine();
-            exploring = false;
-        } else {
-            Explore.assignExplore(null, false);
+        if (runningFromCat && targetBeforeCat != null) {
+            runningFromCat = false;        
+            Explore.assignExplore(targetBeforeCat, true);
             targetLocation = Explore.getExploreTarget();
             exploring = true;
+            targetSetRound = Rat.rc.getRoundNum();
+            targetBeforeCat = null;
+        } else {
+            int chance = gatherCheeseScore();
+            // if (exploring) chance = Math.max(0, chance - 30);
+            if (RNG.rng.nextInt(100) < chance) {
+                Mine.assignTargetCheeseMine();
+                targetLocation = Mine.getTargetCheeseMine();
+                exploring = false;
+            } else {
+                Explore.assignExplore(null, false);
+                targetLocation = Explore.getExploreTarget();
+                exploring = true;
+            }
+            targetSetRound = Rat.rc.getRoundNum();
         }
-        targetSetRound = Rat.rc.getRoundNum();
     }
 
     private static boolean expiredTargetLocation() throws GameActionException {
@@ -54,6 +63,7 @@ public class Target {
 
     public static void setAwayCatLocation(MapLocation cat) throws GameActionException {
         Explore.assignExplore(cat, false);
+        targetBeforeCat = targetLocation;
         targetLocation = Explore.getExploreTarget();
         exploring = true;
         targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + Constants.ROUNDS_RUN_FROM_CAT;

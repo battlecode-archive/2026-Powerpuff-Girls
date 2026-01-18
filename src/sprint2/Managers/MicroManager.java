@@ -59,6 +59,7 @@ public class MicroManager {
                 Micro.attackKing(closestEnemy);
                 return;
             }
+
             Micro.moveToEnemy(closestEnemy, d);
 
             // Enemy is looking at us
@@ -72,7 +73,8 @@ public class MicroManager {
                     Micro.carry(closestEnemy);
                     if (rc.getCarrying() != null) return;
                 }
-                Micro.trapOnEnemy(closestEnemy);
+                if (closestEnemy.getHealth() >= rc.getHealth())
+                    Micro.trapOnEnemy(closestEnemy);
             } 
             // Probably not looking at us
             else {
@@ -137,7 +139,7 @@ public class MicroManager {
         if (VisionManager.closestEnemy != null) {
             Micro.nearAdjustAndThrow(VisionManager.closestEnemy.getLocation());
         }
-        if (Vision.getClosestWall(Rat.rc.getLocation(), VisionManager.mapInfos) != null && roundsCarried > 5) {
+        if (Vision.getClosestWall(Rat.rc.getLocation(), VisionManager.mapInfos) != null) {
             Micro.throwAtWall();
         }
         Direction currDir = rc.getDirection();

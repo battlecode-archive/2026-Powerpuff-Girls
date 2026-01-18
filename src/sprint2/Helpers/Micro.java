@@ -233,14 +233,16 @@ public class Micro {
                 if (rc.getDirection() == toEnemy || rc.canTurn())
                     rc.turn(toEnemy);
 
-                if (rc.canThrowRat())
+                if (rc.canThrowRat()) {
                     rc.throwRat();
+                    System.out.println("OK!");
+                }
                 return;
             }
         }
     }
     public static void throwAtWall() throws GameActionException {
-        MapInfo wall = Vision.getClosestWallAllDirections(Rat.rc.getLocation(), MapData.mapInfos, Rat.rc.getMapWidth(), Rat.rc.getMapHeight());
+        MapInfo wall = Vision.getClosestWallAllDirections(Rat.rc.getLocation(), Rat.rc.getMapWidth(), Rat.rc.getMapHeight());
         if (wall != null) {
             Direction d = Rat.rc.getLocation().directionTo(wall.getMapLocation());
             if (Rat.rc.canTurn()) {

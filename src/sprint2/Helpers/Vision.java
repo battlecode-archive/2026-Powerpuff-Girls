@@ -1,6 +1,7 @@
 package sprint2.Helpers;
 import battlecode.common.*;
 import sprint2.Rat;
+import sprint2.Managers.MapData;
 
 public class Vision {
     // 
@@ -138,7 +139,7 @@ public class Vision {
         }
         return block;
     }
-    public static MapInfo getClosestWallAllDirections(MapLocation loc, MapInfo[][] map, int mapWidth, int mapHeight) throws GameActionException {
+    public static MapInfo getClosestWallAllDirections(MapLocation loc, int mapWidth, int mapHeight) throws GameActionException {
         MapInfo block = null;
         int xLowEdge = Math.max(loc.x - 4, 0);
         int xHighEdge = Math.min(loc.x + 5, mapWidth);
@@ -146,7 +147,7 @@ public class Vision {
         int yHighEdge = Math.min(loc.y + 5, mapHeight);
         for (int i = xLowEdge; i < xHighEdge; i ++) {
             for (int j = yLowEdge; j < yHighEdge; j ++) {
-                MapInfo info = map[i][j];
+                MapInfo info = MapData.mapInfos[i][j];
                 if (info == null)
                     continue;
                 if (block == null && (info.isDirt() || info.isWall()) && perfectAngle(loc, info.getMapLocation()))
