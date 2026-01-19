@@ -49,5 +49,14 @@ public class MicroBabyManager {
             cats = VisionManager.cats;
             adjCats = Vision.squareSurroundingRobots(loc, cats);
         }
+        int moveScore() {
+            return 0;
+        }
+        int attackScore() {
+            return 0;
+        }
+        int score() {
+            return moveScore() + attackScore();
+        }
     }
 }
