@@ -1,12 +1,12 @@
-package sprint2.Actions;
+package Nike.Actions;
 
-import sprint2.Helpers.Constants;
+import Nike.Helpers.Constants;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Managers.VisionManager;
-import sprint2.Helpers.Nav;
-import sprint2.Helpers.Target;
+import Nike.Rat;
+import Nike.Managers.VisionManager;
+import Nike.Helpers.Nav;
+import Nike.Helpers.Target;
 
 public class Cat {
     public static void run() throws GameActionException {

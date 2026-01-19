@@ -1,20 +1,20 @@
-package sprint2.Rats;
-import sprint2.Rat;
-import sprint2.Actions.MergeKing;
-import sprint2.DEBUG.debug;
-import sprint2.DataStructures.Gain;
+package Nike.Rats;
+import Nike.Rat;
+import Nike.Actions.MergeKing;
+import Nike.DEBUG.debug;
+import Nike.DataStructures.Gain;
 import battlecode.common.*;
-import sprint2.Helpers.Comms;
-import sprint2.Helpers.Constants;
-import sprint2.Helpers.Micro;
-import sprint2.Helpers.Vision;
-import sprint2.Managers.Global;
-import sprint2.Managers.VisionManager;
-import sprint2.RatKing.CheeseMove;
-import sprint2.RatKing.Dirt;
-import sprint2.RatKing.KingManager;
-import sprint2.Utils.Calc;
-import sprint2.Utils.RNG;
+import Nike.Helpers.Comms;
+import Nike.Helpers.Constants;
+import Nike.Helpers.Micro;
+import Nike.Helpers.Vision;
+import Nike.Managers.Global;
+import Nike.Managers.VisionManager;
+import Nike.RatKing.CheeseMove;
+import Nike.RatKing.Dirt;
+import Nike.RatKing.KingManager;
+import Nike.Utils.Calc;
+import Nike.Utils.RNG;
 
 public class RatKing extends Rat {
     // ADJUSTABLE VARIABLES

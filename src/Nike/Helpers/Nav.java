@@ -1,9 +1,9 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
-import sprint2.Utils.RNG;
+import Nike.Utils.RNG;
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Managers.*;
+import Nike.Rat;
+import Nike.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {

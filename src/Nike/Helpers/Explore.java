@@ -1,10 +1,10 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
-import sprint2.Rat;
-import sprint2.DataStructures.Gain;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Utils.RNG;
+import Nike.Rat;
+import Nike.DataStructures.Gain;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Utils.RNG;
 import battlecode.common.*;
 
 public class Explore {

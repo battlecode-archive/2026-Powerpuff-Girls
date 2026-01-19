@@ -1,19 +1,19 @@
-package sprint2.RatKing;
+package Nike.RatKing;
 
-import sprint2.Utils.Calc;
-import sprint2.Utils.RNG;
+import Nike.Utils.Calc;
+import Nike.Utils.RNG;
 import battlecode.common.*;
 import battlecode.schema.GameplayConstants;
-import sprint2.Rat;
-import sprint2.Actions.MergeKing;
-import sprint2.DataStructures.Gain;
-import sprint2.Rat;
-import sprint2.Helpers.BugNavigator;
-import sprint2.Helpers.Constants;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
-import sprint2.Rats.RatKing;
+import Nike.Rat;
+import Nike.Actions.MergeKing;
+import Nike.DataStructures.Gain;
+import Nike.Rat;
+import Nike.Helpers.BugNavigator;
+import Nike.Helpers.Constants;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Managers.VisionManager;
+import Nike.Rats.RatKing;
 
 
 

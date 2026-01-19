@@ -1,8 +1,8 @@
-package sprint2.RatKing;
+package Nike.RatKing;
 
 import battlecode.common.*;
-import sprint2.Managers.VisionManager;
-import sprint2.Rat;
+import Nike.Managers.VisionManager;
+import Nike.Rat;
 
 public class Dirt {
     public static void blockEnemyWithDirt(MapLocation enemyLoc) throws GameActionException {

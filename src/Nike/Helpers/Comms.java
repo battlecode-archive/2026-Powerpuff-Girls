@@ -1,9 +1,9 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Managers.Global;
-import sprint2.Utils.Encoder;
+import Nike.Rat;
+import Nike.Managers.Global;
+import Nike.Utils.Encoder;
 
 public class Comms {
     public static final int CHEESE_MINE_VALUE = 1;

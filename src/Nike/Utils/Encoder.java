@@ -1,4 +1,4 @@
-package sprint2.Utils;
+package Nike.Utils;
 
 import battlecode.common.MapLocation;
 

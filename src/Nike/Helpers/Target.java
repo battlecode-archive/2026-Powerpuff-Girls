@@ -1,12 +1,12 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.DataStructures.Gain;
-import sprint2.Managers.Global;
-import sprint2.Managers.VisionManager;
-import sprint2.Utils.Calc;
-import sprint2.Utils.RNG;
+import Nike.Rat;
+import Nike.DataStructures.Gain;
+import Nike.Managers.Global;
+import Nike.Managers.VisionManager;
+import Nike.Utils.Calc;
+import Nike.Utils.RNG;
 
 public class Target {
     public static MapLocation targetLocation;

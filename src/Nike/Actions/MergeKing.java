@@ -1,12 +1,12 @@
-package sprint2.Actions;
+package Nike.Actions;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Helpers.Nav;
-import sprint2.Helpers.Vision;
-import sprint2.Managers.Global;
-import sprint2.Managers.VisionManager;
-import sprint2.RatKing.KingManager;
+import Nike.Rat;
+import Nike.Helpers.Nav;
+import Nike.Helpers.Vision;
+import Nike.Managers.Global;
+import Nike.Managers.VisionManager;
+import Nike.RatKing.KingManager;
 
 
 public class MergeKing {

@@ -1,14 +1,14 @@
-package sprint2.Actions;
+package Nike.Actions;
 
 import battlecode.common.*;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Rat;
-import sprint2.Helpers.Comms;
-import sprint2.Helpers.Constants;
-import sprint2.Helpers.Nav;
-import sprint2.Helpers.Target;
-import sprint2.Managers.VisionManager;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Rat;
+import Nike.Helpers.Comms;
+import Nike.Helpers.Constants;
+import Nike.Helpers.Nav;
+import Nike.Helpers.Target;
+import Nike.Managers.VisionManager;
 
 // ASSUMES GLOBAL HAS BEEN UPDATED
 public class Deliver {

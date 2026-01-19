@@ -1,10 +1,10 @@
-package sprint2.Actions;
+package Nike.Actions;
 
 import battlecode.common.*;
-import sprint2.Helpers.Comms;
-import sprint2.Helpers.Constants;
-import sprint2.Managers.VisionManager;
-import sprint2.Rat;
+import Nike.Helpers.Comms;
+import Nike.Helpers.Constants;
+import Nike.Managers.VisionManager;
+import Nike.Rat;
 
 public class Squeak {
     private static int lastSqueaked = 2;

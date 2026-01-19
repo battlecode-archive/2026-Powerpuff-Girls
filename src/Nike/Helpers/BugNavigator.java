@@ -1,9 +1,9 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
+import Nike.Rat;
+import Nike.Managers.MapData;
+import Nike.Managers.VisionManager;
 
 public class BugNavigator {
     private static int MAX_STACK_SIZE = 100;

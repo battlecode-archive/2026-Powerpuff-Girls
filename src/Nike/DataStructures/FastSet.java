@@ -1,4 +1,4 @@
-package sprint2.DataStructures;
+package Nike.DataStructures;
 
 import battlecode.common.MapLocation;
 

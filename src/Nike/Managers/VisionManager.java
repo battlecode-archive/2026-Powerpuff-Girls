@@ -1,9 +1,9 @@
-package sprint2.Managers;
+package Nike.Managers;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Helpers.Mine;
-import sprint2.Helpers.Vision;
+import Nike.Rat;
+import Nike.Helpers.Mine;
+import Nike.Helpers.Vision;
 
 public class VisionManager {
     public static MapInfo[] mapInfos;

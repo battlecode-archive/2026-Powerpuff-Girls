@@ -1,13 +1,13 @@
-package sprint2.Managers;
+package Nike.Managers;
 
-import sprint2.Helpers.Nav;
+import Nike.Helpers.Nav;
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Helpers.Comms;
-import sprint2.Helpers.Constants;
-import sprint2.Helpers.Micro;
-import sprint2.Helpers.Target;
-import sprint2.Helpers.Vision;
+import Nike.Rat;
+import Nike.Helpers.Comms;
+import Nike.Helpers.Constants;
+import Nike.Helpers.Micro;
+import Nike.Helpers.Target;
+import Nike.Helpers.Vision;
 
 public class MicroManager {
     public static int roundsCarried = 0;

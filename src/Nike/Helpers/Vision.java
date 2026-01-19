@@ -1,7 +1,7 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Managers.MapData;
+import Nike.Rat;
+import Nike.Managers.MapData;
 
 public class Vision {
     public static MapLocation getClosestRatKing(MapLocation location, MapLocation[] kingLocations) {

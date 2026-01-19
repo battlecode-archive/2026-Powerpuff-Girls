@@ -1,4 +1,4 @@
-package sprint2.RatKing;
+package Nike.RatKing;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
@@ -6,15 +6,15 @@ import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
-import sprint2.Rat;
-import sprint2.DataStructures.Gain;
-import sprint2.Helpers.Constants;
-import sprint2.Helpers.Nav;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
-import sprint2.Rats.RatKing;
-import sprint2.Utils.RNG;
+import Nike.Rat;
+import Nike.DataStructures.Gain;
+import Nike.Helpers.Constants;
+import Nike.Helpers.Nav;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Managers.VisionManager;
+import Nike.Rats.RatKing;
+import Nike.Utils.RNG;
 
 public class CheeseMove {
     public static boolean turnRight = true;

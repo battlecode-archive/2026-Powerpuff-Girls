@@ -1,10 +1,10 @@
-package sprint2.Actions;
+package Nike.Actions;
 
-import sprint2.Helpers.Nav;
+import Nike.Helpers.Nav;
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Helpers.Constants;
-import sprint2.Managers.VisionManager;
+import Nike.Rat;
+import Nike.Helpers.Constants;
+import Nike.Managers.VisionManager;
 
 // ASSUMES VISION MANAGER HAS BEEN UPDATED
 public class Cheese {

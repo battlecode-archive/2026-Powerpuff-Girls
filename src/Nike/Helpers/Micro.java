@@ -1,11 +1,11 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
 import battlecode.common.*;
-import sprint2.Rat;
-import sprint2.Utils.Encoder;
-import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
-import sprint2.Utils.Calc;
+import Nike.Rat;
+import Nike.Utils.Encoder;
+import Nike.Managers.MapData;
+import Nike.Managers.VisionManager;
+import Nike.Utils.Calc;
 
 public class Micro {
     public static int adjSquares(MapLocation a, MapLocation b) throws GameActionException {

@@ -1,4 +1,4 @@
-package sprint2;
+package Nike;
 
 import battlecode.common.*;
 import sprint2.Helpers.*;

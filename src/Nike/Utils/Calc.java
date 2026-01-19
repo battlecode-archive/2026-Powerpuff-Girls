@@ -1,4 +1,4 @@
-package sprint2.Utils;
+package Nike.Utils;
 
 public class Calc {
     public static int determineNumBabyRats(int ratSpawnCost) {

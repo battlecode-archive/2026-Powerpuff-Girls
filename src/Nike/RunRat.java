@@ -1,4 +1,4 @@
-package sprint2;
+package Nike;
 import sprint2.Rat;
 import sprint2.Rats.BabyRat;
 import sprint2.Rats.RatKing;

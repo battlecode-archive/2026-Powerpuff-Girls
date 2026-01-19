@@ -1,10 +1,10 @@
-package sprint2.DEBUG;
+package Nike.DEBUG;
 
 import java.util.Arrays;
 
 import battlecode.common.*;
-import sprint2.Managers.Global;
-import sprint2.Rat;
+import Nike.Managers.Global;
+import Nike.Rat;
 
 public class debug {
     public static void printGlobalArray() throws GameActionException {

@@ -1,11 +1,11 @@
-package sprint2.Helpers;
+package Nike.Helpers;
 
-import sprint2.Utils.RNG;
+import Nike.Utils.RNG;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
-import sprint2.Rat;
-import sprint2.Managers.*;
+import Nike.Rat;
+import Nike.Managers.*;
 
 public class Mine {
     public static MapLocation targetCheeseMine = null;

@@ -1,11 +1,11 @@
-package sprint2.Managers;
+package Nike.Managers;
 
 import java.sql.SQLClientInfoException;
 
 import battlecode.common.*;
 import battlecode.common.TrapType;
-import sprint2.Rat;
-import sprint2.Utils.RNG;
+import Nike.Rat;
+import Nike.Utils.RNG;
 
 public class MapData {
     public static MapInfo[][] mapInfos;

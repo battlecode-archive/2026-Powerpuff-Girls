@@ -1,22 +1,22 @@
-package sprint2.Rats;
+package Nike.Rats;
 
-import sprint2.Rat;
-import sprint2.Actions.Cat;
-import sprint2.Actions.Cheese;
-import sprint2.Actions.Deliver;
-import sprint2.Actions.MergeKing;
-import sprint2.Actions.Save;
-import sprint2.Actions.Squeak;
-import sprint2.Helpers.Constants;
-import sprint2.Helpers.Explore;
-import sprint2.Helpers.Micro;
-import sprint2.Helpers.Nav;
-import sprint2.Helpers.Target;
-import sprint2.Managers.VisionManager;
+import Nike.Rat;
+import Nike.Actions.Cat;
+import Nike.Actions.Cheese;
+import Nike.Actions.Deliver;
+import Nike.Actions.MergeKing;
+import Nike.Actions.Save;
+import Nike.Actions.Squeak;
+import Nike.Helpers.Constants;
+import Nike.Helpers.Explore;
+import Nike.Helpers.Micro;
+import Nike.Helpers.Nav;
+import Nike.Helpers.Target;
+import Nike.Managers.VisionManager;
 import battlecode.common.*;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Managers.MicroManager;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Managers.MicroManager;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {

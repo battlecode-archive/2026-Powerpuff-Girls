@@ -1,4 +1,4 @@
-package sprint2.DataStructures;
+package Nike.DataStructures;
 
 public class Gain {
     private static int capacity;

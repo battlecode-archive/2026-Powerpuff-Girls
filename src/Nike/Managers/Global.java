@@ -1,9 +1,9 @@
-package sprint2.Managers;
+package Nike.Managers;
 
 import java.util.Map;
 
 import battlecode.common.*;
-import sprint2.Rat;
+import Nike.Rat;
 
 public class Global {
     public static final int MAX_RAT_KINGS = 5;
@@ -22,6 +22,7 @@ public class Global {
     public static final int OFFSET_NEW_KING_FLAG = OFFSET_GATHER_CHEESE_SCORE + 1;
     public static final int OFFSET_KING_HEARTBEATS = OFFSET_NEW_KING_FLAG + 1;
     public static int[] globalArray = new int[64];
+    
 
     public static void init() throws GameActionException {
         for (int i = 0; i < 64; i++) {
