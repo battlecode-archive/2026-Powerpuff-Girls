@@ -5,26 +5,38 @@ import Nike.Managers.VisionManager;
 import battlecode.common.*;
 
 public class Carry {
+    public static Direction[] movement;
+    public static Direction[] attack;
+
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation currLoc = rc.getLocation();
 
-        Direction[] movement = new Direction[6];
-        Direction[] attack = new Direction[6];
+        movement = new Direction[9];
+        attack = new Direction[9];
 
         Direction d = rc.getDirection();
-        movement[0] = Direction.CENTER;
-        movement[1] = d.rotateLeft().rotateLeft();
-        movement[2] = d.rotateLeft();
-        movement[3] = d;
-        movement[4] = d.rotateRight();
-        movement[5] = d.rotateRight().rotateRight();
+        movement[0] = Direction.NORTH;
+        movement[1] = Direction.NORTHEAST;
+        movement[2] = Direction.EAST;
+        movement[3] = Direction.SOUTHEAST;
+        movement[4] = Direction.SOUTH;
+        movement[5] = Direction.SOUTHWEST;
+        movement[6] = Direction.WEST;
+        movement[7] = Direction.NORTHWEST;
+        movement[8] = Direction.CENTER;
         
         boolean found = false;
         int health = rc.getHealth();
 
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 9; i++) {
             Direction move = movement[i];
+            if (
+                move == d.opposite() ||
+                move == d.opposite().rotateLeft() ||
+                move == d.opposite().rotateRight()
+            ) continue;
+
             MapLocation newLoc = currLoc.add(move);
             if (rc.onTheMap(currLoc)) continue;
 

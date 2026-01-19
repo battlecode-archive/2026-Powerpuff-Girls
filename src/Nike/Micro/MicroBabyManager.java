@@ -9,7 +9,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotInfo;
 
 public class MicroBabyManager {
-    static MicroInfo[] microInfos;
+    public static MicroInfo[] microInfos;
     
     static boolean doMicro() throws GameActionException {
 
@@ -62,6 +62,9 @@ public class MicroBabyManager {
         boolean canCarry = false;
         boolean canAttack = false;
         
+        int atkId = 100;
+        Direction atdDir = null;
+        
         MicroInfo(Direction d) throws GameActionException {
             dir = d;
             if (d != Direction.CENTER && !Rat.rc.canMove(d)) {
@@ -71,7 +74,7 @@ public class MicroBabyManager {
             actionReady = Rat.rc.isActionReady();
             loc = Rat.rc.getLocation().add(dir);
         }
-        void updateEnemies() throws GameActionException {
+        void    updateEnemies() throws GameActionException {
             enemies = VisionManager.enemies;
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);

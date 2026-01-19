@@ -7,15 +7,18 @@ import Nike.Managers.VisionManager;
 import battlecode.common.*;
 
 public class Throw {
+    public static Direction[] movement;
+    public static Direction[] attack;
+    public static Direction[] kill;
+    
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation currLoc = rc.getLocation();
 
-        Direction[] movement = new Direction[9];
-        Direction[] attack = new Direction[9];
-        Direction[] kill = new Direction[9];
+        movement = new Direction[9];
+        attack = new Direction[9];
+        kill = new Direction[9];
 
-        Direction d = rc.getDirection();
         movement[0] = Direction.NORTH;
         movement[1] = Direction.NORTHEAST;
         movement[2] = Direction.EAST;
@@ -25,6 +28,8 @@ public class Throw {
         movement[6] = Direction.WEST;
         movement[7] = Direction.NORTHWEST;
         movement[8] = Direction.CENTER;
+
+        if (rc.getCarrying() == null) return false;
         
         boolean found = false;
 
@@ -40,14 +45,16 @@ public class Throw {
                 if (
                     newLoc.add(dirToEnemy).add(dirToEnemy).equals(enemyLoc) &&
                     ! (
-                        MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
+                        !MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
                         rc.senseRobotAtLocation(newLoc.add(dirToEnemy)) != null
                     )
                 ) {
                     if (enemy.getHealth() <= Constants.ONE_SHOT_THROW_THRESHOLD) {
                         kill[i] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     } else {
                         attack[i] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
 
