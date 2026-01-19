@@ -1,7 +1,7 @@
 package Nike.Rats;
 import Nike.Rat;
 import Nike.Actions.MergeKing;
-import Nike.DEBUG.debug;
+import Nike.Debug.*;
 import Nike.DataStructures.Gain;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
