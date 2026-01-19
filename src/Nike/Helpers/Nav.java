@@ -69,9 +69,9 @@ public class Nav {
         }
         prevLoc = rc.getLocation();
 
-        if (roundsSinceSamePosition > 2) {
-            BugNavigator.reset();
-        }
+        // if (roundsSinceSamePosition > 2) {
+        //     BugNavigator.reset();
+        // }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection; //= BellmanFordNavigator.getBestDirection(target);;
@@ -135,6 +135,41 @@ public class Nav {
         }
         if (rc.canRemoveDirt(loc))
             rc.removeDirt(loc);
+    }
+
+    public static void fuzzyMove(Direction dir) throws GameActionException {
+        if (dir == Direction.CENTER) return;
+        for(Direction d: fuzzyDirs(dir)){
+            Nav.simpleMove(d);
+        }
+    }
+
+    public static void fuzzyMove(MapLocation loc) throws GameActionException{
+        fuzzyMove(Rat.dirTo(loc));
+    }
+
+    public static Direction[] fuzzyDirs(Direction dir) throws GameActionException{
+        if (!turnRight) {
+            return new Direction[]{
+                dir,
+                dir.rotateLeft(),
+                dir.rotateRight(),
+                dir.rotateLeft().rotateLeft(),
+                dir.rotateRight().rotateRight(),
+                dir.rotateLeft().rotateLeft().rotateLeft(),
+                dir.rotateRight().rotateRight().rotateRight()
+            };
+        } else {
+            return new Direction[] {
+                dir,
+                dir.rotateRight(),
+                dir.rotateLeft(),
+                dir.rotateRight().rotateRight(),
+                dir.rotateLeft().rotateLeft(),
+                dir.rotateRight().rotateRight().rotateRight(),
+                dir.rotateLeft().rotateLeft().rotateLeft(),
+            };
+        }
     }
 
     // Return strafe

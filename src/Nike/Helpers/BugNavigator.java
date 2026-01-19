@@ -90,7 +90,7 @@ public class BugNavigator {
             locCheck = rc.getLocation().add(dirToTarget.rotateRight());
             boolean checkRightRobot = rc.onTheMap(locCheck) && rc.canSenseRobotAtLocation(locCheck);
             if(checkFrontRobot && checkLeftRobot && checkRightRobot){
-                fuzzyMove(dirToTarget.opposite());
+                Nav.fuzzyMove(dirToTarget.opposite());
                 return;
             }
 
@@ -136,41 +136,6 @@ public class BugNavigator {
                 }
                 dir = dir.rotateLeft();
             }
-        }
-    }
-
-    public static void fuzzyMove(Direction dir) throws GameActionException {
-        if (dir == Direction.CENTER) return;
-        for(Direction d: fuzzyDirs(dir)){
-            Nav.simpleMove(d);
-        }
-    }
-
-    public static void fuzzyMove(MapLocation loc) throws GameActionException{
-        fuzzyMove(Rat.dirTo(loc));
-    }
-
-    public static Direction[] fuzzyDirs(Direction dir) throws GameActionException{
-        if (!turnRight) {
-            return new Direction[]{
-                dir,
-                dir.rotateLeft(),
-                dir.rotateRight(),
-                dir.rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight().rotateRight()
-            };
-        } else {
-            return new Direction[] {
-                dir,
-                dir.rotateRight(),
-                dir.rotateLeft(),
-                dir.rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft().rotateLeft(),
-            };
         }
     }
 

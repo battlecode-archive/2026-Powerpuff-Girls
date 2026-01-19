@@ -331,7 +331,7 @@ public class Micro {
     public static void supportAlly() throws GameActionException {
         RobotInfo ally = VisionManager.closestAlly;
         if (ally != null) {
-            BugNavigator.fuzzyMove(Rat.dirTo(ally.getLocation()));
+            Nav.fuzzyMove(Rat.dirTo(ally.getLocation()));
         }
     }
 }

@@ -10,6 +10,7 @@ import Nike.DataStructures.Gain;
 import Nike.Rat;
 import Nike.Helpers.BugNavigator;
 import Nike.Helpers.Constants;
+import Nike.Helpers.Nav;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
@@ -43,17 +44,17 @@ public class KingManager {
         if (!rc.isMovementReady()) return;
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
-                BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
+                Nav.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
         }
         else {
             Direction dirToCat = rc.getLocation().directionTo(VisionManager.closestCat.getLocation());
-            BugNavigator.fuzzyMove(dirToCat.opposite());
+            Nav.fuzzyMove(dirToCat.opposite());
         }
     }
 
     public static void fleeEnemy() throws GameActionException {
         if (VisionManager.closestEnemy != null) {
-            BugNavigator.fuzzyMove(Rat.dirTo(VisionManager.closestEnemy.getLocation()).opposite());
+            Nav.fuzzyMove(Rat.dirTo(VisionManager.closestEnemy.getLocation()).opposite());
         }
     }
 
