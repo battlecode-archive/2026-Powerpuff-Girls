@@ -13,6 +13,8 @@ public class Throw {
     
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
+        if (rc.getCarrying() == null) return false;
+        
         MapLocation currLoc = rc.getLocation();
 
         movement = new Direction[9];
@@ -28,8 +30,6 @@ public class Throw {
         movement[6] = Direction.WEST;
         movement[7] = Direction.NORTHWEST;
         movement[8] = Direction.CENTER;
-
-        if (rc.getCarrying() == null) return false;
         
         boolean found = false;
 

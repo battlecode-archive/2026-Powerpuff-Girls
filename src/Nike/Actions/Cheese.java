@@ -16,8 +16,6 @@ public class Cheese {
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
 
-        rc.setIndicatorString(roundsOnCheese + "");
-
         boolean picked = false;
         if (
             VisionManager.closestCheese != null && 

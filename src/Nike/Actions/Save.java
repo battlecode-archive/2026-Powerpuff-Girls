@@ -5,7 +5,6 @@ import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
 import Nike.Managers.VisionManager;
 import Nike.Utils.Encoder;
-import Nike.Helpers.Micro;
 import Nike.Helpers.Nav;
 import Nike.Rat;
 

@@ -15,6 +15,8 @@ public class MicroBabyManager {
     public static MicroInfo[] microInfos = new MicroInfo[9];
     
     public static boolean doMicro() throws GameActionException {
+        Rat.rc.setIndicatorDot(VisionManager.closestEnemy.getLocation(), 244, 244, 244);
+        Rat.rc.setIndicatorString("IN MICRO");
 
         microInfos[0] = new MicroInfo(Direction.NORTH);
         microInfos[1] = new MicroInfo(Direction.NORTHEAST);
@@ -178,8 +180,8 @@ public class MicroBabyManager {
         boolean canThrow = false;
 
         public int moveScore = 0;
-        public int atkId = 100;
-        public Direction atkDir = null;
+        public int atkId;
+        public Direction atkDir;
         
         MicroInfo(Direction d) throws GameActionException {
             dir = d;
@@ -191,7 +193,7 @@ public class MicroBabyManager {
                 isCarrying = true;
             canThrow = Rat.rc.canThrowRat();
             loc = Rat.rc.getLocation().add(dir);
-
+            atkId = 100;
         }
 
 
@@ -248,11 +250,11 @@ public class MicroBabyManager {
             if (atkId == 100 || !Rat.rc.isActionReady())
                 return 0;
 
-            if (atkId == 0) return 100;     // Throw
-            if (atkId == 1) return 80;      // Kill with Bite
-            if (atkId == 2) return 50;      // Carry
-            if (atkId == 3) return 30;      // Trap
-            if (atkId == 4) return 20;      // Bite
+            if (atkId == 0) return 400;     // Throw
+            if (atkId == 1) return 300;      // Kill with Bite
+            if (atkId == 2) return 300;      // Carry
+            if (atkId == 3) return 200;      // Trap
+            if (atkId == 4) return 100;      // Bite
 
             return 0;
         }

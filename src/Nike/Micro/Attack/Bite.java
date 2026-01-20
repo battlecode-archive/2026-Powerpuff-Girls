@@ -11,7 +11,7 @@ public class Bite {
     public static Direction[] attack;
     public static Direction[] kill;
 
-    public static boolean cost() throws GameActionException {
+public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation currLoc = rc.getLocation();
 
@@ -20,6 +20,8 @@ public class Bite {
         kill = new Direction[9];
 
         Direction d = rc.getDirection();
+
+        // Unrolled initialization of movement array
         movement[0] = Direction.NORTH;
         movement[1] = Direction.NORTHEAST;
         movement[2] = Direction.EAST;
@@ -32,36 +34,266 @@ public class Bite {
         
         boolean found = false;
 
-        for (int i = 0; i < 9; i++) {
-            Direction move = movement[i];
-            if (
-                move == d.opposite() ||
-                move == d.opposite().rotateLeft() ||
-                move == d.opposite().rotateRight()
-            ) continue;
-
-            MapLocation newLoc = currLoc.add(move);
-            if (rc.onTheMap(currLoc)) continue;
-
-            for (RobotInfo enemy: VisionManager.enemies) {
-                MapLocation enemyLoc = enemy.getLocation();
-                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
-                
+        for (RobotInfo enemy: VisionManager.enemies) {
+            // Unrolled logic for each direction
+            {
+                int i = 0;
+                Direction move = Direction.NORTH;  
                 if (
-                    enemyLoc.isAdjacentTo(newLoc) &&
-                    (
-                        dirToEnemy.rotateLeft() == d ||
-                        dirToEnemy == d ||
-                        dirToEnemy.rotateRight() == d ||
-                        rc.canTurn()
-                    )
-                ) {
-                    if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
-                        kill[i] = newLoc.directionTo(enemyLoc);
-                        found = true;
-                        break;
-                    } else {
-                        attack[i] = newLoc.directionTo(enemyLoc);
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 1;
+                Direction move = Direction.NORTHEAST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 2;
+                Direction move = Direction.EAST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 3;
+                Direction move = Direction.SOUTHEAST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 4;
+                Direction move = Direction.SOUTH;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 5;
+                Direction move = Direction.SOUTHWEST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 6;
+                Direction move = Direction.WEST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 7;
+                Direction move = Direction.NORTHWEST;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
+                    }
+                }
+            }
+            {
+                int i = 8;
+                Direction move = Direction.CENTER;  
+                if (
+                    !(move == d.opposite()) &
+                    !(move == d.opposite().rotateLeft()) &
+                    !(move == d.opposite().rotateRight())
+                ) {             
+                    MapLocation newLoc = currLoc.add(move);
+                    MapLocation enemyLoc = enemy.getLocation();
+                    Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+                    if (
+                        enemyLoc.isAdjacentTo(newLoc) &&
+                        (
+                            dirToEnemy.rotateLeft() == d ||
+                            dirToEnemy == d ||
+                            dirToEnemy.rotateRight() == d ||
+                            rc.canTurn()
+                        )
+                    ) {
+                        if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                            kill[i] = newLoc.directionTo(enemyLoc);
+                            found = true;
+                        } else {
+                            attack[i] = newLoc.directionTo(enemyLoc);
+                        }
                     }
                 }
             }

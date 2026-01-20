@@ -9,7 +9,6 @@ import Nike.Actions.Save;
 import Nike.Actions.Squeak;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
-import Nike.Helpers.Micro;
 import Nike.Helpers.Nav;
 import Nike.Helpers.Target;
 import Nike.Managers.VisionManager;
@@ -18,7 +17,6 @@ import battlecode.common.*;
 import sprint2.Helpers.Vision;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
-import Nike.Managers.MicroManager;
 
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
@@ -44,8 +42,6 @@ public class BabyRat extends Rat {
             return;
         Squeak.squeakBeingCarried(beingCarried);
         Cat.run();
-
-        MicroManager.fight();
 
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
             Nav.moveTo(rkLoc);

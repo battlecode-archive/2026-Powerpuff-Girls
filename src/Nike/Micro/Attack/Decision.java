@@ -5,9 +5,11 @@ import battlecode.common.GameActionException;
 
 public class Decision {
     public static void calculate() throws GameActionException {
-        for (int i = 0; i < 9; i++) {
+        boolean throwSuccess = Throw.cost();
+        boolean biteSuccess = Bite.cost();
+        boolean carrySuccess = Carry.cost();
 
-            boolean throwSuccess = Throw.cost();
+        for (int i = 0; i < 9; i++) {
             if (throwSuccess) {
                 if (Throw.attack[i] != null) {
                     MicroBabyManager.microInfos[i].atkId = 0;
@@ -20,7 +22,6 @@ public class Decision {
                 continue;
             }
 
-            boolean biteSuccess = Bite.cost();
             if (biteSuccess) {
                 if (Bite.kill[i] != null) {
                     MicroBabyManager.microInfos[i].atkId = 1;
@@ -29,7 +30,6 @@ public class Decision {
                 continue;
             }
 
-            boolean carrySuccess = Carry.cost();
             if (carrySuccess) {
                 if (Carry.attack[i] != null) {
                     MicroBabyManager.microInfos[i].atkId = 2;
