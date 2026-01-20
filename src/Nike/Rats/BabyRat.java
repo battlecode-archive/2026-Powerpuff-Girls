@@ -15,6 +15,7 @@ import Nike.Helpers.Target;
 import Nike.Managers.VisionManager;
 import Nike.Micro.MicroBabyManager;
 import battlecode.common.*;
+import sprint2.Helpers.Vision;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Managers.MicroManager;
@@ -35,9 +36,10 @@ public class BabyRat extends Rat {
         MapLocation rkLoc = Global.readRatKingLoc(0);
         
         boolean beingCarried = rc.isBeingCarried();
-
-        MicroBabyManager.doMicro();
-
+        
+        if (VisionManager.enemies.length != 0)
+            MicroBabyManager.doMicro();
+        
         if (MergeKing.buildKing())
             return;
         Squeak.squeakBeingCarried(beingCarried);

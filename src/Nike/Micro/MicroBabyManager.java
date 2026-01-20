@@ -12,7 +12,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotInfo;
 
 public class MicroBabyManager {
-    public static MicroInfo[] microInfos;
+    public static MicroInfo[] microInfos = new MicroInfo[9];
     
     public static boolean doMicro() throws GameActionException {
 
@@ -135,22 +135,22 @@ public class MicroBabyManager {
             }
             moveScore -= adjEnemies.length;
 
-            if (!Vision.ratIsFacingLocation(loc, closestEnemy))
+            if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;
             adjCats = Vision.squareSurroundingRobots(loc, cats);
             closestCat = Vision.getClosestRobot(loc, cats);
-
-            moveScore -= cats.length * loc.distanceSquaredTo(closestCat.getLocation());
+            if (closestCat != null)
+                moveScore -= cats.length * loc.distanceSquaredTo(closestCat.getLocation());
         }
 
 
         // scoring functions
         int moveScore() {
             if (!isAccessible)
-                return Integer.MIN_VALUE;
+                return -100000;
             return moveScore;
         }
 

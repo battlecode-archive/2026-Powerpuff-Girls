@@ -1,8 +1,7 @@
 package Nike;
 
 import battlecode.common.*;
-import sprint2.Rats.*;
-import sprint2.Rats.RatKing;
+
 
 
 /**

@@ -1,7 +1,6 @@
 package Nike;
-import sprint2.Rat;
-import sprint2.Rats.BabyRat;
-import sprint2.Rats.RatKing;
+import Nike.Rats.BabyRat;
+import Nike.Rats.RatKing;
 import battlecode.common.*;
 
 public class RunRat {

@@ -1,13 +1,13 @@
 package Nike;
 
 import battlecode.common.*;
-import sprint2.Helpers.*;
-import sprint2.Managers.Global;
-import sprint2.Managers.MapData;
-import sprint2.Managers.VisionManager;
-import sprint2.RatKing.KingManager;
-import sprint2.Helpers.Vision;
-import sprint2.Utils.RNG;
+import Nike.Helpers.*;
+import Nike.Managers.Global;
+import Nike.Managers.MapData;
+import Nike.Managers.VisionManager;
+import Nike.RatKing.KingManager;
+import Nike.Helpers.Vision;
+import Nike.Utils.RNG;
 
 abstract public class Rat {
     public static RobotController rc;
