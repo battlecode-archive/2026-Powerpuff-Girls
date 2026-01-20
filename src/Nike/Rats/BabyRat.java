@@ -28,14 +28,20 @@ public class BabyRat extends Rat {
 
     public void start() throws GameActionException {
         super.start();
+        VisionManager.updateEnemiesAndCats();
+        MapData.update(VisionManager.mapInfos);
     }
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
         boolean beingCarried = rc.isBeingCarried();
-        
         if (VisionManager.enemies.length != 0)
             MicroBabyManager.doMicro();
+        else {
+            VisionManager.updateCheese();
+            VisionManager.updateAllies();
+            VisionManager.updateKingLocation();
+        }
         ThrowOutsideCombat.toss();
         if (MergeKing.buildKing())
             return;
