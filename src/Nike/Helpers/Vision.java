@@ -188,5 +188,12 @@ public class Vision {
             return diffX > 2;
         return false;
     }
+    public static boolean ratIsFacingLocation(MapLocation location, RobotInfo robot) {
+        Direction d = robot.getLocation().directionTo(location);
+        Direction face = robot.getDirection();
+        if (face == d || face.rotateLeft() == d || face.rotateRight() == d)
+            return true;
+        return false;
+    }
 }
 

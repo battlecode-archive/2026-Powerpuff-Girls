@@ -1,8 +1,10 @@
 package Nike.Micro;
 
 import Nike.Rat;
+import Nike.Helpers.Constants;
 import Nike.Helpers.Vision;
 import Nike.Managers.VisionManager;
+import Nike.Micro.Attack.Decision;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
@@ -23,13 +25,15 @@ public class MicroBabyManager {
         microInfos[7] = new MicroInfo(Direction.NORTHWEST);
         microInfos[8] = new MicroInfo(Direction.CENTER);
 
+
+        Decision.calculate();
+
         for (MicroInfo info : microInfos) {
             info.updateEnemies();
             info.updateCats();
+            info.updateCarry();
+            info.updateCooldowns();
         }
-
-        // ATTACKMANAGER.CALC() HERE (calculates attack scores for each square)
-        
         // COMPUTE BEST MOVE+ATTACK COMBINATION
         MicroInfo bestMicro = microInfos[8];
         for (MicroInfo info : microInfos) {
@@ -58,10 +62,11 @@ public class MicroBabyManager {
         MapLocation loc;
         boolean isAccessible = true;
         boolean actionReady = false;
-        boolean canThrow = false;
-        boolean canCarry = false;
-        boolean canAttack = false;
         
+        boolean isCarrying = false;
+        boolean canThrow = false;
+
+        public int moveScore = 0;
         public int atkId = 100;
         public Direction atkDir = null;
         
@@ -72,35 +77,57 @@ public class MicroBabyManager {
                 return;
             }
             actionReady = Rat.rc.isActionReady();
+            if (Rat.rc.getCarrying() != null)
+                isCarrying = true;
+            canThrow = Rat.rc.canThrowRat();
             loc = Rat.rc.getLocation().add(dir);
         }
-        void    updateEnemies() throws GameActionException {
+
+
+        void updateAllies() throws GameActionException {
+            // to be implemented once rats can learn how many allies are around them
+        }
+        void updateCooldowns() throws GameActionException {
+            if (actionReady)
+                moveScore -= loc.distanceSquaredTo(closestEnemy.getLocation());
+            else
+                moveScore += loc.distanceSquaredTo(closestEnemy.getLocation());
+        }
+        void updateCarry() throws GameActionException {
+            if (Rat.rc.getCarrying() != null)
+                isCarrying = true;
+            if (Rat.rc.canThrowRat())
+                canThrow = true;
+            if (isCarrying && !canThrow)
+                moveScore -= Math.max(30 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
+        }
+        void updateEnemies() throws GameActionException {
             enemies = VisionManager.enemies;
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);
+
+            for (RobotInfo info : enemies) {
+                moveScore -= Math.max(30 - loc.distanceSquaredTo(info.getLocation()), 0);
+            }
+            moveScore -= adjEnemies.length;
+
+            if (!Vision.ratIsFacingLocation(loc, closestEnemy))
+                moveScore += 10;
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;
             adjCats = Vision.squareSurroundingRobots(loc, cats);
             closestCat = Vision.getClosestRobot(loc, cats);
+
+            moveScore -= cats.length * loc.distanceSquaredTo(closestCat.getLocation());
         }
+
 
         // scoring functions
         int moveScore() {
-            int score = 0;
-            if (!isAccessible) return Integer.MAX_VALUE;
-
-            // the more enemies there are, the more beneficial it is to move to a further away square
-            score += enemies.length * loc.distanceSquaredTo(closestEnemy.getLocation());
-            // the more enemies there are adj to the square, the higher the score
-            score += adjEnemies.length;
-            // the closer you are a enemy, the lower the score
-            score -= loc.distanceSquaredTo(closestEnemy.getLocation());
-
-            // increase score for cat
-            score += cats.length * loc.distanceSquaredTo(closestCat.getLocation());
-
-            return score;
+            if (!isAccessible)
+                return Integer.MIN_VALUE;
+            return moveScore;
         }
 
         int attackScore() {
