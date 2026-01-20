@@ -98,13 +98,13 @@ public class MicroBabyManager {
             dir = d;
             if (d != Direction.CENTER && !Rat.rc.canMove(d)) {
                 isAccessible = false;
-                return;
             }
             actionReady = Rat.rc.isActionReady();
             if (Rat.rc.getCarrying() != null)
                 isCarrying = true;
             canThrow = Rat.rc.canThrowRat();
             loc = Rat.rc.getLocation().add(dir);
+
         }
 
 
@@ -112,6 +112,8 @@ public class MicroBabyManager {
             // to be implemented once rats can learn how many allies are around them
         }
         void updateCooldowns() throws GameActionException {
+            if (closestEnemy == null)
+                return;
             if (actionReady)
                 moveScore -= loc.distanceSquaredTo(closestEnemy.getLocation());
             else
