@@ -8,10 +8,10 @@ import Nike.Rat;
 
 public class Debug {
     public static void printGlobalArray() throws GameActionException {
-        System.out.print("GLOBAL ARRAY: ");
-        for (int i = 0; i < Global.globalArray.length; i ++) {
-            System.out.print(i + ": [" + Rat.rc.readSharedArray(i) + "] ");
+        String x = "GLOBAL ARRAY: ";
+        for (int i = 0; i < 64; i ++) {
+            x += i + ": (" + Rat.rc.readSharedArray(i) + ") ";
         }
-        System.out.println("");
+        System.out.println(x);
     }
 }

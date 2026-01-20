@@ -21,23 +21,12 @@ public class Global {
     public static final int OFFSET_GATHER_CHEESE_SCORE = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;     // 44-45
     public static final int OFFSET_NEW_KING_FLAG = OFFSET_GATHER_CHEESE_SCORE + 1;
     public static final int OFFSET_KING_HEARTBEATS = OFFSET_NEW_KING_FLAG + 1;
-    public static int[] globalArray = new int[64];
     
-
     public static void init() throws GameActionException {
         for (int i = 0; i < 64; i++) {
             Rat.rc.writeSharedArray(i, 1023);
-            globalArray[i] = 1023;
         }
-        editPair(OFFSET_SYMMETRY, 7, 0);
-    }
-    public static void initSelfGlobal() throws GameActionException {
-        for (int i = 0; i < 64; i++) 
-            globalArray[i] = Rat.rc.readSharedArray(i);
-    }
-    public static void update() throws GameActionException {
-        for (int i = 0; i < 64; i++) 
-            globalArray[i] = Rat.rc.readSharedArray(i);
+        Rat.rc.writeSharedArray(OFFSET_SYMMETRY, 7);
     }
 
     // Returns success of operation
@@ -53,10 +42,7 @@ public class Global {
         int cheeseMineCount = (idx - OFFSET_CHEESE_MINES) / 2;
         MapLocation[] res = new MapLocation[cheeseMineCount];
         for (int i = 0; i < cheeseMineCount; i++) {
-            res[i] = new MapLocation(
-                globalArray[OFFSET_CHEESE_MINES + i * 2],
-                globalArray[OFFSET_CHEESE_MINES + i * 2 + 1]
-            );
+            res[i] = readPair(OFFSET_CHEESE_MINES + i * 2);
         }
         return res;
     }
@@ -71,10 +57,9 @@ public class Global {
 
     // RatKing number goes from 1-5
     public static MapLocation readRatKingLoc(int ratKingNumber) throws GameActionException {
-        int x = globalArray[OFFSET_RAT_KINGS + ratKingNumber * 2];
-        int y = globalArray[OFFSET_RAT_KINGS + ratKingNumber * 2 + 1];
-        if (x == 1023) return null;
-        return new MapLocation(x, y);
+        MapLocation m = readPair(OFFSET_RAT_KINGS + ratKingNumber * 2);
+        if (m.x == 1023) return null;
+        return m;
     }
 
     // RatKing number goes from 1-5
@@ -87,44 +72,44 @@ public class Global {
     }
 
     public static MapLocation readSpawn() throws GameActionException {
-       return new MapLocation(globalArray[OFFSET_SPAWN], globalArray[OFFSET_SPAWN + 1]);
+       return readPair(OFFSET_SPAWN);
     }
 
     // Returns index in global array
     public static void writeSymmetry(int symmetry) throws GameActionException {
-        editPair(OFFSET_SYMMETRY, symmetry, globalArray[OFFSET_SYMMETRY + 1]);
+        Rat.rc.writeSharedArray(OFFSET_SYMMETRY, symmetry);
     }
 
     public static int readSymmetry() throws GameActionException {
-        return globalArray[OFFSET_SYMMETRY];
+        return Rat.rc.readSharedArray(OFFSET_SYMMETRY);
     }
 
     public static void writeAlarm(int alarm) throws GameActionException {
-        editPair(OFFSET_ALARM, alarm, globalArray[OFFSET_SYMMETRY + 1]);
+        Rat.rc.writeSharedArray(OFFSET_ALARM, alarm);
     }
 
     public static int readAlarm() throws GameActionException {
-        return globalArray[OFFSET_ALARM];
+        return Rat.rc.readSharedArray(OFFSET_ALARM);
     }
 
     public static void writeGatherCheeseScore(int count) throws GameActionException {
-        editPair(OFFSET_GATHER_CHEESE_SCORE, count, globalArray[OFFSET_GATHER_CHEESE_SCORE + 1]);
+        Rat.rc.writeSharedArray(OFFSET_GATHER_CHEESE_SCORE, count);
     }
 
     public static int readGatherCheeseScore() throws GameActionException {
-        return globalArray[OFFSET_GATHER_CHEESE_SCORE];
+        return Rat.rc.readSharedArray(OFFSET_GATHER_CHEESE_SCORE);
     }
 
     public static void setBuildKingFlag(int flag) throws GameActionException {
-        editSingle(OFFSET_NEW_KING_FLAG, flag);
+        Rat.rc.writeSharedArray(OFFSET_NEW_KING_FLAG, flag);
     }
     public static int readBuildKingFlag() throws GameActionException {
-        return globalArray[OFFSET_NEW_KING_FLAG];
+        return Rat.rc.readSharedArray(OFFSET_NEW_KING_FLAG);
     }
     public static int getLatestRatKingIdx() throws GameActionException {
         int idx = 0;
         for (int i = 0; i < 10; i += 2) {
-            if (globalArray[i] == 1023) {
+            if (Rat.rc.readSharedArray(i) == 1023) {
                 return idx;
             }
             idx ++;
@@ -132,10 +117,10 @@ public class Global {
         return 4;
     }
     // read map locations of all kings
-    public static MapLocation[] readKingLocations() {
+    public static MapLocation[] readKingLocations() throws GameActionException {
         MapLocation[] locations = new MapLocation[5];
         for (int i = 0; i < 5; i ++) {
-            MapLocation l = new MapLocation(globalArray[i * 2], globalArray[i * 2 + 1]);
+            MapLocation l = readPair(i * 2);
             locations[i] = l;
         }
         return locations;
@@ -144,24 +129,24 @@ public class Global {
     public static int[] readHeartbeats() throws GameActionException {
         int[] h = new int[5];
         for (int i = 0; i < 5; i ++) {
-            h[i] = globalArray[OFFSET_KING_HEARTBEATS + i];
+            h[i] = Rat.rc.readSharedArray(OFFSET_KING_HEARTBEATS + i);
         }
         return h;
     }
     public static void pumpHeartbeat(int idx) throws GameActionException {
-        if (globalArray[OFFSET_KING_HEARTBEATS + idx] == 1023 || globalArray[OFFSET_KING_HEARTBEATS + idx] == 0) {
-            editSingle(OFFSET_KING_HEARTBEATS + idx, 1);
+        if (Rat.rc.readSharedArray(OFFSET_KING_HEARTBEATS + idx) == 1023 || Rat.rc.readSharedArray(OFFSET_KING_HEARTBEATS + idx) == 0) {
+            Rat.rc.writeSharedArray(OFFSET_KING_HEARTBEATS + idx, 1);
         }
         else {
-            editSingle(OFFSET_KING_HEARTBEATS + idx, 0);
+            Rat.rc.writeSharedArray(OFFSET_KING_HEARTBEATS + idx, 0);
         }
     }
     public static void killHeartbeat(int idx) throws GameActionException {
-        editSingle(OFFSET_KING_HEARTBEATS + idx, 1023);
+        Rat.rc.writeSharedArray(OFFSET_KING_HEARTBEATS + idx, 1023);
     }
     public static int getKingIdx() throws GameActionException {
         for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
-            MapLocation loc = new MapLocation(globalArray[i], globalArray[i + 1]);
+            MapLocation loc = readPair(i);
             if (Rat.rc.getLocation().distanceSquaredTo(loc) < 9)
                 return i/2; 
         }
@@ -169,7 +154,7 @@ public class Global {
     }
     public static int getEmptyKingIdx() throws GameActionException {
         for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
-            if (globalArray[i] == 1023)
+            if (Rat.rc.readSharedArray(i) == 1023)
                 return i/2;
         }
         return -1;
@@ -177,7 +162,7 @@ public class Global {
     public static int getLivingKings() throws GameActionException {
         int count = 0;
         for (int i = 0; i < 5; i ++) {
-            if (globalArray[i * 2] != 1023)
+            if (Rat.rc.readSharedArray(i * 2) != 1023)
                 count ++;
         }
         return count;
@@ -186,18 +171,19 @@ public class Global {
     private static void editPair(int idx, int x, int y) throws GameActionException {
         Rat.rc.writeSharedArray(idx, x);
         Rat.rc.writeSharedArray(idx + 1, y);
-        globalArray[idx] = x;
-        globalArray[idx + 1] = y;
     }
-    private static void editSingle(int idx, int val) throws GameActionException {
-        Rat.rc.writeSharedArray(idx, val);
-        globalArray[idx] = val;
+
+    private static MapLocation readPair(int idx) throws GameActionException {
+        return new MapLocation(
+            Rat.rc.readSharedArray(idx),
+            Rat.rc.readSharedArray(idx + 1)
+        );
     }
 
     // Inclusive start, exclusive end
-    private static int firstEmptyInRange(int start, int end) {
+    private static int firstEmptyInRange(int start, int end) throws GameActionException {
         int idx = start;
-        while (idx < end && globalArray[idx] != 1023) idx++;
+        while (idx < end && Rat.rc.readSharedArray(idx) != 1023) idx++;
         return idx; 
     }
     
