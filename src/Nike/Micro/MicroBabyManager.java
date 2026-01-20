@@ -26,39 +26,126 @@ public class MicroBabyManager {
         microInfos[7] = new MicroInfo(Direction.NORTHWEST);
         microInfos[8] = new MicroInfo(Direction.CENTER);
 
-
         Decision.calculate();
 
-        for (MicroInfo info : microInfos) {
-            info.updateEnemies();
-            info.updateCats();
-            info.updateCarry();
-            info.updateCooldowns();
-        }
+        // UNROLL BYTECODE AND UPDATE ALL MICROINFOS
+        microInfos[0].updateEnemies();
+        microInfos[0].updateCats();
+        microInfos[0].updateCarry();
+        microInfos[0].updateCooldowns();
+
+        microInfos[1].updateEnemies();
+        microInfos[1].updateCats();
+        microInfos[1].updateCarry();
+        microInfos[1].updateCooldowns();
+
+        microInfos[2].updateEnemies();
+        microInfos[2].updateCats();
+        microInfos[2].updateCarry();
+        microInfos[2].updateCooldowns();
+
+        microInfos[3].updateEnemies();
+        microInfos[3].updateCats();
+        microInfos[3].updateCarry();
+        microInfos[3].updateCooldowns();
+
+        microInfos[4].updateEnemies();
+        microInfos[4].updateCats();
+        microInfos[4].updateCarry();
+        microInfos[4].updateCooldowns();
+
+        microInfos[5].updateEnemies();
+        microInfos[5].updateCats();
+        microInfos[5].updateCarry();
+        microInfos[5].updateCooldowns();
+
+        microInfos[6].updateEnemies();
+        microInfos[6].updateCats();
+        microInfos[6].updateCarry();
+        microInfos[6].updateCooldowns();
+
+        microInfos[7].updateEnemies();
+        microInfos[7].updateCats();
+        microInfos[7].updateCarry();
+        microInfos[7].updateCooldowns();
+
+        microInfos[8].updateEnemies();
+        microInfos[8].updateCats();
+        microInfos[8].updateCarry();
+        microInfos[8].updateCooldowns(); 
         // COMPUTE BEST MOVE+ATTACK COMBINATION
         MicroInfo bestMicro = microInfos[8];
-        for (MicroInfo info : microInfos) {
-            if (info.score() < bestMicro.score())
-                bestMicro = info;
-        }
+        if (microInfos[0].score() < bestMicro.score()) bestMicro = microInfos[0];
+        if (microInfos[1].score() < bestMicro.score()) bestMicro = microInfos[1];
+        if (microInfos[2].score() < bestMicro.score()) bestMicro = microInfos[2];
+        if (microInfos[3].score() < bestMicro.score()) bestMicro = microInfos[3];
+        if (microInfos[4].score() < bestMicro.score()) bestMicro = microInfos[4];
+        if (microInfos[5].score() < bestMicro.score()) bestMicro = microInfos[5];
+        if (microInfos[6].score() < bestMicro.score()) bestMicro = microInfos[6];
+        if (microInfos[7].score() < bestMicro.score()) bestMicro = microInfos[7];
+        if (microInfos[8].score() < bestMicro.score()) bestMicro = microInfos[8];
         
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
             // do the action
             Fight.attack(bestMicro.atkId, bestMicro.atkDir);
             // update vision after action
-            VisionManager.update();
-            for (MicroInfo info : microInfos) {
-                info.updateEnemies();
-                info.updateCats();
-                info.updateCarry();
-                info.updateCooldowns();
-            }
+            VisionManager.updateForMicro();
+            // UNROLL BYTECODE AND UPDATE ALL MICROINFOS
+            microInfos[0].updateEnemies();
+            microInfos[0].updateCats();
+            microInfos[0].updateCarry();
+            microInfos[0].updateCooldowns();
+
+            microInfos[1].updateEnemies();
+            microInfos[1].updateCats();
+            microInfos[1].updateCarry();
+            microInfos[1].updateCooldowns();
+
+            microInfos[2].updateEnemies();
+            microInfos[2].updateCats();
+            microInfos[2].updateCarry();
+            microInfos[2].updateCooldowns();
+
+            microInfos[3].updateEnemies();
+            microInfos[3].updateCats();
+            microInfos[3].updateCarry();
+            microInfos[3].updateCooldowns();
+
+            microInfos[4].updateEnemies();
+            microInfos[4].updateCats();
+            microInfos[4].updateCarry();
+            microInfos[4].updateCooldowns();
+
+            microInfos[5].updateEnemies();
+            microInfos[5].updateCats();
+            microInfos[5].updateCarry();
+            microInfos[5].updateCooldowns();
+
+            microInfos[6].updateEnemies();
+            microInfos[6].updateCats();
+            microInfos[6].updateCarry();
+            microInfos[6].updateCooldowns();
+
+            microInfos[7].updateEnemies();
+            microInfos[7].updateCats();
+            microInfos[7].updateCarry();
+            microInfos[7].updateCooldowns();
+
+            microInfos[8].updateEnemies();
+            microInfos[8].updateCats();
+            microInfos[8].updateCarry();
+            microInfos[8].updateCooldowns();
             // calculate new best move
-            for (MicroInfo info : microInfos) {
-                if (info.score() < bestMicro.score())
-                    bestMicro = info;
-            }
+            if (microInfos[0].score() < bestMicro.score()) bestMicro = microInfos[0];
+            if (microInfos[1].score() < bestMicro.score()) bestMicro = microInfos[1];
+            if (microInfos[2].score() < bestMicro.score()) bestMicro = microInfos[2];
+            if (microInfos[3].score() < bestMicro.score()) bestMicro = microInfos[3];
+            if (microInfos[4].score() < bestMicro.score()) bestMicro = microInfos[4];
+            if (microInfos[5].score() < bestMicro.score()) bestMicro = microInfos[5];
+            if (microInfos[6].score() < bestMicro.score()) bestMicro = microInfos[6];
+            if (microInfos[7].score() < bestMicro.score()) bestMicro = microInfos[7];
+            if (microInfos[8].score() < bestMicro.score()) bestMicro = microInfos[8];
             // move
             if (Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);

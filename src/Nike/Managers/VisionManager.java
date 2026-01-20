@@ -89,6 +89,11 @@ public class VisionManager {
 
         allyRatKingLocation = Vision.getClosestRatKing(currentLocation, Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
+    public static void updateForMicro() throws GameActionException {
+        MapLocation currentLocation = rc.getLocation(); 
+        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+    }
     public static void updateEnemies() throws GameActionException {
 
         MapLocation currentLocation = rc.getLocation(); 

@@ -38,14 +38,14 @@ public class Decision {
                 continue;
             }
 
-            boolean trapSuccess = Trap.cost();
-            if (trapSuccess) {
-                if (Trap.attack[i] != null) {
-                    MicroBabyManager.microInfos[i].atkId = 3;
-                    MicroBabyManager.microInfos[i].atkDir = Trap.attack[i];
-                }
-                continue;
-            }
+            // boolean trapSuccess = Trap.cost();
+            // if (trapSuccess) {
+            //     if (Trap.attack[i] != null) {
+            //         MicroBabyManager.microInfos[i].atkId = 3;
+            //         MicroBabyManager.microInfos[i].atkDir = Trap.attack[i];
+            //     }
+            //     continue;
+            // }
 
             // BITES THAT DON'T KILL
             if (Bite.attack[i] != null) {
