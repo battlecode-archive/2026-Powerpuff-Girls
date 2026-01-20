@@ -7,7 +7,6 @@ import Nike.Managers.VisionManager;
 import battlecode.common.*;
 
 public class Throw {
-    public static Direction[] movement;
     public static Direction[] attack;
     public static Direction[] kill;
 
@@ -41,6 +40,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -75,6 +75,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -109,6 +110,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -143,6 +145,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -177,6 +180,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -211,6 +215,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -245,6 +250,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -279,6 +285,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&
@@ -313,6 +320,7 @@ public class Throw {
                     rc.onTheMap(newLoc) &&
                     inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
                         !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
                         (
                             rc.canSenseLocation(inBetween) &&

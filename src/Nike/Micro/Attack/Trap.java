@@ -7,43 +7,42 @@ import Nike.Managers.VisionManager;
 import battlecode.common.*;
 
 public class Trap {
-    public static Direction[] movement;
     public static Direction[] attack;
+
 
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
+        if (rc.getCarrying() != null) return false;
         MapLocation currLoc = rc.getLocation();
         Direction d = rc.getDirection();
 
-        Direction[] movement = new Direction[9];
-        Direction[] attack = new Direction[9];
-
-        movement[0] = Direction.NORTH;
-        movement[1] = Direction.NORTHEAST;
-        movement[2] = Direction.EAST;
-        movement[3] = Direction.SOUTHEAST;
-        movement[4] = Direction.SOUTH;
-        movement[5] = Direction.SOUTHWEST;
-        movement[6] = Direction.WEST;
-        movement[7] = Direction.NORTHWEST;
-        movement[8] = Direction.CENTER;
+        attack = new Direction[9];
         
         boolean found = false;
 
-        for (int i = 0; i < 9; i++) {
-            Direction move = movement[i];
-            MapLocation newLoc = currLoc.add(move);
-            if (rc.onTheMap(currLoc)) continue;
-
-            for (RobotInfo enemy: VisionManager.enemies) {
-                MapLocation enemyLoc = enemy.getLocation();
-                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
-
+        for (RobotInfo enemy: VisionManager.enemies) {
+            MapLocation enemyLoc = enemy.getLocation();
+            
+            // UNROLLED LOOP: 9 Iterations for movement directions
+            {
+                // Iteration 0 : NORTH
+                Direction move = Direction.NORTH;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
                 if (
-                    newLoc.add(dirToEnemy).isAdjacentTo(enemyLoc) &&
+                    attack[0] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
-                        !MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
-                        rc.senseRobotAtLocation(newLoc.add(dirToEnemy)) != null
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
                     ) &&
                     cheeseCondition() &&
                     (
@@ -54,9 +53,280 @@ public class Trap {
                     )
                 ) {
                     if (enemy.health >= 50) {
-                        attack[i] = newLoc.directionTo(enemyLoc);
+                        attack[0] = newLoc.directionTo(enemyLoc);
                         found = true;
-                        break;
+                    }
+                }
+            }
+            {
+                // Iteration 1 : NORTHEAST
+                Direction move = Direction.NORTHEAST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[1] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[1] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 2 : EAST
+                Direction move = Direction.EAST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[2] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[2] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 3 : SOUTHEAST
+                Direction move = Direction.SOUTHEAST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[3] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[3] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 4 : SOUTH
+                Direction move = Direction.SOUTH;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[4] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[4] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 5 : SOUTHWEST
+                Direction move = Direction.SOUTHWEST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[5] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[5] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 6 : WEST
+                Direction move = Direction.WEST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[6] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[6] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 7 : NORTHWEST
+                Direction move = Direction.NORTHWEST;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[7] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[7] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 8 : CENTER
+                Direction move = Direction.CENTER;
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[8] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[8] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }

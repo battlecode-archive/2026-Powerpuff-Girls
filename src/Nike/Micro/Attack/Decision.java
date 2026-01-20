@@ -7,12 +7,20 @@ public class Decision {
     public static void calculate() throws GameActionException {
         boolean throwSuccess = Throw.cost();
         boolean biteSuccess = Bite.cost();
+        boolean trapSuccess = Trap.cost();
         boolean carrySuccess = Carry.cost();
 
         for (int i = 0; i < 9; i++) {
             if (Bite.attack[i] != null) {
                 MicroBabyManager.microInfos[i].atkId = 4;
                 MicroBabyManager.microInfos[i].atkDir = Bite.attack[i];
+            }
+
+            if (trapSuccess) {
+                if (Trap.attack[i] != null) {
+                    MicroBabyManager.microInfos[i].atkId = 3;
+                    MicroBabyManager.microInfos[i].atkDir = Trap.attack[i];                   
+                }
             }
 
             if (carrySuccess) {

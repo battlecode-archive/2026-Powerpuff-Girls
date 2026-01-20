@@ -5,12 +5,14 @@ import Nike.Utils.Calc;
 import battlecode.common.*;
 
 public class Fight {
+    public static int lastCarried = 0;
+
     public static void attack(Direction moveDir, int id, Direction attackDir) throws GameActionException {
         Rat.rc.setIndicatorString("MOVE DIR: " + moveDir + ", ATTACK ID: " + id + ", ATTACK DIR: " + attackDir);
         RobotController rc = Rat.rc;
         switch (id) {
             case 0 -> {               
-                System.out.println("0");
+                if (attackDir == moveDir) wrappedTurn(moveDir);
                 if (rc.canMove(moveDir)) rc.move(moveDir); // Fix lazy
                 wrappedTurn(attackDir);
                 if (rc.canThrowRat()) {
@@ -37,18 +39,20 @@ public class Fight {
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canCarryRat(loc)) {
                     rc.carryRat(loc);
+                    lastCarried = rc.getCarrying().ID;
                 } else {
                     System.out.println("ISSUE: ROBOT CANNOT CARRY");
                 }
             }
             case 3 -> {
+                System.out.println("3");
                 moveForAttack(moveDir, attackDir);
                 inVisionTurn(attackDir);
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canPlaceRatTrap(loc)) {
                     rc.placeRatTrap(loc);
                 } else {
-                    System.out.println("ISSUE: CANNOT PLACE RAT TRAP");
+                    attack(Direction.CENTER, 4, attackDir);
                 }
             }
             case 4 -> {

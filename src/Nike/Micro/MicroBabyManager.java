@@ -214,7 +214,7 @@ public class MicroBabyManager {
             }            
             if (atkId == 3) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 200;      // Trap
+                return 150;      // Trap
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);

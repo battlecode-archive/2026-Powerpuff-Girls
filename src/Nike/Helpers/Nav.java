@@ -7,18 +7,17 @@ import Nike.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 5;
+    public static final int ROUNDS_STUCK_IN_FORD = 4;
     public static final int FORD_BYTECODE_REQ = 12000;
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 20;
+    public static final int BUGNAV_ROUNDS = 8;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
     private static int roundsSinceMovingCloserToTarget;
-    private static int roundsSinceSamePosition;
 
     private static MapLocation prevLoc;
 
@@ -33,16 +32,16 @@ public class Nav {
             return;
         }
 
-        if (Rat.distTo(target) <= GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) if (Rat.rc.canTurn()) Rat.rc.turn(Rat.dirTo(target));
-
-        Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
-
         RobotController rc = Rat.rc;
         MapLocation myLocation = rc.getLocation();
         Direction currDir = rc.getDirection();
         if (myLocation.equals(target)) {
             return;
         }
+
+        if (Rat.distTo(target) <= GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) if (Rat.rc.canTurn()) Rat.rc.turn(Rat.dirTo(target));
+
+        Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
 
         if (currentTarget == null || !currentTarget.equals(target)) {
             reset();
@@ -62,16 +61,7 @@ public class Nav {
             roundsSinceMovingCloserToTarget++;
         }
 
-        if (prevLoc != null && prevLoc.equals(myLocation)) {
-            roundsSinceSamePosition++;
-        } else {
-            roundsSinceSamePosition = 0;
-        }
         prevLoc = rc.getLocation();
-
-        // if (roundsSinceSamePosition > 2) {
-        //     BugNavigator.reset();
-        // }
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection; //= BellmanFordNavigator.getBestDirection(target);;
@@ -114,7 +104,6 @@ public class Nav {
 
         minDistanceToTarget = Integer.MAX_VALUE;
         roundsSinceMovingCloserToTarget = 0;
-        roundsSinceSamePosition = 0;
     }
 
     public static void removeDirtPriority(Direction d) throws GameActionException {

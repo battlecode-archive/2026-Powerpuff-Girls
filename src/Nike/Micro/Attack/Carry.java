@@ -5,8 +5,9 @@ import Nike.Managers.VisionManager;
 import battlecode.common.*;
 
 public class Carry {
-    public static Direction[] movement;
     public static Direction[] attack;
+
+    int lastCarried = 0;
 
 
     public static boolean cost() throws GameActionException {
@@ -50,6 +51,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -85,6 +87,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -120,6 +123,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -155,6 +159,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -190,6 +195,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -225,6 +231,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -260,6 +267,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -295,6 +303,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
@@ -330,6 +339,7 @@ public class Carry {
                                 enemyFacing.rotateRight() != dirToEnemy.opposite() 
                             )
                         ) &&
+                        enemy.ID != Fight.lastCarried &&
                         (
                             dirToEnemy.rotateLeft() == d ||
                             dirToEnemy == d ||
