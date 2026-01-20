@@ -153,10 +153,10 @@ public class Vision {
     }
     public static MapInfo getClosestWallAllDirections(MapLocation loc, int mapWidth, int mapHeight) throws GameActionException {
         MapInfo block = null;
-        int xLowEdge = Math.max(loc.x - 4, 0);
-        int xHighEdge = Math.min(loc.x + 5, mapWidth);
-        int yLowEdge = Math.max(loc.y - 4, 0);
-        int yHighEdge = Math.min(loc.y + 5, mapHeight);
+        int xLowEdge = Math.max(loc.x - 5, 0);
+        int xHighEdge = Math.min(loc.x + 6, mapWidth);
+        int yLowEdge = Math.max(loc.y - 5, 0);
+        int yHighEdge = Math.min(loc.y + 6, mapHeight);
         for (int i = xLowEdge; i < xHighEdge; i ++) {
             for (int j = yLowEdge; j < yHighEdge; j ++) {
                 MapInfo info = MapData.mapInfos[i][j];
