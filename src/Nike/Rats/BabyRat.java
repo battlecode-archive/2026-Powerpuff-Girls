@@ -15,7 +15,6 @@ import Nike.Helpers.Target;
 import Nike.Managers.VisionManager;
 import Nike.Micro.MicroBabyManager;
 import battlecode.common.*;
-import sprint2.Helpers.Vision;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 

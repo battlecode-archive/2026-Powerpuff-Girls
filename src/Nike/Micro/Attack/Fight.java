@@ -26,6 +26,7 @@ public class Fight {
                 inVisionTurn(attackDir);
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 RobotInfo enemy = Rat.rc.senseRobotAtLocation(loc);
+                if (enemy == null) return;
                 int cheese = Calc.cheeseForDamage(enemy.health);
                 if (rc.canAttack(loc, cheese)) {
                     rc.attack(loc, cheese);
