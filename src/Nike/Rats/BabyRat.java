@@ -13,6 +13,7 @@ import Nike.Helpers.Micro;
 import Nike.Helpers.Nav;
 import Nike.Helpers.Target;
 import Nike.Managers.VisionManager;
+import Nike.Micro.MicroBabyManager;
 import battlecode.common.*;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
@@ -35,16 +36,8 @@ public class BabyRat extends Rat {
         
         boolean beingCarried = rc.isBeingCarried();
 
-        // if (VisionManager.closestEnemy != null) {
-        //     rc.setIndicatorDot(VisionManager.closestEnemy.getLocation(), 255, 255, 0);
-        //     Direction d = Micro.escapeEnemyVisionDirection(VisionManager.closestEnemy);
-        //     if (d != null) {
-        //         MapLocation newloc = Rat.rc.getLocation().add(d);
-        //         rc.setIndicatorDot(newloc, 122, 122, 122);
-        //     }
-        // } 
+        MicroBabyManager.doMicro();
 
-        // Squeak.runSqueakEnemyKing();
         if (MergeKing.buildKing())
             return;
         Squeak.squeakBeingCarried(beingCarried);

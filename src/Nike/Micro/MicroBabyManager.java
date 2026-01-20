@@ -5,6 +5,7 @@ import Nike.Helpers.Constants;
 import Nike.Helpers.Vision;
 import Nike.Managers.VisionManager;
 import Nike.Micro.Attack.Decision;
+import Nike.Micro.Attack.Fight;
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
@@ -43,10 +44,33 @@ public class MicroBabyManager {
         
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
-
+            // do the action
+            Fight.attack(bestMicro.atkId, bestMicro.atkDir);
+            // update vision after action
+            VisionManager.update();
+            for (MicroInfo info : microInfos) {
+                info.updateEnemies();
+                info.updateCats();
+                info.updateCarry();
+                info.updateCooldowns();
+            }
+            // calculate new best move
+            for (MicroInfo info : microInfos) {
+                if (info.score() < bestMicro.score())
+                    bestMicro = info;
+            }
+            // move
+            if (Rat.rc.canMove(bestMicro.dir)) {
+                Rat.rc.move(bestMicro.dir);
+            }
         }
         else {
-            
+            if (Rat.rc.canMove(bestMicro.dir)) {
+                Rat.rc.move(bestMicro.dir);
+                Fight.attack(bestMicro.atkId, bestMicro.atkDir);
+            }
+            else
+                System.out.println("COULDN'T MOVE AT MICROMANAGER");
         }
         return true;
     }
@@ -112,7 +136,7 @@ public class MicroBabyManager {
             moveScore -= adjEnemies.length;
 
             if (!Vision.ratIsFacingLocation(loc, closestEnemy))
-                moveScore += 10;
+                moveScore += 40;
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;
