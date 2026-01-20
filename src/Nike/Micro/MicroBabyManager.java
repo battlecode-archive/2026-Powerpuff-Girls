@@ -77,15 +77,15 @@ public class MicroBabyManager {
         microInfos[8].updateCooldowns(); 
         // COMPUTE BEST MOVE+ATTACK COMBINATION
         MicroInfo bestMicro = microInfos[8];
-        if (microInfos[0].score() < bestMicro.score()) bestMicro = microInfos[0];
-        if (microInfos[1].score() < bestMicro.score()) bestMicro = microInfos[1];
-        if (microInfos[2].score() < bestMicro.score()) bestMicro = microInfos[2];
-        if (microInfos[3].score() < bestMicro.score()) bestMicro = microInfos[3];
-        if (microInfos[4].score() < bestMicro.score()) bestMicro = microInfos[4];
-        if (microInfos[5].score() < bestMicro.score()) bestMicro = microInfos[5];
-        if (microInfos[6].score() < bestMicro.score()) bestMicro = microInfos[6];
-        if (microInfos[7].score() < bestMicro.score()) bestMicro = microInfos[7];
-        if (microInfos[8].score() < bestMicro.score()) bestMicro = microInfos[8];
+        if (microInfos[0].score() > bestMicro.score()) bestMicro = microInfos[0];
+        if (microInfos[1].score() > bestMicro.score()) bestMicro = microInfos[1];
+        if (microInfos[2].score() > bestMicro.score()) bestMicro = microInfos[2];
+        if (microInfos[3].score() > bestMicro.score()) bestMicro = microInfos[3];
+        if (microInfos[4].score() > bestMicro.score()) bestMicro = microInfos[4];
+        if (microInfos[5].score() > bestMicro.score()) bestMicro = microInfos[5];
+        if (microInfos[6].score() > bestMicro.score()) bestMicro = microInfos[6];
+        if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
+        if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
         
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
@@ -139,21 +139,22 @@ public class MicroBabyManager {
             microInfos[8].updateCarry();
             microInfos[8].updateCooldowns();
             // calculate new best move
-            if (microInfos[0].score() < bestMicro.score()) bestMicro = microInfos[0];
-            if (microInfos[1].score() < bestMicro.score()) bestMicro = microInfos[1];
-            if (microInfos[2].score() < bestMicro.score()) bestMicro = microInfos[2];
-            if (microInfos[3].score() < bestMicro.score()) bestMicro = microInfos[3];
-            if (microInfos[4].score() < bestMicro.score()) bestMicro = microInfos[4];
-            if (microInfos[5].score() < bestMicro.score()) bestMicro = microInfos[5];
-            if (microInfos[6].score() < bestMicro.score()) bestMicro = microInfos[6];
-            if (microInfos[7].score() < bestMicro.score()) bestMicro = microInfos[7];
-            if (microInfos[8].score() < bestMicro.score()) bestMicro = microInfos[8];
+            if (microInfos[0].score() > bestMicro.score()) bestMicro = microInfos[0];
+            if (microInfos[1].score() > bestMicro.score()) bestMicro = microInfos[1];
+            if (microInfos[2].score() > bestMicro.score()) bestMicro = microInfos[2];
+            if (microInfos[3].score() > bestMicro.score()) bestMicro = microInfos[3];
+            if (microInfos[4].score() > bestMicro.score()) bestMicro = microInfos[4];
+            if (microInfos[5].score() > bestMicro.score()) bestMicro = microInfos[5];
+            if (microInfos[6].score() > bestMicro.score()) bestMicro = microInfos[6];
+            if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
+            if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
             // move
             if (Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
             }
         }
         else {
+            Rat.rc.setIndicatorLine(Rat.rc.getLocation(), Rat.rc.getLocation().add(bestMicro.dir), 255, 0, 0);
             if (Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
                 Fight.attack(bestMicro.atkId, bestMicro.atkDir);
@@ -213,6 +214,8 @@ public class MicroBabyManager {
                 isCarrying = true;
             if (Rat.rc.canThrowRat())
                 canThrow = true;
+            if (closestEnemy == null)
+                return;
             if (isCarrying && !canThrow)
                 moveScore -= Math.max(30 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
         }
