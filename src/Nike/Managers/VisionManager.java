@@ -60,7 +60,7 @@ public class VisionManager {
 
         if (lastSeenClosestCat == null) {
             lastSeenClosestCat = closestCat;
-        } else if (closestCat != null && Rat.distTo(closestCat.getLocation()) < Rat.distTo(lastSeenClosestCat.getLocation())) {
+        } else if (closestCat != null) {
             lastSeenClosestCat = closestCat;
         }
 

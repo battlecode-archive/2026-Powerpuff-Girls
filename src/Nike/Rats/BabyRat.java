@@ -7,6 +7,7 @@ import Nike.Actions.Deliver;
 import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
+import Nike.Actions.Throw;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
@@ -37,7 +38,7 @@ public class BabyRat extends Rat {
         
         if (VisionManager.enemies.length != 0)
             MicroBabyManager.doMicro();
-        
+        Throw.toss();
         if (MergeKing.buildKing())
             return;
         Squeak.squeakBeingCarried(beingCarried);
