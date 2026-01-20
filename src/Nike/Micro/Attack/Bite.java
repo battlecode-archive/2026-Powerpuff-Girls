@@ -45,11 +45,18 @@ public class Bite {
 
             for (RobotInfo enemy: VisionManager.enemies) {
                 MapLocation enemyLoc = enemy.getLocation();
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
                 
                 if (
-                    enemyLoc.isAdjacentTo(newLoc)
+                    enemyLoc.isAdjacentTo(newLoc) &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
                 ) {
-                    if (enemy.getHealth() <= Constants.ONE_SHOT_BITE_THRESHOLD) {
+                    if (enemy.health <= Constants.ONE_SHOT_BITE_THRESHOLD) {
                         kill[i] = newLoc.directionTo(enemyLoc);
                         found = true;
                         break;

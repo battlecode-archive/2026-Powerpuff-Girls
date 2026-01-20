@@ -44,7 +44,9 @@ public class Carry {
             for (RobotInfo enemy: VisionManager.enemies) {
                 MapLocation enemyLoc = enemy.getLocation();
                 Direction enemyFacing = enemy.getDirection();
-                int enemyHealth = enemy.getHealth();
+                int enemyHealth = enemy.health;
+                
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
 
                 if (
                     (enemyLoc.isAdjacentTo(newLoc)) &&
@@ -55,7 +57,13 @@ public class Carry {
                             enemyFacing.rotateLeft() != d &&
                             enemyFacing.rotateRight() != d 
                         )
-                    ) 
+                    ) &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
                 )   {
                     if (enemyHealth > highestEnemyRatHealth) {
                         attack[i] = newLoc.directionTo(enemyLoc);

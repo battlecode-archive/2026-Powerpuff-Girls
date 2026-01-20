@@ -26,6 +26,8 @@ public class Calc {
         // worst case, x = n => y - 10 + 1
         // x = (y - 10 + 1) ^ 2
         if (damage <= 10) return 0;
-        return (damage - 9) * (damage - 9);
+        
+        int excess = damage - 10;
+        return (excess - 1) * (excess - 1) + 1;
     }
 }

@@ -102,14 +102,21 @@ public class MicroBabyManager {
 
             return score;
         }
+
         int attackScore() {
-            int score = 0;
-            // maybe use Rat.rc here
-            if (!actionReady)
-                score += loc.distanceSquaredTo(closestEnemy.getLocation());
-            // score -= attackpotential score
-            return score;
+            // if no attack available on the square
+            if (atkId == 100 || !Rat.rc.isActionReady())
+                return 0;
+
+            if (atkId == 0) return 100;     // Throw
+            if (atkId == 1) return 80;      // Kill with Bite
+            if (atkId == 2) return 50;      // Carry
+            if (atkId == 3) return 30;      // Trap
+            if (atkId == 4) return 20;      // Bite
+
+            return 0;
         }
+
         int score() {
             return moveScore() + attackScore();
         }

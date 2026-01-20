@@ -13,6 +13,7 @@ public class Trap {
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation currLoc = rc.getLocation();
+        Direction d = rc.getDirection();
 
         Direction[] movement = new Direction[9];
         Direction[] attack = new Direction[9];
@@ -44,9 +45,15 @@ public class Trap {
                         !MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
                         rc.senseRobotAtLocation(newLoc.add(dirToEnemy)) != null
                     ) &&
-                    cheeseCondition()
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
                 ) {
-                    if (enemy.getHealth() >= 50) {
+                    if (enemy.health >= 50) {
                         attack[i] = newLoc.directionTo(enemyLoc);
                         found = true;
                         break;

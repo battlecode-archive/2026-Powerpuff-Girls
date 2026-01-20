@@ -47,9 +47,13 @@ public class Throw {
                     ! (
                         !MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
                         rc.senseRobotAtLocation(newLoc.add(dirToEnemy)) != null
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
                     )
                 ) {
-                    if (enemy.getHealth() <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
                         kill[i] = newLoc.directionTo(enemyLoc);
                         found = true;
                     } else {
