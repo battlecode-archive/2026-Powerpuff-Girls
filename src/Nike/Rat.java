@@ -49,8 +49,6 @@ abstract public class Rat {
     // ==========================================================================
 
     public void start() throws GameActionException {
-        VisionManager.update();
-        MapData.update(VisionManager.mapInfos);
         currentLocation = rc.getLocation(); 
         
     };

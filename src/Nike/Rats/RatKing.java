@@ -6,6 +6,7 @@ import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
 import Nike.Managers.Global;
+import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
 import Nike.RatKing.CheeseMove;
 import Nike.RatKing.Escape;
@@ -37,6 +38,8 @@ public class RatKing extends Rat {
 
     public void start() throws GameActionException {
         super.start();
+        VisionManager.update();
+        MapData.update(VisionManager.mapInfos);
         Global.editRatKingLoc(ratKingIdx, rc.getLocation());
     }
 

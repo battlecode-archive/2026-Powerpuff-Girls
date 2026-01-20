@@ -7,6 +7,7 @@ import Nike.Actions.Deliver;
 import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
+import Nike.Actions.ThrowOutsideCombat;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
@@ -26,15 +27,21 @@ public class BabyRat extends Rat {
 
     public void start() throws GameActionException {
         super.start();
+        VisionManager.updateEnemiesAndCats();
+        MapData.update(VisionManager.mapInfos);
     }
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
         boolean beingCarried = rc.isBeingCarried();
-        
         if (VisionManager.enemies.length != 0)
             MicroBabyManager.doMicro();
-        
+        else {
+            VisionManager.updateCheese();
+            VisionManager.updateAllies();
+            VisionManager.updateKingLocation();
+        }
+        ThrowOutsideCombat.toss();
         if (MergeKing.buildKing())
             return;
         Squeak.squeakBeingCarried(beingCarried);
