@@ -21,7 +21,6 @@ import Nike.Managers.MapData;
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
-        Global.update();
         Explore.assignExplore(null, false);
     }
 
