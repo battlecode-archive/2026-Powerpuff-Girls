@@ -108,5 +108,11 @@ public class VisionManager {
     public static void updateLearnedEnemyKingLocation(MapLocation location) {
         learnedEnemyKingLocation = location;
     }
+    public static void updateCat() throws GameActionException {
+        cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        closestCat = Vision.getClosestRobot(Rat.rc.getLocation(), cats);
+        if (lastSeenClosestCat == null || closestCat != null)
+            lastSeenClosestCat = closestCat;
+    }
     
 }

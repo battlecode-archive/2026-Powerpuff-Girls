@@ -7,8 +7,9 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
+import battlecode.common.RobotInfo;
 
-public class Throw {
+public class ThrowOutsideCombat {
     private static int turnsCarried = 0;
     
     public static void toss() throws GameActionException {
@@ -42,10 +43,15 @@ public class Throw {
             if (Rat.rc.canTurn()) {
                 Rat.rc.turn(d);
             }
-            if (Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation()) < 3 && Rat.rc.canMove(d.opposite())) {
-                Rat.rc.move(Rat.rc.getDirection().opposite());
+            MapInfo adjFront = Rat.rc.senseMapInfo(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            RobotInfo robotInFront = Rat.rc.senseRobotAtLocation(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            if (!Rat.rc.onTheMap(adjFront.getMapLocation()) || adjFront.isDirt() || adjFront.isWall() || robotInFront != null) {
+                if (Rat.rc.canMove(Rat.rc.getDirection().opposite()))
+                    Rat.rc.move(Rat.rc.getDirection().opposite());
+                else
+                    return false;
             }
-            else if (Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation()) > 3 && Rat.rc.canMove(d)) {
+            else if (Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation()) > 4 && Rat.rc.canMove(d)) {
                 Rat.rc.move(d);
             }
             if (Rat.rc.canThrowRat()) {
@@ -62,6 +68,14 @@ public class Throw {
             return false;
         if (Rat.rc.canThrowRat() && Rat.rc.canTurn()) {
             Rat.rc.turn(Rat.rc.getLocation().directionTo(VisionManager.lastSeenClosestCat.getLocation()));
+            MapInfo adjFront = Rat.rc.senseMapInfo(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            RobotInfo robotInFront = Rat.rc.senseRobotAtLocation(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            if (!Rat.rc.onTheMap(adjFront.getMapLocation()) ||  adjFront.isDirt() || adjFront.isWall() || robotInFront != null) {
+                if (Rat.rc.canMove(Rat.rc.getDirection().opposite()))
+                    Rat.rc.move(Rat.rc.getDirection().opposite());
+                else
+                    return false;
+            }
             Rat.rc.throwRat();
             return true;
         }
@@ -71,6 +85,14 @@ public class Throw {
         Direction d = Rat.rc.getLocation().directionTo(VisionManager.allyRatKingLocation).opposite();
         if (Rat.rc.canTurn() && Rat.rc.canThrowRat()) {
             Rat.rc.turn(d);
+            MapInfo adjFront = Rat.rc.senseMapInfo(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            RobotInfo robotInFront = Rat.rc.senseRobotAtLocation(Rat.rc.getLocation().add(Rat.rc.getDirection()));
+            if (!Rat.rc.onTheMap(adjFront.getMapLocation()) || adjFront.isDirt() || adjFront.isWall() || robotInFront != null) {
+                if (Rat.rc.canMove(Rat.rc.getDirection().opposite()))
+                    Rat.rc.move(Rat.rc.getDirection().opposite());
+                else
+                    return false;
+            }
             Rat.rc.throwRat();
             return true;
         }
