@@ -45,7 +45,7 @@ public class Mine {
 
         int nearWeight = 20;
         int nearTotal = nearWeight * nearCount;
-        int farWeight = 16;
+        int farWeight = 18;
         int farTotal = farWeight * farCount;
         int total = nearTotal + farTotal;
 

@@ -1,38 +1,17 @@
 package Nike.Rats;
 import Nike.Rat;
-import Nike.Actions.MergeKing;
-import Nike.Debug.*;
 import Nike.DataStructures.Gain;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
-import Nike.Helpers.Micro;
-import Nike.Helpers.Vision;
 import Nike.Managers.Global;
 import Nike.Managers.VisionManager;
 import Nike.RatKing.CheeseMove;
-import Nike.RatKing.Dirt;
+import Nike.RatKing.Escape;
 import Nike.RatKing.KingManager;
-import Nike.Utils.Calc;
-import Nike.Utils.RNG;
+import Nike.RatKing.Spawn;
 
 public class RatKing extends Rat {
-    // ADJUSTABLE VARIABLES
-    // prevents king from starving
-    static final int SAFETY_BUFFER_ROUNDS = 70;
-    // prevents overspending on new rats
-    // 110 is about 40 rats
-    int MAX_COST_CAP;
-    static final int LOW_MAX_COST_CAP = 35;
-    static final int HIGH_MAX_COST_CAP = 62;
-    // Constants from spec
-    static final int KING_UPKEEP = 2;
-
-    static final int SHARED_ARRAY_SLOTS = 64;
-
-    public static final int LOW_CHEESE_THRESHOLD = 400;
-    public static final int HIGH_CHEESE_THRESHOLD = 1800;
-
     public static int lastSeenEnemyRound = -100;
     public static int prevCheeseAmountExcludingRatCost = 2500;
     Message[] messages;
@@ -51,8 +30,7 @@ public class RatKing extends Rat {
 
         Gain.init((int) ((Rat.H + Rat.W) / 4));
         
-        MAX_COST_CAP = (LOW_MAX_COST_CAP) + (HIGH_MAX_COST_CAP - LOW_MAX_COST_CAP) * ((rc.getMapHeight() - 30) / 30);
-        //ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
+        // ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
         ratKingIdx = KingManager.spawnAndTakeGlobalIndex();
         System.out.println("RatKing idx: " + ratKingIdx);
@@ -64,9 +42,7 @@ public class RatKing extends Rat {
         Global.editRatKingLoc(ratKingIdx, rc.getLocation());
     }
 
-    boolean callOnce = false;
     public void turn() throws GameActionException {
-        
         // pulse the heart and kill dead rat kings from global array
         KingManager.manageHearts(ratKingIdx);
 
@@ -83,8 +59,6 @@ public class RatKing extends Rat {
         if (rc.getRoundNum() == 1920 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {
             KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
         }
-        
-        //debug.printGlobalArray();
 
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
@@ -92,14 +66,13 @@ public class RatKing extends Rat {
             turnsSinceLastCat++;
 
         if (VisionManager.cats.length > 0 || turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT) {
-            KingManager.fleeCat();
+            Escape.fleeCat();
             if (VisionManager.closestCat != null)
-                Dirt.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
-            // VisionManager.update();
+                Escape.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
         }
 
-        if (spawnCondition()) {
-            KingManager.spawn();
+        if (Spawn.check()) {
+            Spawn.defaultSpawn();
         }
 
         CheeseMove.run();
@@ -108,7 +81,7 @@ public class RatKing extends Rat {
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
-        Dirt.removeSurroundingDirt();
+        Escape.removeSurroundingDirt();
     }
 
     public void end() throws GameActionException {
@@ -117,41 +90,5 @@ public class RatKing extends Rat {
         for (int i = 0; i < amountToRead; i++) {
             Comms.ratKingParse(messages[i].getBytes());
         }
-    }
-
-    private static boolean spawnCondition() throws GameActionException {
-        int ratCount = Calc.determineNumBabyRats(rc.getCurrentRatCost());
-        int allCheese = rc.getAllCheese();
-        
-        if (rc.getRoundNum() <= 100) {
-            return (ratCount < 18);
-        } 
-
-        if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) 
-            return (ratCount < Constants.DANGER_BABY_RAT_LIMIT);
-        if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            return (ratCount < Constants.MIN_BABY_RAT_LIMIT);
-        }
-        
-        if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
-                if (ratCount <= Constants.MAX_BABY_RAT_LIMIT) return true;
-                return rc.getRoundNum() % spawnInterval() == 0;
-            }
-        } else if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
-                if (ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT) return true;
-                return rc.getRoundNum() % spawnInterval() == 0;
-            }
-        } else {
-            if (rc.getAllCheese() - rc.getCurrentRatCost() > Constants.WEALTHY_CHEESE_THRESHOLD) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static int spawnInterval() {
-        return (Rat.H + Rat.W) / 12;
     }
 }

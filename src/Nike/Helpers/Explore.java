@@ -1,7 +1,6 @@
 package Nike.Helpers;
 
 import Nike.Rat;
-import Nike.DataStructures.Gain;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Utils.RNG;

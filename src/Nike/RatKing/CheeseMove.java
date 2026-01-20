@@ -5,12 +5,10 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
-import battlecode.common.RobotInfo;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
-import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
 import Nike.Rats.RatKing;
@@ -25,7 +23,6 @@ public class CheeseMove {
     }
 
     public static boolean moveToCheeseCondition() throws GameActionException {
-
         return (
             Rat.rc.isMovementReady() &&
             VisionManager.enemies.length == 0 && 
