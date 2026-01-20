@@ -20,16 +20,10 @@ public class Bite {
         RobotController rc = Rat.rc;
         MapLocation currLoc = rc.getLocation();
 
-        movement = new Direction[9];
         attack = new Direction[9];
         kill = new Direction[9];
 
         Direction d = rc.getDirection();
-
-        // Unrolled initialization of movement array
-        {% for dir in directions %}
-        movement[{{ loop.index0 }}] = Direction.{{ dir }};
-        {% endfor %}
         
         boolean found = false;
 
@@ -40,6 +34,7 @@ public class Bite {
                 int i = {{ loop.index0 }};
                 Direction move = Direction.{{ dir }};  
                 if (
+                    kill[{{ loop.index0 }}] == null &
                     !(move == d.opposite()) &
                     !(move == d.opposite().rotateLeft()) &
                     !(move == d.opposite().rotateRight())

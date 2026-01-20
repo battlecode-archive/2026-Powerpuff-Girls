@@ -16,7 +16,6 @@ public class MicroBabyManager {
     
     public static boolean doMicro() throws GameActionException {
         Rat.rc.setIndicatorDot(VisionManager.closestEnemy.getLocation(), 244, 244, 244);
-        Rat.rc.setIndicatorString("IN MICRO");
 
         microInfos[0] = new MicroInfo(Direction.NORTH);
         microInfos[1] = new MicroInfo(Direction.NORTHEAST);
@@ -75,6 +74,7 @@ public class MicroBabyManager {
         microInfos[8].updateCats();
         microInfos[8].updateCarry();
         microInfos[8].updateCooldowns(); 
+
         // COMPUTE BEST MOVE+ATTACK COMBINATION
         MicroInfo bestMicro = microInfos[8];
         if (microInfos[0].score() > bestMicro.score()) bestMicro = microInfos[0];
@@ -89,65 +89,21 @@ public class MicroBabyManager {
         
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
+            // SHOULD WE RESET SCORES HERE?
+
             // do the action
-            Fight.attack(bestMicro.atkId, bestMicro.atkDir);
-            // update vision after action
-            VisionManager.updateForMicro();
-            // UNROLL BYTECODE AND UPDATE ALL MICROINFOS
-            microInfos[0].updateEnemies();
-            microInfos[0].updateCats();
-            microInfos[0].updateCarry();
-            microInfos[0].updateCooldowns();
-
-            microInfos[1].updateEnemies();
-            microInfos[1].updateCats();
-            microInfos[1].updateCarry();
-            microInfos[1].updateCooldowns();
-
-            microInfos[2].updateEnemies();
-            microInfos[2].updateCats();
-            microInfos[2].updateCarry();
-            microInfos[2].updateCooldowns();
-
-            microInfos[3].updateEnemies();
-            microInfos[3].updateCats();
-            microInfos[3].updateCarry();
-            microInfos[3].updateCooldowns();
-
-            microInfos[4].updateEnemies();
-            microInfos[4].updateCats();
-            microInfos[4].updateCarry();
-            microInfos[4].updateCooldowns();
-
-            microInfos[5].updateEnemies();
-            microInfos[5].updateCats();
-            microInfos[5].updateCarry();
-            microInfos[5].updateCooldowns();
-
-            microInfos[6].updateEnemies();
-            microInfos[6].updateCats();
-            microInfos[6].updateCarry();
-            microInfos[6].updateCooldowns();
-
-            microInfos[7].updateEnemies();
-            microInfos[7].updateCats();
-            microInfos[7].updateCarry();
-            microInfos[7].updateCooldowns();
-
-            microInfos[8].updateEnemies();
-            microInfos[8].updateCats();
-            microInfos[8].updateCarry();
-            microInfos[8].updateCooldowns();
+            Fight.attack(Direction.CENTER, bestMicro.atkId, bestMicro.atkDir);
+            
             // calculate new best move
-            if (microInfos[0].score() > bestMicro.score()) bestMicro = microInfos[0];
-            if (microInfos[1].score() > bestMicro.score()) bestMicro = microInfos[1];
-            if (microInfos[2].score() > bestMicro.score()) bestMicro = microInfos[2];
-            if (microInfos[3].score() > bestMicro.score()) bestMicro = microInfos[3];
-            if (microInfos[4].score() > bestMicro.score()) bestMicro = microInfos[4];
-            if (microInfos[5].score() > bestMicro.score()) bestMicro = microInfos[5];
-            if (microInfos[6].score() > bestMicro.score()) bestMicro = microInfos[6];
-            if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
-            if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
+            if (microInfos[0].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[0];
+            if (microInfos[1].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[1];
+            if (microInfos[2].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[2];
+            if (microInfos[3].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[3];
+            if (microInfos[4].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[4];
+            if (microInfos[5].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[5];
+            if (microInfos[6].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[6];
+            if (microInfos[7].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[7];
+            if (microInfos[8].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[8];
             // move
             if (Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
@@ -156,11 +112,11 @@ public class MicroBabyManager {
         else {
             Rat.rc.setIndicatorLine(Rat.rc.getLocation(), Rat.rc.getLocation().add(bestMicro.dir), 255, 0, 0);
             if (Rat.rc.canMove(bestMicro.dir)) {
-                Rat.rc.move(bestMicro.dir);
-                Fight.attack(bestMicro.atkId, bestMicro.atkDir);
+                // Check if we can turn to the direction and still attack the opponent
+                Fight.attack(bestMicro.dir, bestMicro.atkId, bestMicro.atkDir);
             }
             else
-                System.out.println("COULDN'T MOVE AT MICROMANAGER");
+                Rat.rc.setIndicatorString("COULDN'T MOVE AT MICROMANAGER");
         }
         return true;
     }
@@ -248,21 +204,39 @@ public class MicroBabyManager {
             return moveScore;
         }
 
-        int attackScore() {
+        int attackScore() throws GameActionException {
             // if no attack available on the square
             if (atkId == 100 || !Rat.rc.isActionReady())
                 return 0;
+            if (atkId == 4) {
+                if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
+                return 100;      // Bite
+            }            
+            if (atkId == 3) {
+                if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
+                return 200;      // Trap
+            }
+            if (atkId == 2) {
+                if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
+                return 300;      // Carry
+            }
+            if (atkId == 1) {
+                if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
+                return 300;      // Kill with Bite
+            }
+            if (atkId == 0) {
+                if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);
+                return 400;     // Throw
+            }
 
-            if (atkId == 0) return 400;     // Throw
-            if (atkId == 1) return 300;      // Kill with Bite
-            if (atkId == 2) return 300;      // Carry
-            if (atkId == 3) return 200;      // Trap
-            if (atkId == 4) return 100;      // Bite
+
+
+
 
             return 0;
         }
 
-        int score() {
+        int score() throws GameActionException {
             return moveScore() + attackScore();
         }
     }

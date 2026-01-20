@@ -5,11 +5,14 @@ import Nike.Utils.Calc;
 import battlecode.common.*;
 
 public class Fight {
-    public static void attack(int id, Direction dir) throws GameActionException {
+    public static void attack(Direction moveDir, int id, Direction attackDir) throws GameActionException {
+        Rat.rc.setIndicatorString("MOVE DIR: " + moveDir + ", ATTACK ID: " + id + ", ATTACK DIR: " + attackDir);
         RobotController rc = Rat.rc;
         switch (id) {
-            case 0 -> {
-                wrappedTurn(dir);
+            case 0 -> {               
+                System.out.println("0");
+                if (rc.canMove(moveDir)) rc.move(moveDir); // Fix lazy
+                wrappedTurn(attackDir);
                 if (rc.canThrowRat()) {
                     rc.throwRat();
                 } else {
@@ -17,8 +20,9 @@ public class Fight {
                 }
             }
             case 1 -> {
-                inVisionTurn(dir);
-                MapLocation loc = Rat.rc.getLocation().add(dir);
+                moveForAttack(moveDir, attackDir);
+                inVisionTurn(attackDir);
+                MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 RobotInfo enemy = Rat.rc.senseRobotAtLocation(loc);
                 int cheese = Calc.cheeseForDamage(enemy.health);
                 if (rc.canAttack(loc, cheese)) {
@@ -28,8 +32,9 @@ public class Fight {
                 }
             }
             case 2 -> {
-                inVisionTurn(dir);
-                MapLocation loc = Rat.rc.getLocation().add(dir);
+                moveForAttack(moveDir, attackDir);
+                inVisionTurn(attackDir);
+                MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canCarryRat(loc)) {
                     rc.carryRat(loc);
                 } else {
@@ -37,8 +42,9 @@ public class Fight {
                 }
             }
             case 3 -> {
-                inVisionTurn(dir);
-                MapLocation loc = Rat.rc.getLocation().add(dir);
+                moveForAttack(moveDir, attackDir);
+                inVisionTurn(attackDir);
+                MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canPlaceRatTrap(loc)) {
                     rc.placeRatTrap(loc);
                 } else {
@@ -46,15 +52,42 @@ public class Fight {
                 }
             }
             case 4 -> {
-                inVisionTurn(dir);
-                MapLocation loc = Rat.rc.getLocation().add(dir);
+                moveForAttack(moveDir, attackDir);
+                inVisionTurn(attackDir);
+                MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canAttack(loc)) {
-                    rc.canAttack(loc);
+                    rc.attack(loc);
                 } else {
                     System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
                 }
             }
-            default -> System.out.println("DEFAULT: NO ATTACK");
+            default -> {}
+        }
+    }
+
+    public static void moveForAttack(Direction moveDir, Direction attackDir) throws GameActionException {
+        if (moveDir == Direction.CENTER) return;
+        if (attackDir == null) {
+            wrappedTurn(moveDir);
+            if (Rat.rc.canMove(moveDir)) {
+                Rat.rc.move(moveDir);
+            }
+            return;
+        }
+        if (
+            moveDir == attackDir.rotateLeft() ||
+            moveDir == attackDir ||
+            moveDir == attackDir.rotateRight()
+        ) {
+            wrappedTurn(moveDir);
+            if (Rat.rc.canMove(moveDir)) {
+                Rat.rc.move(moveDir);
+            }
+            else System.out.println("YOUR SHIT BROKE I CAN'T MOVE FORWARD");
+        } else {
+            if (Rat.rc.canMove(moveDir))
+                Rat.rc.move(moveDir);
+            else System.out.println("YOUR SHIT BROKE I CAN'T MOVE NOT FORWARD");
         }
     }
 
@@ -72,8 +105,6 @@ public class Fight {
         if (Rat.rc.getDirection() != d) {
             if (Rat.rc.canTurn()) {
                 Rat.rc.turn(d);
-            } else {
-                System.out.println("ISSUE: ROBOT CANNOT TURN");
             }
         }
     }

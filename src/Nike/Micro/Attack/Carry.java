@@ -14,27 +14,14 @@ public class Carry {
         if (rc.getCarrying() != null) return false;
         MapLocation currLoc = rc.getLocation();
 
-        movement = new Direction[9];
         attack = new Direction[9];
 
         Direction d = rc.getDirection();
-        
-        // Unrolled initialization of movement array
-        movement[0] = Direction.NORTH;
-        movement[1] = Direction.NORTHEAST;
-        movement[2] = Direction.EAST;
-        movement[3] = Direction.SOUTHEAST;
-        movement[4] = Direction.SOUTH;
-        movement[5] = Direction.SOUTHWEST;
-        movement[6] = Direction.WEST;
-        movement[7] = Direction.NORTHWEST;
-        movement[8] = Direction.CENTER;
         
         boolean found = false;
         int health = rc.getHealth();
 
         for (RobotInfo enemy: VisionManager.enemies) {
-            int highestEnemyRatHealth = 0;
             MapLocation enemyLoc = enemy.getLocation();
             Direction enemyFacing = enemy.getDirection();
             int enemyHealth = enemy.health;
@@ -46,6 +33,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[0] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -69,10 +57,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[0] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[0] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -82,6 +68,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[1] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -105,10 +92,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[1] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[1] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -118,6 +103,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[2] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -141,10 +127,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[2] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[2] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -154,6 +138,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[3] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -177,10 +162,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[3] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[3] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -190,6 +173,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[4] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -213,10 +197,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[4] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[4] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -226,6 +208,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[5] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -249,10 +232,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[5] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[5] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -262,6 +243,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[6] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -285,10 +267,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[6] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[6] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -298,6 +278,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[7] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -321,10 +302,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[7] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[7] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }
@@ -334,6 +313,7 @@ public class Carry {
                 
                 // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
+                    attack[8] == null &&
                     move != d.opposite() &&
                     move != d.opposite().rotateLeft() &&
                     move != d.opposite().rotateRight()
@@ -357,10 +337,8 @@ public class Carry {
                             rc.canTurn()
                         )
                     )   {
-                        if (enemyHealth > highestEnemyRatHealth) {
-                            attack[8] = newLoc.directionTo(enemyLoc);
-                            found = true;
-                        }
+                        attack[8] = newLoc.directionTo(enemyLoc);
+                        found = true;
                     }
                 }
             }

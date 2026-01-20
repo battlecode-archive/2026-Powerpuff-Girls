@@ -10,43 +10,42 @@ public class Throw {
     public static Direction[] movement;
     public static Direction[] attack;
     public static Direction[] kill;
-    
+
+
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
         if (rc.getCarrying() == null) return false;
         
         MapLocation currLoc = rc.getLocation();
 
-        movement = new Direction[9];
         attack = new Direction[9];
         kill = new Direction[9];
-
-        movement[0] = Direction.NORTH;
-        movement[1] = Direction.NORTHEAST;
-        movement[2] = Direction.EAST;
-        movement[3] = Direction.SOUTHEAST;
-        movement[4] = Direction.SOUTH;
-        movement[5] = Direction.SOUTHWEST;
-        movement[6] = Direction.WEST;
-        movement[7] = Direction.NORTHWEST;
-        movement[8] = Direction.CENTER;
         
         boolean found = false;
 
-        for (int i = 0; i < 9; i++) {
-            Direction move = movement[i];
-            MapLocation newLoc = currLoc.add(move);
-            if (rc.onTheMap(currLoc)) continue;
-
-            for (RobotInfo enemy: VisionManager.enemies) {
-                MapLocation enemyLoc = enemy.getLocation();
+        for (RobotInfo enemy: VisionManager.enemies) {
+            MapLocation enemyLoc = enemy.getLocation();
+            
+            // UNROLLED LOOP: 9 Iterations for movement directions
+            {
+                // Iteration 0 : NORTH
+                Direction move = Direction.NORTH;
+                MapLocation newLoc = currLoc.add(move);            
                 Direction dirToEnemy = newLoc.directionTo(enemyLoc);
 
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
                 if (
-                    newLoc.add(dirToEnemy).add(dirToEnemy).equals(enemyLoc) &&
+                    kill[0] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
                     ! (
-                        !MapData.getMapInfo(newLoc.add(dirToEnemy)).isPassable() ||
-                        rc.senseRobotAtLocation(newLoc.add(dirToEnemy)) != null
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
                     ) &&
                     (
                         Rat.rc.getDirection() == dirToEnemy ||
@@ -54,15 +53,285 @@ public class Throw {
                     )
                 ) {
                     if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
-                        kill[i] = newLoc.directionTo(enemyLoc);
+                        kill[0] = newLoc.directionTo(enemyLoc);
                         found = true;
                     } else {
-                        attack[i] = newLoc.directionTo(enemyLoc);
+                        attack[0] = newLoc.directionTo(enemyLoc);
                         found = true;
                     }
                 }
+            }
+            {
+                // Iteration 1 : NORTHEAST
+                Direction move = Direction.NORTHEAST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
 
-                if (kill[i] != null && attack[i] != null) break;
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[1] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[1] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[1] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 2 : EAST
+                Direction move = Direction.EAST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[2] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[2] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[2] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 3 : SOUTHEAST
+                Direction move = Direction.SOUTHEAST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[3] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[3] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[3] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 4 : SOUTH
+                Direction move = Direction.SOUTH;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[4] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[4] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[4] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 5 : SOUTHWEST
+                Direction move = Direction.SOUTHWEST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[5] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[5] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[5] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 6 : WEST
+                Direction move = Direction.WEST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[6] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[6] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[6] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 7 : NORTHWEST
+                Direction move = Direction.NORTHWEST;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[7] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[7] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[7] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {
+                // Iteration 8 : CENTER
+                Direction move = Direction.CENTER;
+                MapLocation newLoc = currLoc.add(move);            
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);
+
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                // Logic inverted from 'continue' to 'if' block to strictly unroll without breaking the outer loop
+                if (
+                    kill[8] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.add(dirToEnemy).equals(enemyLoc) &&
+                    ! (
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        Rat.rc.getDirection() == dirToEnemy ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health <= Constants.ONE_SHOT_THROW_THRESHOLD) {
+                        kill[8] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    } else {
+                        attack[8] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
             }
         }
         
