@@ -6,7 +6,7 @@ import battlecode.common.*;
 import Nike.Managers.Global;
 import Nike.Rat;
 
-public class Debug {
+public class debug {
     public static void printGlobalArray() throws GameActionException {
         String x = "GLOBAL ARRAY: ";
         for (int i = 0; i < 64; i ++) {

@@ -2,28 +2,32 @@ package Nike.RatKing;
 
 import Nike.Utils.Calc;
 import battlecode.common.*;
+import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Helpers.Constants;
 import Nike.Managers.Global;
 import Nike.Managers.VisionManager;
+import Nike.Rats.RatKing;
 
 
 
 public class KingManager {
     private static RobotController rc;
-    private static Direction[] directions;
 
     private static int[] heartbeats = new int[5];
-    private static int[] livingKings;
+    
 
     public static int lastSeenEnemyRound = -100;
     public static int consecutiveHighAlarmRounds = 0;
     public static int[] missedBeats = new int[5];
 
+    private static int mineIdx = 0;
+    private static double avgCheeseGain = 0;
+    private static int lastCheese = 0;
+
+    private static int buildFlagTurnsActive = 0;
     public static void init(RobotController robot) {
         rc = robot;
-        directions = Direction.values();
-        livingKings = new int[5];
     }
 
     static boolean newloc = true;
@@ -91,7 +95,7 @@ public class KingManager {
         setHeartbeats();
     }
 
-    public static void spawnKing(MapLocation destToSpawnKing) throws GameActionException {
+    public static void spawnKingHelper(MapLocation destToSpawnKing) throws GameActionException {
         int emptyIdx = Global.getEmptyKingIdx();
         // return if no empty space for a new king
         if (emptyIdx == -1)
@@ -112,5 +116,53 @@ public class KingManager {
             }
         }
         return 0;
+    }
+    public static boolean ratKingFailSpawn() throws GameActionException {
+        if (buildFlagTurnsActive > 30 && Global.readBuildKingFlag() != 1023) {
+            Global.setBuildKingFlag(1023);
+            System.out.println("FAILED SPAWN RATKING");
+            buildFlagTurnsActive = 0;
+            return true;
+        }
+        else if (Global.readBuildKingFlag() != 1023)
+            buildFlagTurnsActive ++;
+        else if (Global.readBuildKingFlag() == 1023)
+            buildFlagTurnsActive = 0;
+        return false;
+    }
+    public static boolean updateAvgCheeseGain() throws GameActionException {
+        if (Rat.rc.getRoundNum() % 20 == 0) {
+            avgCheeseGain = ((double)Rat.rc.getGlobalCheese() - lastCheese) / 20;
+            lastCheese = Rat.rc.getGlobalCheese();
+            return true;
+        }
+        return false;
+    }
+
+    public static void runKingSpawn() throws GameActionException {
+        // IMPORTANT DO NOT REMOVE
+        // MAKES SURE ONLY ONE KING CALLS A SPAWN KING FUNCTION
+        if (Global.getFirstRatKingIdx() != RatKing.ratKingIdx)
+            return;
+        ratKingFailSpawn();
+        if (Rat.rc.getRoundNum() < 200)
+            return;
+        if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
+            return;
+        }
+        if (Rat.rc.getGlobalCheese() < 500 + Global.getLivingKings() * 500) {
+            return;
+        }
+        if (updateAvgCheeseGain()) {
+            if (Global.getLivingKings() * 4 < avgCheeseGain) {
+                MapLocation[] cheeseMineLocations = Global.readCheeseMineLocations();
+                if (mineIdx < cheeseMineLocations.length) {
+                    System.out.println("MINE: " + mineIdx + ": " + cheeseMineLocations[mineIdx]);
+                    spawnKingHelper(cheeseMineLocations[mineIdx]);
+                    mineIdx ++;
+                    System.out.println("MINE IDX: " + mineIdx);
+                }
+            }
+        }
     }
 }

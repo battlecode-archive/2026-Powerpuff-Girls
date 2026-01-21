@@ -1,7 +1,6 @@
 package Nike.Rats;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
-import Nike.Debug.Debug;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
@@ -52,13 +51,9 @@ public class RatKing extends Rat {
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
 
         KingManager.emergencyAction();
-        // if (rc.getRoundNum() == 1100 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {    
-        //     KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
-        // }
-        if (rc.getRoundNum() == 1920 && rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) {
-            KingManager.spawnKing(Global.readCheeseMineLocations()[0]);
-        }
 
+        KingManager.runKingSpawn();
+        
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
         else
