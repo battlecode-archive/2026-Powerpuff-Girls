@@ -27,7 +27,7 @@ public class RatKing extends Rat {
             Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
         }
 
-        Gain.init((int) ((Rat.H + Rat.W) / 4));
+        Gain.init((int) ((Rat.H + Rat.W) / 8));
         
         // ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;

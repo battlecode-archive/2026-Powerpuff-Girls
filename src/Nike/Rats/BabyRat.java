@@ -59,10 +59,10 @@ public class BabyRat extends Rat {
             Deliver.transmit(rkLoc);
             // if (Save.check())
             //     Save.run();
-            if (Deliver.check())
-                Deliver.run();
-            else if (Cheese.check()) {
-                Cheese.run();           
+            if (Cheese.check())
+                Cheese.run();
+            else if (Deliver.check()) {
+                Deliver.run();           
             } else {
                 MapLocation targetLoc = Target.getTargetLocation();
                 // if (VisionManager.learnedEnemyKingLocation != null)

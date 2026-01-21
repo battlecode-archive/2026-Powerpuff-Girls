@@ -22,18 +22,16 @@ public class Deliver {
         }
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
-        transmit(kingLoc);
         Nav.moveTo(kingLoc);
+        transmit(kingLoc);
     }
 
     public static boolean check() throws GameActionException {
         return (         
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
-            || 
             (
-                Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
-                far()
-            ) 
+                // GREEDY ASSUMES CHEESE IS CHECKED BEFORE DELIVER
+                Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
+            )
             ||
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
