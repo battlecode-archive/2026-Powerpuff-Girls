@@ -34,7 +34,7 @@ public class BabyRat extends Rat {
     }
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
-        MapLocation rkLoc = Global.readRatKingLoc(Global.getFirstRatKingIdx());
+        MapLocation rkLoc = VisionManager.allyRatKingLocation;
         boolean beingCarried = rc.isBeingCarried();
         if (shouldDoMicro())
             MicroBabyManager.doMicro();

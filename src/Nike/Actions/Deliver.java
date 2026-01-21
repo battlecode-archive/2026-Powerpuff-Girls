@@ -57,9 +57,6 @@ public class Deliver {
             rawCheeseCount >= 20
         ) { 
             if (rc.canTurn() ) {//&& Rat.dirTo(kingLoc) != Direction.CENTER) 
-                System.out.println(Rat.rc.getLocation() + ", " + kingLoc);
-                System.out.println(Global.readBuildKingFlag());
-                printGlobalArray();
                 rc.turn(Rat.dirTo(kingLoc));
             }
             if (rc.canTransferCheese(kingLoc, rawCheeseCount)) {
@@ -91,12 +88,5 @@ public class Deliver {
             VisionManager.unknownCheeseMine != null || 
             (Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()
         );
-    }
-    public static void printGlobalArray() throws GameActionException {
-        String x = "GLOBAL ARRAY: ";
-        for (int i = 0; i < 10; i ++) {
-            x += i + ": (" + Rat.rc.readSharedArray(i) + ") ";
-        }
-        System.out.println(x);
     }
 }
