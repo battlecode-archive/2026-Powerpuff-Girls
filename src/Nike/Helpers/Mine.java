@@ -23,10 +23,10 @@ public class Mine {
     public static boolean expired() throws GameActionException {
         if (targetCheeseMine == null) return true;
         return (
-            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 2 || 
+            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) == 0 || 
             (
                 Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 10 && 
-                VisionManager.allies.length >= 3 &&
+                VisionManager.allies.length >= 1 &&
                 VisionManager.enemies.length == 0   
             )
         );
@@ -49,9 +49,9 @@ public class Mine {
     public static MapLocation randomCheeseMine() throws GameActionException {
         sortLocations();
 
-        int nearWeight = 20;
+        int nearWeight = 30;
         int nearTotal = nearWeight * nearCount;
-        int farWeight = 18;
+        int farWeight = 10;
         int farTotal = farWeight * farCount;
         int total = nearTotal + farTotal;
         MapLocation loc;
@@ -60,7 +60,7 @@ public class Mine {
             return MapData.existingReflectionIncludingSelf(loc);
         } else {
             loc = far[RNG.rng.nextInt(farCount)];
-            return MapData.existingReflectionIncludingSelf(loc);
+            return MapData.nearestReflectionIncludingSelf(loc);
         }
     }
 

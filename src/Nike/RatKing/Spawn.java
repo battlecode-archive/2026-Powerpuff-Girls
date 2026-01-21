@@ -24,41 +24,55 @@ public class Spawn {
         //System.out.println("Failed spawn. Should only be because no available squares around king");
     }
 
+
+    /*
+    RATS ALIVE  CHEESE
+    0           10
+    4           20
+    8           30
+    12          40      // BREAKEVEN POINT
+    16          50
+    20          60
+    24          70
+    28          80    
+    
+    
+    */
     public static boolean check() throws GameActionException {
         RobotController rc = Rat.rc;
-        int ratCount = Calc.determineNumBabyRats(rc.getCurrentRatCost());
+        int ratCost = rc.getCurrentRatCost();
+        int ratCount = Calc.determineNumBabyRats(ratCost);
         int allCheese = rc.getAllCheese();
-        
-        if (rc.getRoundNum() <= 100) {
-            return (ratCount < 18);
+        float cheesePerRound = Gain.getAverage();
+
+        if (rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION) {
+            return (ratCount <= 16);
         } 
 
-        if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) 
-            return (ratCount < Constants.DANGER_BABY_RAT_LIMIT);
-        if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            return (ratCount < Constants.MIN_BABY_RAT_LIMIT);
+        if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) {
+            return ratCount <= Constants.DANGER_BABY_RAT_LIMIT;
         }
         
-        if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
-                if (ratCount <= Constants.MAX_BABY_RAT_LIMIT) return true;
-                return rc.getRoundNum() % spawnInterval() == 0;
-            }
-        } else if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
-                if (ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT) return true;
-                return rc.getRoundNum() % spawnInterval() == 0;
-            }
-        } else {
-            if (rc.getAllCheese() - rc.getCurrentRatCost() > Constants.WEALTHY_CHEESE_THRESHOLD) {
-                return true;
+        if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
+                return ratCount < Constants.MIN_BABY_RAT_LIMIT;
             }
         }
-        return false;
-    }
 
-    private static int spawnInterval() {
-        return (Rat.H + Rat.W) / 12;
+        if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+                return ratCount <= Constants.MAX_BABY_RAT_LIMIT;
+            }
+        }
+
+        if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+                return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
+            }
+        }
+
+        // PAST WEALTHY
+        return (allCheese - ratCost > Constants.WEALTHY_CHEESE_THRESHOLD);
     }
 
     public static void emergencySpawn() throws GameActionException {

@@ -26,7 +26,7 @@ public class RatKing extends Rat {
             Global.init();            
             Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
         }
-        Gain.init((int) ((Rat.H + Rat.W) / 4));
+        Gain.init((int) ((Rat.H + Rat.W) / 8));
 
         KingManager.init(robot);
         ratKingIdx = KingManager.spawnAndTakeGlobalIndex();

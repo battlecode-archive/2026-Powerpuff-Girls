@@ -43,19 +43,18 @@ public class Constants {
     public static final int START_RAT_LIMIT = 20;
     public static final int START_MAINTAIN_DURATION = 70;
 
-    public static final int DANGER_BABY_RAT_LIMIT = 4;
-    public static final int MIN_BABY_RAT_LIMIT = 8;
-    public static final int MAX_BABY_RAT_LIMIT = 20;
-    public static final int WEALTHY_BABY_RAT_LIMIT = 28;
+    public static final int DANGER_BABY_RAT_LIMIT = 8;
+    public static final int MIN_BABY_RAT_LIMIT = 12;
+    public static final int MAX_BABY_RAT_LIMIT = 16;
+    public static final int WEALTHY_BABY_RAT_LIMIT = 20;
 
-    public static final int DANGER_CHEESE_THRESHOLD = 200;
-    public static final int MIN_CHEESE_THRESHOLD = 500;
-    public static final int MAX_CHEESE_THRESHOLD = 1500;
-    public static final int WEALTHY_CHEESE_THRESHOLD = 1700;
-    public static final int TRAP_CHEESE_THRESHOLD = 1000;
+    public static final int DANGER_CHEESE_THRESHOLD = 500;
+    public static final int MIN_CHEESE_THRESHOLD = 800;
+    public static final int MAX_CHEESE_THRESHOLD = 1200;
+    public static final int WEALTHY_CHEESE_THRESHOLD = 1500;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
-    public static final int MIN_CHEESE_GATHER_SCORE = 75;
+    public static final int MIN_CHEESE_GATHER_SCORE = 85;
     public static final int MAX_CHEESE_GATHER_SCORE = 100;
     public static final float NEUTRAL_CHEESE_GAIN_THERSHOLD = 2.5f;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
@@ -67,7 +66,7 @@ public class Constants {
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
-    public static final int ROUNDS_STUCK_ON_CHEESE = 4;
+    public static final int ROUNDS_STUCK_ON_CHEESE = 5;
     public static final int EXPLORE_SYMMETRY_SCORE = 30;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
