@@ -19,8 +19,6 @@ public class Nav {
     private static int minDistanceToTarget;
     private static int roundsSinceMovingCloserToTarget;
 
-    private static MapLocation prevLoc;
-
     private static boolean turnRight = true;
     private static int bugnavRounds = STARTING_BUGNAV_ROUNDS;    
 
@@ -60,8 +58,6 @@ public class Nav {
         } else {
             roundsSinceMovingCloserToTarget++;
         }
-
-        prevLoc = rc.getLocation();
 
         if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection; //= BellmanFordNavigator.getBestDirection(target);;
