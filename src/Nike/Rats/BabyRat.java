@@ -12,6 +12,7 @@ import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
 import Nike.Helpers.Target;
+import Nike.Helpers.Vision;
 import Nike.Managers.VisionManager;
 import Nike.Micro.MicroBabyManager;
 import battlecode.common.*;
@@ -33,7 +34,7 @@ public class BabyRat extends Rat {
         RobotController rc = Rat.rc;
         MapLocation rkLoc = Global.readRatKingLoc(0);
         boolean beingCarried = rc.isBeingCarried();
-        if (VisionManager.enemies.length != 0)
+        if (shouldDoMicro())
             MicroBabyManager.doMicro();
         else {
             VisionManager.updateCheese();
@@ -79,6 +80,22 @@ public class BabyRat extends Rat {
         if (Clock.getBytecodesLeft() > Constants.BYTECODE_REQ_SYMMETRY) {
             MapData.updateSymmmetry(VisionManager.mapInfos);
         }
+    }
 
+    public boolean shouldDoMicro() throws GameActionException {
+        if (VisionManager.enemies.length == 0) return false;
+        
+        Direction toAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation);
+        Direction toClosestEnemy = Rat.dirTo(VisionManager.closestEnemy.getLocation());
+        int distToClosestEnemy = Rat.distTo(VisionManager.closestEnemy.getLocation());
+        return !(
+            Deliver.check() &&
+            (
+                toAllyKing != toClosestEnemy &&
+                toAllyKing != toClosestEnemy.rotateLeft() &&
+                toAllyKing != toClosestEnemy.rotateRight()
+            ) &&
+            distToClosestEnemy >= 9
+        );
     }
 }

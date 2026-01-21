@@ -105,7 +105,7 @@ public class MicroBabyManager {
             if (microInfos[7].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[7];
             if (microInfos[8].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[8];
             // move
-            if (Rat.rc.canMove(bestMicro.dir)) {
+            if (bestMicro.dir != Direction.CENTER && Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
             }
         }

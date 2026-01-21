@@ -14,4 +14,11 @@ public class Debug {
         }
         System.out.println(x);
     }
+
+    public static void printMapLocArray(MapLocation[] arr) throws GameActionException {
+        String x = "MapLocs: ";
+        for (MapLocation m: arr) {
+            x += m + ", ";
+        } System.out.println(x);
+    }
 }

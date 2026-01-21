@@ -2,6 +2,7 @@ package Nike.Managers;
 
 import battlecode.common.*;
 import Nike.Rat;
+import Nike.Helpers.Constants;
 import Nike.Helpers.Mine;
 import Nike.Helpers.Vision;
 
@@ -25,6 +26,7 @@ public class VisionManager {
     public static MapLocation unknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
+    public static MapLocation bigCheeseMine;
 
     public static Message[] messages;
 
@@ -107,6 +109,14 @@ public class VisionManager {
                 unknownCheeseMine = null;
         }
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
+        
+        int totalCheeseSeen = 0;
+        for (MapInfo cheeseInfo: cheese) {
+            totalCheeseSeen += cheeseInfo.getCheeseAmount();
+        }
+        if (
+            totalCheeseSeen > Constants.CHEESE_RETREAT_LIMIT
+        ) bigCheeseMine = closestCheese.getMapLocation();
     }
     public static void updateKingLocation() throws GameActionException {
         allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);

@@ -1,7 +1,5 @@
 package Nike.Managers;
 
-import java.sql.SQLClientInfoException;
-
 import battlecode.common.*;
 import battlecode.common.TrapType;
 import Nike.Rat;
@@ -18,6 +16,10 @@ public class MapData {
     }
 
     public static void update(MapInfo[] sensedInfos) throws GameActionException {
+        int globalSymm = Global.readSymmetry();
+        if (symmetry != globalSymm) {
+            symmetry &= globalSymm;
+        }
         for (MapInfo m: sensedInfos) {
             MapLocation loc = m.getMapLocation();
             mapInfos[loc.x][loc.y] = m;
@@ -25,10 +27,6 @@ public class MapData {
     }
 
     public static void updateSymmmetry(MapInfo[] infos) throws GameActionException {
-        int globalSymm = Global.readSymmetry();
-        if (symmetry != globalSymm) {
-            symmetry &= globalSymm;
-        }
         if (symmetry == 1 || symmetry == 2 || symmetry == 4) {
             if (symmetry == 1) {
                 for (MapInfo mapInfo: infos) {
@@ -114,6 +112,22 @@ public class MapData {
         return res;
     }
 
+    public static MapLocation nearestReflectionIncludingSelf(MapLocation loc) throws GameActionException {
+        MapLocation[] allReflections = possibleReflections(loc);
+        MapLocation nearestReflection = loc;
+        for (int i = 0; i < 3; i++) {
+            if (allReflections[i] != null) {
+                if (nearestReflection == null) nearestReflection = allReflections[i];
+                else if (
+                    Rat.distTo(loc) < Rat.distTo(nearestReflection)
+                ) {
+                    nearestReflection = allReflections[i];
+                }
+            }
+        }
+        return nearestReflection;
+    }
+
     public static MapLocation priorityReflection(MapLocation loc) throws GameActionException {
         MapLocation[] allReflections = MapData.possibleReflections(loc);
         int chance = RNG.rng.nextInt(100);
@@ -136,6 +150,18 @@ public class MapData {
         for (int i = 0; i < 3; i++) {
             if (allReflections[(idx + i) % 3] != null)
                 return allReflections[(idx + i) % 3];
+        }
+        return null;
+    }
+
+    public static MapLocation existingReflectionIncludingSelf(MapLocation loc) throws GameActionException {
+        int amtExisting = reflectionCount();
+        int idx = RNG.rng.nextInt(amtExisting + 1);
+        if (idx == amtExisting) return loc;
+        MapLocation[] allReflections = possibleReflections(loc);
+        for (int i = 0; i < 3; i++) {
+            if (allReflections[(i + idx) % 3] != null)
+                return allReflections[(i + idx) % 3];
         }
         return null;
     }

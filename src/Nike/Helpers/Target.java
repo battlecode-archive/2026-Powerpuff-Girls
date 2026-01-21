@@ -4,6 +4,7 @@ import battlecode.common.*;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Managers.Global;
+import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
 import Nike.Utils.Calc;
 import Nike.Utils.RNG;
@@ -16,6 +17,8 @@ public class Target {
     public static boolean runningFromCat = false;
     public static MapLocation targetBeforeCat = null;
 
+    public static int prevSymm = 7;
+
     public static final float MAP_LENGTH_MULTIPLIER = 1f;
 
     // 0 to 100
@@ -24,8 +27,15 @@ public class Target {
     }
 
     public static MapLocation getTargetLocation() throws GameActionException {
-        while (expiredTargetLocation() || targetLocation == Rat.rc.getLocation()) 
+        while (
+            expiredTargetLocation() || targetLocation.equals(Rat.rc.getLocation()) ||
+            (
+                Rat.distTo(targetLocation) > 30 && prevSymm != MapData.symmetry
+            )
+        ) {
+            prevSymm = MapData.symmetry;
             setTargetLocation();
+        }
         // Rat.rc.setIndicatorDot(targetLocation, 0, 0, 255);
         return targetLocation;
     }
@@ -44,6 +54,7 @@ public class Target {
             if (RNG.rng.nextInt(100) < chance) {
                 Mine.assignTargetCheeseMine();
                 targetLocation = Mine.getTargetCheeseMine();
+                System.out.println("ASSIGNED " + targetLocation);
                 if (targetLocation == null) System.out.println("KABOOSH");
                 exploring = false;
             } else {

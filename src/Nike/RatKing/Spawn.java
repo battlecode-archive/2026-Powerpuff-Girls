@@ -40,12 +40,12 @@ public class Spawn {
         }
         
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
+            if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
                 if (ratCount <= Constants.MAX_BABY_RAT_LIMIT) return true;
                 return rc.getRoundNum() % spawnInterval() == 0;
             }
         } else if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
-            if (Gain.getAverage() <= Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+            if (Gain.getAverage() <= Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
                 if (ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT) return true;
                 return rc.getRoundNum() % spawnInterval() == 0;
             }

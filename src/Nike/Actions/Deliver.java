@@ -17,7 +17,7 @@ public class Deliver {
             Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
         }
 
-        if (lowAndFar()) {
+        if (Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && far()) {
             Target.setAllyKingLocation(100);
         }
 
@@ -32,25 +32,21 @@ public class Deliver {
             || 
             (
                 Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
-                lowAndFar()
+                far()
             ) 
             ||
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
                 hasInfoToRelay()
             )
-            ||
-            (
-                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT &&
-                Rat.rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION
-            )
         );
     }
 
     public static void transmit(MapLocation kingLoc) throws GameActionException {
-        RobotController rc = Rat.rc;        
+        RobotController rc = Rat.rc;
         int rawCheeseCount = rc.getRawCheese();
         if (hasInfoToRelay()) {
+            Rat.rc.setIndicatorString("HAVE INFO");        
             if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.SQUEAK_RADIUS_SQUARED)) {
                 relayInfo();
             }
@@ -79,9 +75,9 @@ public class Deliver {
         }
     }
 
-    public static boolean lowAndFar() throws GameActionException {
+    public static boolean far() throws GameActionException {
         return (
-            Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
+            Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT && 
             Rat.distTo(VisionManager.allyRatKingLocation) >= 1.4f * (Math.max(Rat.H, Rat.W) * Math.max(Rat.H, Rat.W) / 4)
         );
     }

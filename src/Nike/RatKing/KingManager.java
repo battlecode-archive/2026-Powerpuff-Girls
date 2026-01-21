@@ -36,7 +36,7 @@ public class KingManager {
             consecutiveHighAlarmRounds++;
             lastSeenEnemyRound = rc.getRoundNum();
             Global.writeAlarm(VisionManager.enemies.length);
-            if (VisionManager.enemies.length >= VisionManager.allies.length * 0.5f)
+            if (VisionManager.enemies.length >= VisionManager.allies.length * 0.7f)
                 Spawn.emergencySpawn();
         } else {
             consecutiveHighAlarmRounds = 0;

@@ -5,6 +5,7 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import Nike.Rat;
+import Nike.Debug.Debug;
 import Nike.Managers.*;
 
 public class Mine {
@@ -33,6 +34,12 @@ public class Mine {
     }
 
     public static MapLocation getTargetCheeseMine() throws GameActionException {
+        if (VisionManager.bigCheeseMine != null) {
+            MapLocation ret = VisionManager.bigCheeseMine;
+            VisionManager.bigCheeseMine = null;
+            targetCheeseMine = VisionManager.bigCheeseMine;
+            return ret;
+        }
         return targetCheeseMine;
     }
 
@@ -48,16 +55,14 @@ public class Mine {
         int farWeight = 18;
         int farTotal = farWeight * farCount;
         int total = nearTotal + farTotal;
-
         MapLocation loc;
         if (farCount == 0 || RNG.rng.nextInt(total) < nearTotal) {
             loc = near[RNG.rng.nextInt(nearCount)];
+            return MapData.existingReflectionIncludingSelf(loc);
         } else {
             loc = far[RNG.rng.nextInt(farCount)];
+            return MapData.existingReflectionIncludingSelf(loc);
         }
-
-        // System.out.println("CHOSEN: " + loc);
-        return MapData.existingReflection(loc);
     }
 
     public static boolean knownCheeseMine(MapLocation mineLoc) throws GameActionException {
@@ -95,12 +100,12 @@ public class Mine {
             boolean isNear = false;
 
             if ((symmetryFlag & SYM_HORIZONTAL) != 0) {
-                if (Math.abs(loc.y - centerY) <= Rat.H / 6) {
+                if (Math.abs(loc.x - centerX) <= Rat.W / 6) {
                     isNear = true;
                 }
             }
             else if ((symmetryFlag & SYM_VERTICAL) != 0) {
-                if (Math.abs(loc.x - centerX) <= Rat.W / 6) {
+                if (Math.abs(loc.y - centerY) <= Rat.H / 6) {
                     isNear = true;
                 }
             }

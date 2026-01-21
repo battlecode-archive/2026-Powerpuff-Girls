@@ -17,10 +17,10 @@ public class Trap {
         Direction d = rc.getDirection();
 
         attack = new Direction[9];
-        
         boolean found = false;
 
         for (RobotInfo enemy: VisionManager.enemies) {
+            Direction enemyFacing = enemy.getDirection();
             MapLocation enemyLoc = enemy.getLocation();
             
             // UNROLLED LOOP: 9 Iterations for movement directions
@@ -43,6 +43,11 @@ public class Trap {
                             rc.canSenseLocation(inBetween) &&
                             rc.senseRobotAtLocation(inBetween) != null
                         )
+                    ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
                     ) &&
                     cheeseCondition() &&
                     (
@@ -78,6 +83,11 @@ public class Trap {
                             rc.senseRobotAtLocation(inBetween) != null
                         )
                     ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
                     cheeseCondition() &&
                     (
                         dirToEnemy.rotateLeft() == d ||
@@ -111,6 +121,11 @@ public class Trap {
                             rc.canSenseLocation(inBetween) &&
                             rc.senseRobotAtLocation(inBetween) != null
                         )
+                    ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
                     ) &&
                     cheeseCondition() &&
                     (
@@ -146,6 +161,11 @@ public class Trap {
                             rc.senseRobotAtLocation(inBetween) != null
                         )
                     ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
                     cheeseCondition() &&
                     (
                         dirToEnemy.rotateLeft() == d ||
@@ -179,6 +199,11 @@ public class Trap {
                             rc.canSenseLocation(inBetween) &&
                             rc.senseRobotAtLocation(inBetween) != null
                         )
+                    ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
                     ) &&
                     cheeseCondition() &&
                     (
@@ -214,6 +239,11 @@ public class Trap {
                             rc.senseRobotAtLocation(inBetween) != null
                         )
                     ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
                     cheeseCondition() &&
                     (
                         dirToEnemy.rotateLeft() == d ||
@@ -247,6 +277,11 @@ public class Trap {
                             rc.canSenseLocation(inBetween) &&
                             rc.senseRobotAtLocation(inBetween) != null
                         )
+                    ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
                     ) &&
                     cheeseCondition() &&
                     (
@@ -282,6 +317,11 @@ public class Trap {
                             rc.senseRobotAtLocation(inBetween) != null
                         )
                     ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
                     cheeseCondition() &&
                     (
                         dirToEnemy.rotateLeft() == d ||
@@ -316,6 +356,11 @@ public class Trap {
                             rc.senseRobotAtLocation(inBetween) != null
                         )
                     ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
                     cheeseCondition() &&
                     (
                         dirToEnemy.rotateLeft() == d ||
@@ -336,6 +381,9 @@ public class Trap {
     }
 
     public static boolean cheeseCondition() {
-        return true;
+        return (
+            Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT ||
+            Rat.rc.getAllCheese() > Constants.TRAP_CHEESE_THRESHOLD
+        );
     }
 }
