@@ -22,6 +22,8 @@ import Nike.Managers.MapData;
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
+        MapData.init();
+        VisionManager.init(rc);
         Explore.assignExplore(null, false);
     }
 
@@ -32,7 +34,7 @@ public class BabyRat extends Rat {
     }
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
-        MapLocation rkLoc = Global.readRatKingLoc(0);
+        MapLocation rkLoc = Global.readRatKingLoc(Global.getFirstRatKingIdx());
         boolean beingCarried = rc.isBeingCarried();
         if (shouldDoMicro())
             MicroBabyManager.doMicro();

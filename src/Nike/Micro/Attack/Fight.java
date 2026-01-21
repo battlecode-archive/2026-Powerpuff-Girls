@@ -46,7 +46,6 @@ public class Fight {
                 }
             }
             case 3 -> {
-                System.out.println("3");
                 moveForAttack(moveDir, attackDir);
                 inVisionTurn(attackDir);
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);

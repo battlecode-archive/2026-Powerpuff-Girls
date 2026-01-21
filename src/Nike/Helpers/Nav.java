@@ -207,7 +207,7 @@ public class Nav {
         // }   
         if (VisionManager.lastSeenClosestCat != null && Rat.distTo(VisionManager.lastSeenClosestCat.getLocation()) <= Constants.NAV_AVOID_CAT_DISTANCE)
             return false;
-        MapLocation allyRatKingLocation = Global.readRatKingLoc(0);
+        MapLocation allyRatKingLocation = Global.readRatKingLoc(Global.getFirstRatKingIdx());
         if (
             Math.abs(allyRatKingLocation.x - loc.x) <= 1 &&
             Math.abs(allyRatKingLocation.y - loc.y) <= 1

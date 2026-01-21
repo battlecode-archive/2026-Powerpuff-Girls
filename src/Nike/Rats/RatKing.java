@@ -12,6 +12,7 @@ import Nike.RatKing.Escape;
 import Nike.RatKing.KingManager;
 import Nike.RatKing.Spawn;
 
+
 public class RatKing extends Rat {
     public static int lastSeenEnemyRound = -100;
     public static int prevCheeseAmountExcludingRatCost = 2500;
@@ -25,14 +26,17 @@ public class RatKing extends Rat {
             Global.init();            
             Global.writeToSpawn(rc.getLocation().x, rc.getLocation().y);
         }
-
         Gain.init((int) ((Rat.H + Rat.W) / 8));
-        
+
+        KingManager.init(robot);
+        ratKingIdx = KingManager.spawnAndTakeGlobalIndex();
+        Global.editRatKingLoc(ratKingIdx, rc.getLocation());
+        MapData.init();
+        VisionManager.init(rc);
+
         // ratKingIdx = Global.addRatKing(rc.getLocation().x, rc.getLocation().y);
         this.state = RatState.SPAWN;
-        ratKingIdx = KingManager.spawnAndTakeGlobalIndex();
-        System.out.println("RatKing idx: " + ratKingIdx);
-        System.out.println("living kings: " + Global.getLivingKings());
+        
     }
 
     public void start() throws GameActionException {
