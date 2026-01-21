@@ -5,7 +5,6 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import Nike.Rat;
-import Nike.Debug.debug;
 import Nike.Managers.*;
 
 public class Mine {

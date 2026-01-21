@@ -73,7 +73,7 @@ public class VisionManager {
 
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
-        allyRatKingLocation = Vision.getClosestRatKing(currentLocation, Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
+        allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
 
     public static void updateEnemiesAndCats() throws GameActionException {

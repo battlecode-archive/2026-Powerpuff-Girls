@@ -54,7 +54,7 @@ public class Target {
             if (RNG.rng.nextInt(100) < chance) {
                 Mine.assignTargetCheeseMine();
                 targetLocation = Mine.getTargetCheeseMine();
-                System.out.println("ASSIGNED " + targetLocation);
+                //System.out.println("ASSIGNED " + targetLocation);
                 if (targetLocation == null) System.out.println("KABOOSH");
                 exploring = false;
             } else {

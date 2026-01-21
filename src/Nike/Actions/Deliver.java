@@ -1,9 +1,11 @@
 package Nike.Actions;
 
 import battlecode.common.*;
+
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Rat;
+//import Nike.Debug.debug;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
@@ -22,8 +24,11 @@ public class Deliver {
         }
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
-        transmit(kingLoc);
-        Nav.moveTo(kingLoc);
+        
+        if (kingLoc != null) {
+            transmit(kingLoc);
+            Nav.moveTo(kingLoc);
+        }
     }
 
     public static boolean check() throws GameActionException {
@@ -55,9 +60,13 @@ public class Deliver {
         if (
             kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) &&
             rawCheeseCount >= 20
-        ) {
-            if (rc.canTurn())
+        ) { 
+            if (rc.canTurn() ) {//&& Rat.dirTo(kingLoc) != Direction.CENTER) 
+                System.out.println(Rat.rc.getLocation() + ", " + kingLoc);
+                System.out.println(Global.readBuildKingFlag());
+                printGlobalArray();
                 rc.turn(Rat.dirTo(kingLoc));
+            }
             if (rc.canTransferCheese(kingLoc, rawCheeseCount)) {
                 rc.transferCheese(kingLoc, rawCheeseCount);
             }
@@ -87,5 +96,12 @@ public class Deliver {
             VisionManager.unknownCheeseMine != null || 
             (Global.readSymmetry() & MapData.symmetry) < Global.readSymmetry()
         );
+    }
+    public static void printGlobalArray() throws GameActionException {
+        String x = "GLOBAL ARRAY: ";
+        for (int i = 0; i < 10; i ++) {
+            x += i + ": (" + Rat.rc.readSharedArray(i) + ") ";
+        }
+        System.out.println(x);
     }
 }

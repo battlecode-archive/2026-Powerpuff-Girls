@@ -26,6 +26,7 @@ public class KingManager {
     private static int lastCheese = 0;
 
     private static int buildFlagTurnsActive = 0;
+    private static int trySpawnKingCooldown = 0;
     public static void init(RobotController robot) {
         rc = robot;
     }
@@ -119,9 +120,13 @@ public class KingManager {
     }
     public static boolean ratKingFailSpawn() throws GameActionException {
         if (buildFlagTurnsActive > 30 && Global.readBuildKingFlag() != 1023) {
+            int idx = Global.readBuildKingFlag();
             Global.setBuildKingFlag(1023);
+            Global.editRatKingLoc(idx, new MapLocation(1023, 1023));
             System.out.println("FAILED SPAWN RATKING");
             buildFlagTurnsActive = 0;
+            mineIdx --;
+            trySpawnKingCooldown = 50;
             return true;
         }
         else if (Global.readBuildKingFlag() != 1023)
@@ -144,23 +149,36 @@ public class KingManager {
         // MAKES SURE ONLY ONE KING CALLS A SPAWN KING FUNCTION
         if (Global.getFirstRatKingIdx() != RatKing.ratKingIdx)
             return;
+        // check if building a king fails, set cooldown to 50
         ratKingFailSpawn();
+        // do not try to build a king if there is a cooldown
+        if (trySpawnKingCooldown > 0) {
+            trySpawnKingCooldown --;
+            return;
+        }
+        // already attempting to spawn a new king
+        if (Global.readBuildKingFlag() != 1023)
+            return;
+        // do not build a king before round 200
         if (Rat.rc.getRoundNum() < 200)
             return;
+        // do not try to spawn kings after round 1200 if we already have 2 or more kings
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
             return;
         }
+        // some cheese limit stuff for spawning kings
         if (Rat.rc.getGlobalCheese() < 500 + Global.getLivingKings() * 500) {
             return;
         }
         if (updateAvgCheeseGain()) {
+            // try to spawn king if avgCheeseGain is more than 4*number of kings
             if (Global.getLivingKings() * 4 < avgCheeseGain) {
                 MapLocation[] cheeseMineLocations = Global.readCheeseMineLocations();
                 if (mineIdx < cheeseMineLocations.length) {
-                    System.out.println("MINE: " + mineIdx + ": " + cheeseMineLocations[mineIdx]);
+                    //System.out.println("MINE: " + mineIdx + ": " + cheeseMineLocations[mineIdx]);
                     spawnKingHelper(cheeseMineLocations[mineIdx]);
                     mineIdx ++;
-                    System.out.println("MINE IDX: " + mineIdx);
+                    //System.out.println("MINE IDX: " + mineIdx);
                 }
             }
         }

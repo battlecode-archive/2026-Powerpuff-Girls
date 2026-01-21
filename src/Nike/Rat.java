@@ -6,7 +6,6 @@ import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
 import Nike.RatKing.KingManager;
-import Nike.Helpers.Vision;
 import Nike.Utils.RNG;
 
 abstract public class Rat {
@@ -35,13 +34,6 @@ abstract public class Rat {
 
         // ORDER MATTERS
         RNG.init();
-        MapData.init();
-        VisionManager.init(rc);
-
-        // MANAGER INITIALIZATION
-        VisionManager.init(robot);
-        KingManager.init(robot);
-
         // NAV INITIALIZATION
         BugNavigator.turnRight = rc.getRoundNum() % 2 == 0;
     }
