@@ -27,6 +27,11 @@ public class MergeKing {
             return true;
         }
         else if (Rat.rc.getLocation().isAdjacentTo(loc) && !Rat.rc.canMove(Rat.rc.getLocation().directionTo(loc))) {
+            if (Rat.rc.canTurn()) {
+                Direction d = loc.directionTo(Rat.rc.getLocation());
+                if (d != Direction.CENTER)
+                    Rat.rc.turn(d);
+            }
             if (Rat.rc.canBecomeRatKing()) {
                 Rat.rc.becomeRatKing();
             }
