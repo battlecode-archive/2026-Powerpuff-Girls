@@ -28,9 +28,6 @@ public class AttackKing {
             }
             MapLocation directInFront = Rat.rc.getLocation().add(Rat.rc.getDirection());
             if (!Rat.rc.onTheMap(directInFront)) {
-                left = !left;
-                if (Rat.rc.canTurn())
-                    Rat.rc.turn(Rat.rc.getDirection().opposite());
                 return;
             }
             // if (Rat.rc.senseMapInfo(directInFront).isWall() || Rat.rc.senseMapInfo(directInFront).isDirt() || Rat.rc.senseRobotAtLocation(directInFront) != null) {
@@ -65,9 +62,6 @@ public class AttackKing {
                 else
                     diag = Rat.rc.getLocation().add(Rat.rc.getDirection().rotateRight());
                 if (!Rat.rc.onTheMap(diag)) {
-                    left = !left;
-                    if (Rat.rc.canTurn())
-                        Rat.rc.turn(Rat.rc.getDirection().opposite());
                     return;
                 }
                 if (Rat.rc.onTheMap(diag)) {

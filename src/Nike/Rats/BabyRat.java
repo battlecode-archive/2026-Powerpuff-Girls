@@ -17,6 +17,7 @@ import Nike.Helpers.Target;
 import Nike.Helpers.Vision;
 import Nike.Managers.VisionManager;
 import Nike.Micro.MicroBabyManager;
+import baseline.Units.RatKing;
 import battlecode.common.*;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
@@ -41,7 +42,10 @@ public class BabyRat extends Rat {
 
         if (Squeak.discoverEnemyKingLocation())
             return;
-
+        if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
+            AttackKing.run(VisionManager.closestEnemy);
+            return;
+        }
         if (shouldDoMicro())
             MicroBabyManager.doMicro();
         else {
@@ -50,6 +54,7 @@ public class BabyRat extends Rat {
             VisionManager.updateKingLocation();
         }
         ThrowOutsideCombat.toss();
+        Rush.run();
         if (MergeKing.buildKing())
             return;
 

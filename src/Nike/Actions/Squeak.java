@@ -33,8 +33,11 @@ public class Squeak {
     public static void hearEnemyKinglocation() throws GameActionException {
         Message[] messages = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
         for (Message m : messages) {
+            System.out.println(Encoder.getType(m.getBytes()));
             if (Encoder.getType(m.getBytes()) == Comms.ENEMY_KING_LOCATION) {
                 MapLocation loc = new MapLocation(Encoder.getX(m.getBytes()), Encoder.getY(m.getBytes()));
+                if (Encoder.getX(m.getBytes()) == 61 && Encoder.getY(m.getBytes()) == 61)
+                    loc = new MapLocation(1023, 1023);
                 Global.writeEnemyKingLoc(loc);
                 System.out.println(Global.readEnemyKingLoc());
             }
