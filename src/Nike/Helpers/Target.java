@@ -11,9 +11,9 @@ import Nike.Utils.RNG;
 
 public class Target {
     public static MapLocation targetLocation;
-    public static int targetSetRound;
+    public static int targetSetRound = 0;
 
-    public static boolean exploring = false;
+    public static boolean exploring = true;
     public static boolean runningFromCat = false;
     public static MapLocation targetBeforeCat = null;
 
@@ -66,7 +66,7 @@ public class Target {
                 targetLocation = Explore.getExploreTarget();
                 exploring = true;
             }
-            
+
             targetSetRound = Rat.rc.getRoundNum();
         }
     }

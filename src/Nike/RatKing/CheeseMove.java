@@ -7,6 +7,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
+import Nike.Debug.Debug;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
 import Nike.Managers.MapData;
@@ -17,12 +18,35 @@ import Nike.Utils.RNG;
 public class CheeseMove {
     public static boolean turnRight = true;
 
+    public static int invalidCount = 0;
+    public static MapLocation[] invalidMines = new MapLocation[60];
+    public static MapLocation closestGlobalMine = null;
+
     public static void run() throws GameActionException {
+        // Debug.printMapLocArray(invalidMines);
+        // Debug.printMapLocArray(VisionManager.globalCheeseMines);
         if (moveToCheeseCondition())
             moveToCheese();
     }
 
     public static boolean moveToCheeseCondition() throws GameActionException {
+        if (
+            VisionManager.cats.length > 0 && 
+            closestGlobalMine != null && 
+            VisionManager.closestCat.getLocation().distanceSquaredTo(closestGlobalMine) <= 15
+        ) {
+            boolean alreadyInvalid = false;
+            for (int i = 0; i < invalidCount + 1; i++) {
+                if (invalidMines[i] != null && closestGlobalMine.equals(invalidMines[i])) {
+                    alreadyInvalid = true;
+                    break;
+                }
+            }
+            if (!alreadyInvalid) {
+                invalidMines[invalidCount++] = closestGlobalMine;
+            }
+        }
+
         return (
             Rat.rc.isMovementReady() &&
             VisionManager.enemies.length == 0 && 
@@ -36,13 +60,30 @@ public class CheeseMove {
 
     public static void moveToCheese() throws GameActionException {
         if (VisionManager.globalCheeseMines.length > 0) {
-            MapLocation closestGlobalMine = null;
+            MapLocation backup = closestGlobalMine;
+            closestGlobalMine = null;
+
             for (MapLocation loc: VisionManager.globalCheeseMines) {
-                if (closestGlobalMine == null) {
-                    closestGlobalMine = loc;
-                } else if (Rat.distTo(loc) < Rat.distTo(closestGlobalMine)) {
-                    closestGlobalMine = loc;
+                if (validMine(loc)) {
+                    if (closestGlobalMine == null) {
+                        closestGlobalMine = loc;
+                    } else if (Rat.distTo(loc) < Rat.distTo(closestGlobalMine)){
+                        closestGlobalMine = loc;
+                    }
                 }
+                for (MapLocation ref: MapData.possibleReflections(loc)) {
+                    if (ref == null) continue;
+                    if (closestGlobalMine == null) {
+                        closestGlobalMine = ref;
+                    } else if (Rat.distTo(ref) < Rat.distTo(closestGlobalMine)){
+                        closestGlobalMine = ref;
+                    }                   
+                }
+            }
+
+            if (closestGlobalMine == null) {
+                closestGlobalMine = backup;
+                System.out.println("RESTORED BACKUP");
             }
             fuzzyMove(Rat.dirTo(closestGlobalMine));
         } else {
@@ -50,6 +91,15 @@ public class CheeseMove {
             fuzzyMove(Rat.dirTo(target));
         }
     }   
+
+    public static boolean validMine(MapLocation mineLoc) {
+            for (int i = 0; i < invalidCount; i++) {
+                if (invalidMines[i].equals(mineLoc)) {
+                    return false;
+                }
+            }
+            return true;
+    }
 
     public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {
         RobotController rc = Rat.rc;

@@ -1,6 +1,7 @@
 package Nike.Rats;
 
 import Nike.Rat;
+import Nike.Actions.AttackKing;
 import Nike.Actions.Cat;
 import Nike.Actions.Cheese;
 import Nike.Actions.Deliver;
@@ -36,6 +37,12 @@ public class BabyRat extends Rat {
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         boolean beingCarried = rc.isBeingCarried();
+        
+        if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
+            AttackKing.run(VisionManager.closestEnemy);
+            return;
+        }
+
         if (shouldDoMicro())
             MicroBabyManager.doMicro();
         else {
@@ -43,7 +50,7 @@ public class BabyRat extends Rat {
             VisionManager.updateAllies();
             VisionManager.updateKingLocation();
         }
-        
+
         ThrowOutsideCombat.toss();
         if (MergeKing.buildKing())
             return;

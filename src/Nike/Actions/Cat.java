@@ -93,6 +93,9 @@ public class Cat {
     // }
 
     public static boolean fearless() {
-        return Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD;
+        return (
+            Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD &&
+            Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+        );
     }
 }

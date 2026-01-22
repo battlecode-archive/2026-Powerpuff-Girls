@@ -20,8 +20,9 @@ public class Explore {
         if (loc != null)
             if (towards)
                 assignExplore3Dir(Rat.dirTo(loc));
-            else
+            else {
                 assignExplore3Dir(Rat.dirTo(loc).opposite());
+            }
         else 
             if (
                 RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE ||

@@ -383,8 +383,7 @@ public class Trap {
     public static boolean cheeseCondition() {
         return (
             Rat.rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT ||
-            Rat.rc.getCurrentRatCost() >= 40
-            // VisionManager.enemies.length <= 2
+            Rat.rc.getCurrentRatCost() >= 50
         );
     }
 }

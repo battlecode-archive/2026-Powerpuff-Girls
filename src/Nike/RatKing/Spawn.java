@@ -3,6 +3,7 @@ package Nike.RatKing;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Helpers.Constants;
+import Nike.Helpers.Nav;
 import Nike.Managers.VisionManager;
 import Nike.Utils.Calc;
 import Nike.Utils.RNG;
@@ -13,9 +14,15 @@ public class Spawn {
     public static void defaultSpawn() throws GameActionException {
         RobotController rc = Rat.rc;
         MapLocation currentLocation = rc.getLocation();
-        int rand = RNG.rng.nextInt(8);
-        for (int i = 0; i < 8; i++) {
-            Direction d = Constants.adjacentDirections[(i + rand) % 8];
+
+        MapLocation center = new MapLocation(Rat.H / 2, Rat.W / 2);
+        if (currentLocation.equals(center)) {
+            center = currentLocation.add(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+        }
+        Direction[] fuzzyDirs = Nav.fuzzyDirs(Rat.dirTo(new MapLocation(Rat.W / 2, Rat.H / 2)));
+
+        for (int i = 0; i < 7; i++) {
+            Direction d = fuzzyDirs[i];
             MapLocation spawnLocation = currentLocation.add(d).add(d);
             if (rc.canBuildRat(spawnLocation)) {
                 rc.buildRat(spawnLocation);
@@ -24,7 +31,6 @@ public class Spawn {
         }
         //System.out.println("Failed spawn. Should only be because no available squares around king");
     }
-
 
     /*
     RATS ALIVE  CHEESE

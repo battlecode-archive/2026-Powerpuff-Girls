@@ -106,6 +106,7 @@ public class KingManager {
 
         Global.editRatKingLoc(emptyIdx, destToSpawnKing);
         Global.setBuildKingFlag(emptyIdx);
+        trySpawnKingCooldown = 100;
     }
 
     public static int spawnAndTakeGlobalIndex() throws GameActionException {
@@ -158,15 +159,11 @@ public class KingManager {
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
             return;
         }
-        // some cheese limit stuff for spawning kings
-        if (Rat.rc.getGlobalCheese() < 500 + Global.getLivingKings() * 500) {
-            return;
-        }
 
         if (
             Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings() &&
             Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
-            Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_GATHER_SCORE
+            Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD + 200 * (Global.getLivingKings() - 1)
         ) {
             Mine.sortLocations();
 
@@ -185,7 +182,7 @@ public class KingManager {
                 if (mineLoc == null) continue;
                 MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);   
                 if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc)) {
-                    spawnKingHelper(closeMineLoc);      
+                    spawnKingHelper(closeMineLoc);     
                     return;  
                 }
             }
