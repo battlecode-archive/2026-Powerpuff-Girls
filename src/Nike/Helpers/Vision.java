@@ -11,7 +11,9 @@ public class Vision {
             if (kl == null) continue;
             if (kl.x == 1023)
                 continue;
-            if (loc == null && Global.readBuildKingFlag() != i)
+            if (Global.readBuildKingFlag() == i)
+                continue;
+            if (loc == null)
                 loc = kl;
             else if (location.distanceSquaredTo(kl) < location.distanceSquaredTo(loc) && Global.readBuildKingFlag() != i)
                 loc = kl;
