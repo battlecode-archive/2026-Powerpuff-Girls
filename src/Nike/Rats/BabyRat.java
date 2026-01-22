@@ -38,9 +38,11 @@ public class BabyRat extends Rat {
     }
 
     public void turn() throws GameActionException {
-        RobotController rc = Rat.rc;
-        boolean beingCarried = rc.isBeingCarried();
         
+        //RobotController rc = Rat.rc;
+        boolean beingCarried = rc.isBeingCarried();
+        if (rc.getRoundNum() >200)
+            rc.disintegrate();
         // if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
         //     AttackKing.run(VisionManager.closestEnemy);
         //     return;

@@ -156,11 +156,11 @@ public class KingManager {
             return;
         }
 
-        if (
-            Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings() &&
-            Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
-            Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD + 200 * (Global.getLivingKings() - 1)
-        ) {
+        // if (
+        //     Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings() &&
+        //     Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
+        //     Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD + 200 * (Global.getLivingKings() - 1)
+        // ) {
             Mine.sortLocations();
 
             for (int i = Mine.far.length - 1; i >= 0; i--) {
@@ -182,6 +182,7 @@ public class KingManager {
                     return;  
                 }
             }
-        }
+        //}
     }
+    
 }

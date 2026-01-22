@@ -54,11 +54,15 @@ public class RatKing extends Rat {
         Global.writeAlarm(0);
         Global.writeGatherCheeseScore(KingManager.calculateGatherCheeseScore());
         Gain.add(rc.getAllCheese() - prevCheeseAmountExcludingRatCost);
-
+        System.out.println("1");
         KingManager.emergencyAction();
-
+        if (Global.getLivingKings() > 2 && ratKingIdx == 0) {
+            System.out.print("DISINTEGRATE");
+            Rat.rc.disintegrate();
+        }
         KingManager.runKingSpawn();
-        
+        System.out.println("2");
+        printGlobalArray();
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
         else
@@ -69,8 +73,8 @@ public class RatKing extends Rat {
             if (VisionManager.closestCat != null && Global.getFirstRatKingIdx() == RatKing.ratKingIdx)
                 Escape.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
         }
-
-        if (Spawn.check()) {
+        System.out.println("3");
+        if (Spawn.check() && Rat.rc.getRoundNum() < 200) {
             Spawn.defaultSpawn();
         }
 
@@ -81,7 +85,7 @@ public class RatKing extends Rat {
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
         Escape.removeSurroundingDirt();
-
+        System.out.println("4");
         // Debug.printMapLocArray(Global.readKingLocations());
     }
 
@@ -92,4 +96,13 @@ public class RatKing extends Rat {
             Comms.ratKingParse(messages[i].getBytes());
         }
     }
+    public static void printGlobalArray() throws GameActionException {
+        String x = "GLOBAL ARRAY: ";
+        for (int i = 0; i < 10; i ++) {
+            x += i + ": (" + Rat.rc.readSharedArray(i) + ") ";
+        }
+        System.out.println(" FLAG: " + Global.readBuildKingFlag());
+        System.out.println(x);
+    }
+
 }

@@ -75,6 +75,7 @@ public class VisionManager {
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
         allAllyRatKingLocations = Global.readKingLocations();
+        System.out.println(Rat.rc.getRoundNum() + " " + Rat.rc.getLocation());
         allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), allAllyRatKingLocations); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
 

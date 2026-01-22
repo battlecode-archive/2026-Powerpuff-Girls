@@ -5,6 +5,9 @@ import Nike.Managers.MapData;
 
 public class Vision {
     public static MapLocation getClosestRatKing(MapLocation location, MapLocation[] kingLocations) throws GameActionException {
+        if (location == null) {
+            System.out.println("FJAKLSHDKSAJGHF KJLSGKHJLDGKJLSAF");
+        }
         MapLocation loc = null;
         for (int i = 0; i < kingLocations.length; i ++) {
             MapLocation kl = kingLocations[i];
