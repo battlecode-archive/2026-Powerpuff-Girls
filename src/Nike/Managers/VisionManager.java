@@ -41,7 +41,7 @@ public class VisionManager {
         // update all vision
         mapInfos = rc.senseNearbyMapInfos();
         allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
-        enemies = rc.senseNearbyRobots(-1, Rat.rc.getTeam().opponent());
+        enemies = rc.senseNearbyRobots(17, Rat.rc.getTeam().opponent());
         cats = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         cheeseMines = Vision.senseNearbyCheeseMines(currentLocation, mapInfos);
         cheese = Vision.senseNearbyCheese(currentLocation, mapInfos);

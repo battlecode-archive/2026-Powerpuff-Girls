@@ -25,14 +25,14 @@ public class Explore {
             }
         else 
             if (
-                RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE ||
-                (
-                    Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION && (
-                        Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD
-                    )
-                )
+                RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE
+                // (
+                //     Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION && (
+                //         Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD
+                //     )
+                // )
             ) {
-                MapLocation ref = MapData.priorityReflection(Global.readSpawn());
+                MapLocation ref = MapData.existingReflectionIncludingSelf(Global.readSpawn());
                 if (ref != null) { 
                     assignExplore3Dir(Rat.dirTo(ref));
                 } else {               

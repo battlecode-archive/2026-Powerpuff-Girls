@@ -60,7 +60,7 @@ public class Mine {
             return MapData.existingReflectionIncludingSelf(loc);
         } else {
             loc = far[RNG.rng.nextInt(farCount)];
-            return MapData.nearestReflectionIncludingSelf(loc);
+            return MapData.existingReflectionIncludingSelf(loc);
         }
     }
 
