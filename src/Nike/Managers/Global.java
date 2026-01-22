@@ -132,13 +132,6 @@ public class Global {
     public static void killHeartbeat(int idx) throws GameActionException {
         Rat.rc.writeSharedArray(OFFSET_KING_HEARTBEATS + idx, 1023);
     }
-    public static int getEmptyKingIdx() throws GameActionException {
-        for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
-            if (Rat.rc.readSharedArray(i) == 1023)
-                return i/2;
-        }
-        return -1;
-    }
     public static int getLivingKings() throws GameActionException {
         int count = 0;
         for (int i = 0; i < 5; i ++) {
@@ -153,6 +146,20 @@ public class Global {
                 return i;
             }
         }
+        return -1;
+    }
+    public static int getEmptyRatKingIdx() throws GameActionException {
+        MapLocation[] locations = readKingLocations();
+        if (locations[0].x == 1023)
+            return 0;
+        if (locations[1].x == 1023)
+            return 1;
+        if (locations[2].x == 1023)
+            return 2;
+        if (locations[3].x == 1023)
+            return 3;
+        if (locations[4].x == 1023)
+            return 4;
         return -1;
     }
     // ==============================================================================

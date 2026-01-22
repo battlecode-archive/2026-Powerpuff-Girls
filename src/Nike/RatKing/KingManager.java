@@ -95,7 +95,8 @@ public class KingManager {
     }
 
     public static void spawnKingHelper(MapLocation destToSpawnKing) throws GameActionException {
-        int emptyIdx = Global.getEmptyKingIdx();
+        int emptyIdx = Global.getEmptyRatKingIdx();
+        
         // return if no empty space for a new king
         if (emptyIdx == -1)
             return;
@@ -108,14 +109,12 @@ public class KingManager {
     }
 
     public static int spawnAndTakeGlobalIndex() throws GameActionException {
-        MapLocation[] kings = Global.readKingLocations();
-        for (int i = 0; i < kings.length; i ++) {
-            if (Global.readBuildKingFlag() == i) {
-                Global.setBuildKingFlag(1023);
-                return i;
-            }
+        int i = Global.readBuildKingFlag();
+        if (i == 1023) {
+            return Global.getEmptyRatKingIdx();
         }
-        return 0;
+        Global.setBuildKingFlag(1023);
+        return i;
     }
     public static boolean ratKingFailSpawn() throws GameActionException {
         if (buildFlagTurnsActive > Constants.MERGE_RAT_KING_TURNS && Global.readBuildKingFlag() != 1023) {
