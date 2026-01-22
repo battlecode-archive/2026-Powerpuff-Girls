@@ -23,7 +23,7 @@ public class Mine {
     public static boolean expired() throws GameActionException {
         if (targetCheeseMine == null) return true;
         return (
-            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) == 0 || 
+            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) <= 2 || 
             (
                 Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 9 && 
                 VisionManager.allies.length >= 5 &&

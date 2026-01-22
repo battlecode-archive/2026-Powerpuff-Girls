@@ -9,6 +9,7 @@ import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
 import Nike.Actions.ThrowOutsideCombat;
+import Nike.Actions.TurnToEnemy;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
@@ -31,6 +32,8 @@ public class BabyRat extends Rat {
     public void start() throws GameActionException {
         super.start();
         VisionManager.updateEnemiesAndCats();
+        if (TurnToEnemy.run()) 
+            VisionManager.updateEnemiesAndCats();
         MapData.update(VisionManager.mapInfos);
     }
 

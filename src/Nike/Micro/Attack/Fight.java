@@ -1,6 +1,8 @@
 package Nike.Micro.Attack;
 
 import Nike.Rat;
+import Nike.Helpers.Comms;
+import Nike.Managers.VisionManager;
 import Nike.Utils.Calc;
 import battlecode.common.*;
 
@@ -51,6 +53,7 @@ public class Fight {
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canPlaceRatTrap(loc)) {
                     rc.placeRatTrap(loc);
+                    Comms.squeakEnemyBabyRatLocation(loc);
                 } else {
                     attack(Direction.CENTER, 4, attackDir);
                 }
@@ -61,6 +64,7 @@ public class Fight {
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
                 if (rc.canAttack(loc)) {
                     rc.attack(loc);
+                    Comms.squeakEnemyBabyRatLocation(loc);
                 } else {
                     // System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
                 }
