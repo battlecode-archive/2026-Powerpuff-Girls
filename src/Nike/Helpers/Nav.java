@@ -12,7 +12,7 @@ public class Nav {
     public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
-    public static final int STARTING_BUGNAV_ROUNDS = 3;
+    public static final int STARTING_BUGNAV_ROUNDS = 1000;
     public static final int BUGNAV_ROUNDS = 8;
 
     private static MapLocation currentTarget = null;
@@ -26,7 +26,7 @@ public class Nav {
         //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
         if (bugnavRounds > 0) {
             bugnavRounds--;
-            BugNavigator.moveTo(target);
+            BugNav.moveTo(target);
             return;
         }
 
@@ -91,8 +91,8 @@ public class Nav {
         }
 
         bugnavRounds = BUGNAV_ROUNDS;
-        BugNavigator.reset();
-        BugNavigator.moveTo(target);
+        BugNav.reset();
+        BugNav.moveTo(target);
     }
 
     public static void reset() {
