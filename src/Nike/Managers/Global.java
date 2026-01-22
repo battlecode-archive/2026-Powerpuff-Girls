@@ -9,6 +9,7 @@ public class Global {
     public static final int MAX_SUMMONS = 1;
     public static final int MAX_ENEMY_RAT_COORDS = 1; // Change if you want
     public static final int MAX_HEART_BEATS = 5;
+    public static final int MAX_ENEMY_KINGS_IN_MEMORY = 1;
 
     public static final int OFFSET_RAT_KINGS = 0;                                                           // 0
     public static final int OFFSET_CHEESE_MINES = OFFSET_RAT_KINGS + MAX_RAT_KINGS * 2;                     // 0-9
@@ -19,6 +20,7 @@ public class Global {
     public static final int OFFSET_GATHER_CHEESE_SCORE = OFFSET_ENEMY_RAT_COORDS + MAX_ENEMY_RAT_COORDS * 2;     // 44-45
     public static final int OFFSET_NEW_KING_FLAG = OFFSET_GATHER_CHEESE_SCORE + 1;
     public static final int OFFSET_KING_HEARTBEATS = OFFSET_NEW_KING_FLAG + 1;
+    public static final int OFFSET_ENEMY_KING_LOC = OFFSET_KING_HEARTBEATS + 5;
     
     public static void init() throws GameActionException {
         for (int i = 0; i < 64; i++) {
@@ -155,6 +157,17 @@ public class Global {
         }
         return -1;
     }
+    public static MapLocation readEnemyKingLoc() throws GameActionException {
+        int x = Rat.rc.readSharedArray(OFFSET_ENEMY_KING_LOC);
+        if (x == 1023)
+            return null;
+        MapLocation loc = new MapLocation(Rat.rc.readSharedArray(OFFSET_ENEMY_KING_LOC), Rat.rc.readSharedArray(OFFSET_ENEMY_KING_LOC + 1));
+        return loc;
+    }
+    public static void writeEnemyKingLoc(MapLocation loc) throws GameActionException {
+        Rat.rc.writeSharedArray(OFFSET_ENEMY_KING_LOC, loc.x);
+        Rat.rc.writeSharedArray(OFFSET_ENEMY_KING_LOC + 1, loc.y);
+    } 
     // ==============================================================================
     private static void editPair(int idx, int x, int y) throws GameActionException {
         Rat.rc.writeSharedArray(idx, x);

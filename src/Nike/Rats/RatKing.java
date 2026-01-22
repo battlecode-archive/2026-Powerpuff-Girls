@@ -1,7 +1,7 @@
 package Nike.Rats;
 import Nike.Rat;
+import Nike.Actions.Squeak;
 import Nike.DataStructures.Gain;
-import Nike.Debug.Debug;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
@@ -58,7 +58,7 @@ public class RatKing extends Rat {
         KingManager.emergencyAction();
 
         KingManager.runKingSpawn();
-        
+        Squeak.hearEnemyKinglocation();
         if (VisionManager.cats.length > 0)
             turnsSinceLastCat = 0;
         else

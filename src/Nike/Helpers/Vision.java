@@ -1,5 +1,7 @@
 package Nike.Helpers;
 import battlecode.common.*;
+import Nike.Rat;
+import Nike.Actions.Squeak;
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 
@@ -24,6 +26,8 @@ public class Vision {
         for (RobotInfo robot : robots) {
             if (cRobot == null || location.distanceSquaredTo(cRobot.getLocation()) > location.distanceSquaredTo(robot.getLocation()))
                 cRobot = robot;
+            if (robot.getType() == UnitType.RAT_KING && robot.getTeam() == Rat.rc.getTeam().opponent())
+                Squeak.enemyRatKing = robot;
         }
         return cRobot;
     }
@@ -126,6 +130,8 @@ public class Vision {
                 location.distanceSquaredTo(robot.getLocation()) < location.distanceSquaredTo(closestRobot.getLocation())) && 
                 robot.getType() == type)
             closestRobot = robot;
+
+            
         }
         return closestRobot;
     }

@@ -11,7 +11,12 @@ public class Comms {
     public static final int ALERT_ALLY = 3;
     public static final int SYMMETRY_VALUE = 5;
     public static final int ENEMY_LOCATION = 7;
+    public static final int ENEMY_KING_LOCATION = 8;
 
+    public static void squeakEnemyKingLoc(MapLocation loc) throws GameActionException {
+        int message = Encoder.Encode(ENEMY_KING_LOCATION, loc);
+        Rat.rc.squeak(message);
+    }
     public static void squeakCheeseMine(MapLocation loc) throws GameActionException {
         int message = Encoder.Encode(CHEESE_MINE_VALUE, loc);
         // System.out.println("DELIVERED CHEESE MINE: " + loc.x + " " + loc.y);
@@ -27,10 +32,6 @@ public class Comms {
     public static void squeakBeingCarried(MapLocation loc) throws GameActionException {
         int message = Encoder.Encode(CARRIED_VALUE, loc);
         Rat.rc.squeak(message);
-    }
-
-    public static void squeakEnemyKingLocation(MapLocation enemyLocation) {
-        Rat.rc.squeak(Encoder.Encode(ENEMY_LOCATION, enemyLocation));
     }
 
     public static void squeakEnemyBabyRatLocation(MapLocation enemyLocation) {
