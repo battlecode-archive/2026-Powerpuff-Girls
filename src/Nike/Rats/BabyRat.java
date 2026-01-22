@@ -93,6 +93,7 @@ public class BabyRat extends Rat {
         if (Clock.getBytecodesLeft() > Constants.BYTECODE_REQ_SYMMETRY) {
             MapData.updateSymmmetry(VisionManager.mapInfos);
         }
+        //Rat.rc.squeak(00);
     }
 
     public boolean shouldDoMicro() throws GameActionException {

@@ -137,7 +137,6 @@ public class MicroBabyManager {
         
         boolean isCarrying = false;
         boolean canThrow = false;
-
         public int moveScore = 0;
         public int atkId;
         public Direction atkDir;
@@ -153,6 +152,7 @@ public class MicroBabyManager {
             canThrow = Rat.rc.canThrowRat();
             loc = Rat.rc.getLocation().add(dir);
             atkId = 100;
+            
         }
 
 
@@ -182,13 +182,16 @@ public class MicroBabyManager {
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);
 
-            for (RobotInfo info : enemies) {
-                moveScore -= Math.max(30 - loc.distanceSquaredTo(info.getLocation()), 0);
-            }
-            moveScore -= adjEnemies.length;
+            // for (RobotInfo info : enemies) {
+            //     moveScore -= Math.max(30 - loc.distanceSquaredTo(info.getLocation()), 0);
+            // }
+            moveScore -= enemies.length * (25 - (loc.distanceSquaredTo(closestEnemy.getLocation())));
 
+            moveScore -= adjEnemies.length;
+            
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
+
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;

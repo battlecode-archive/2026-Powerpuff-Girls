@@ -31,6 +31,7 @@ public class VisionManager {
 
     public static MapLocation[] allAllyRatKingLocations;
     public static Message[] messages;
+    public static int estimatedAllies;
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -89,6 +90,7 @@ public class VisionManager {
         } else if (closestCat != null) {
             lastSeenClosestCat = closestCat;
         }
+        //estimatedAllies = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1).length;
     }
     public static void updateAllies() throws GameActionException {
         allies = rc.senseNearbyRobots(-1, Rat.rc.getTeam());
