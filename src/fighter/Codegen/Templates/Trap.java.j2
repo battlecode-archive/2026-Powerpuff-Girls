@@ -1,0 +1,83 @@
+package fighter.Micro.Attack;
+
+import fighter.Rat;
+import fighter.Helpers.Constants;
+import fighter.Managers.MapData;
+import fighter.Managers.VisionManager;
+import battlecode.common.*;
+
+public class Trap {
+    public static Direction[] attack;
+
+    {% set directions = [
+        "NORTH", "NORTHEAST", "EAST", "SOUTHEAST", 
+        "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "CENTER"
+    ] %}
+
+    public static boolean cost() throws GameActionException {
+        RobotController rc = Rat.rc;
+        if (rc.getCarrying() != null) return false;
+        MapLocation currLoc = rc.getLocation();
+        Direction d = rc.getDirection();
+
+        attack = new Direction[9];
+        boolean found = false;
+
+        for (RobotInfo enemy: VisionManager.enemies) {
+            Direction enemyFacing = enemy.getDirection();
+            MapLocation enemyLoc = enemy.getLocation();
+            
+            // UNROLLED LOOP: 9 Iterations for movement directions
+            {% for dir in directions %}
+            {
+                // Iteration {{ loop.index0 }} : {{ dir }}
+                Direction move = Direction.{{ dir }};
+                MapLocation newLoc = currLoc.add(move);
+                Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
+                MapLocation inBetween = newLoc.add(dirToEnemy);
+                
+                if (
+                    attack[{{ loop.index0 }}] == null &&
+                    rc.onTheMap(newLoc) &&
+                    inBetween.isAdjacentTo(enemyLoc) &&
+                    ! (
+                        MapData.mapInfos[inBetween.x][inBetween.y] == null ||
+                        !MapData.mapInfos[inBetween.x][inBetween.y].isPassable() || 
+                        MapData.mapInfos[inBetween.x][inBetween.y].getTrap() != TrapType.NONE ||
+                        (
+                            rc.canSenseLocation(inBetween) &&
+                            rc.senseRobotAtLocation(inBetween) != null
+                        )
+                    ) &&
+                    (
+                        enemyFacing == dirToEnemy.opposite() ||
+                        enemyFacing.rotateLeft() == dirToEnemy.opposite() ||
+                        enemyFacing.rotateRight() == dirToEnemy.opposite()
+                    ) &&
+                    cheeseCondition() &&
+                    (
+                        dirToEnemy.rotateLeft() == d ||
+                        dirToEnemy == d ||
+                        dirToEnemy.rotateRight() == d ||
+                        rc.canTurn()
+                    )
+                ) {
+                    if (enemy.health >= 50) {
+                        attack[{{ loop.index0 }}] = newLoc.directionTo(enemyLoc);
+                        found = true;
+                    }
+                }
+            }
+            {% endfor %}
+        }
+        
+        return found;
+    }
+
+    public static boolean cheeseCondition() {
+        return (
+            Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT ||
+            Rat.rc.getAllCheese() > Constants.TRAP_CHEESE_THRESHOLD
+        );
+    }
+}

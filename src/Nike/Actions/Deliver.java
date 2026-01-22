@@ -1,9 +1,11 @@
 package Nike.Actions;
 
 import battlecode.common.*;
+
 import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Rat;
+//import Nike.Debug.debug;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
@@ -22,22 +24,23 @@ public class Deliver {
         }
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
-        transmit(kingLoc);
         Nav.moveTo(kingLoc);
+        transmit(kingLoc);
     }
 
     public static boolean check() throws GameActionException {
         return (         
-            Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
-            || 
             (
-                Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && 
-                far()
-            ) 
+                // GREEDY ASSUMES CHEESE IS CHECKED BEFORE DELIVER
+                Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
+            )
             ||
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
-                hasInfoToRelay()
+                (
+                    Rat.rc.getRawCheese() < Constants.DEAD_CHEESE_THRESHOLD ||
+                    hasInfoToRelay()
+                )
             )
         );
     }
@@ -54,10 +57,11 @@ public class Deliver {
 
         if (
             kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) &&
-            rawCheeseCount >= 20
-        ) {
-            if (rc.canTurn())
+            rawCheeseCount >= Constants.CHEESE_DEFAULT_LIMIT
+        ) { 
+            if (rc.canTurn() ) {//&& Rat.dirTo(kingLoc) != Direction.CENTER) 
                 rc.turn(Rat.dirTo(kingLoc));
+            }
             if (rc.canTransferCheese(kingLoc, rawCheeseCount)) {
                 rc.transferCheese(kingLoc, rawCheeseCount);
             }

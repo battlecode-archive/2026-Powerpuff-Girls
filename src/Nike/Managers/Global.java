@@ -1,7 +1,5 @@
 package Nike.Managers;
 
-import java.util.Map;
-
 import battlecode.common.*;
 import Nike.Rat;
 
@@ -106,16 +104,6 @@ public class Global {
     public static int readBuildKingFlag() throws GameActionException {
         return Rat.rc.readSharedArray(OFFSET_NEW_KING_FLAG);
     }
-    public static int getLatestRatKingIdx() throws GameActionException {
-        int idx = 0;
-        for (int i = 0; i < 10; i += 2) {
-            if (Rat.rc.readSharedArray(i) == 1023) {
-                return idx;
-            }
-            idx ++;
-        }
-        return 4;
-    }
     // read map locations of all kings
     public static MapLocation[] readKingLocations() throws GameActionException {
         MapLocation[] locations = new MapLocation[5];
@@ -144,14 +132,6 @@ public class Global {
     public static void killHeartbeat(int idx) throws GameActionException {
         Rat.rc.writeSharedArray(OFFSET_KING_HEARTBEATS + idx, 1023);
     }
-    public static int getKingIdx() throws GameActionException {
-        for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
-            MapLocation loc = readPair(i);
-            if (Rat.rc.getLocation().distanceSquaredTo(loc) < 9)
-                return i/2; 
-        }
-        return 0;
-    }
     public static int getEmptyKingIdx() throws GameActionException {
         for (int i = 0; i < MAX_RAT_KINGS * 2; i += 2) {
             if (Rat.rc.readSharedArray(i) == 1023)
@@ -166,6 +146,14 @@ public class Global {
                 count ++;
         }
         return count;
+    }
+    public static int getFirstRatKingIdx() throws GameActionException {
+        for (int i = 0; i < 5; i ++) {
+            if (Rat.rc.readSharedArray(i*2) != 1023 && readBuildKingFlag() != i) {
+                return i;
+            }
+        }
+        return -1;
     }
     // ==============================================================================
     private static void editPair(int idx, int x, int y) throws GameActionException {

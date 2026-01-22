@@ -1,6 +1,7 @@
 package Nike.Rats;
 
 import Nike.Rat;
+import Nike.Actions.AttackKing;
 import Nike.Actions.Cat;
 import Nike.Actions.Cheese;
 import Nike.Actions.Deliver;
@@ -22,6 +23,8 @@ import Nike.Managers.MapData;
 public class BabyRat extends Rat {
     public BabyRat(RobotController rc) throws GameActionException {
         super(rc);
+        MapData.init();
+        VisionManager.init(rc);
         Explore.assignExplore(null, false);
     }
 
@@ -30,10 +33,16 @@ public class BabyRat extends Rat {
         VisionManager.updateEnemiesAndCats();
         MapData.update(VisionManager.mapInfos);
     }
+
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
-        MapLocation rkLoc = Global.readRatKingLoc(0);
         boolean beingCarried = rc.isBeingCarried();
+        
+        // if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
+        //     AttackKing.run(VisionManager.closestEnemy);
+        //     return;
+        // }
+
         if (shouldDoMicro())
             MicroBabyManager.doMicro();
         else {
@@ -41,15 +50,16 @@ public class BabyRat extends Rat {
             VisionManager.updateAllies();
             VisionManager.updateKingLocation();
         }
+
         ThrowOutsideCombat.toss();
-        if (MergeKing.buildKing())
-            return;
+        if (MergeKing.buildKing()) return;
         Squeak.squeakBeingCarried(beingCarried);
         Cat.run();
 
         Cheese.afterPick();
         if (!rc.isActionReady() && !rc.isMovementReady()) return;
 
+        MapLocation rkLoc = VisionManager.allyRatKingLocation;
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
             Nav.moveTo(rkLoc);
             Cheese.afterPick();
@@ -59,10 +69,10 @@ public class BabyRat extends Rat {
             Deliver.transmit(rkLoc);
             // if (Save.check())
             //     Save.run();
-            if (Deliver.check())
-                Deliver.run();
-            else if (Cheese.check()) {
-                Cheese.run();           
+            if (Cheese.check())
+                Cheese.run();
+            else if (Deliver.check()) {
+                Deliver.run();           
             } else {
                 MapLocation targetLoc = Target.getTargetLocation();
                 // if (VisionManager.learnedEnemyKingLocation != null)
@@ -88,6 +98,7 @@ public class BabyRat extends Rat {
         Direction toAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation);
         Direction toClosestEnemy = Rat.dirTo(VisionManager.closestEnemy.getLocation());
         int distToClosestEnemy = Rat.distTo(VisionManager.closestEnemy.getLocation());
+
         return !(
             Deliver.check() &&
             (

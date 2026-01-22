@@ -18,7 +18,7 @@ public class Fight {
                 if (rc.canThrowRat()) {
                     rc.throwRat();
                 } else {
-                    System.out.println("ISSUE: ROBOT CANNOT THROW");
+                    // System.out.println("ISSUE: ROBOT CANNOT THROW");
                 }
             }
             case 1 -> {
@@ -31,7 +31,7 @@ public class Fight {
                 if (rc.canAttack(loc, cheese)) {
                     rc.attack(loc, cheese);
                 } else {
-                    System.out.println("ISSUE: ROBOT CANNOT BITE KILL");
+                    // System.out.println("ISSUE: ROBOT CANNOT BITE KILL");
                 }
             }
             case 2 -> {
@@ -42,11 +42,10 @@ public class Fight {
                     rc.carryRat(loc);
                     lastCarried = rc.getCarrying().ID;
                 } else {
-                    System.out.println("ISSUE: ROBOT CANNOT CARRY");
+                    // System.out.println("ISSUE: ROBOT CANNOT CARRY");
                 }
             }
             case 3 -> {
-                System.out.println("3");
                 moveForAttack(moveDir, attackDir);
                 inVisionTurn(attackDir);
                 MapLocation loc = Rat.rc.getLocation().add(attackDir);
@@ -63,7 +62,7 @@ public class Fight {
                 if (rc.canAttack(loc)) {
                     rc.attack(loc);
                 } else {
-                    System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
+                    // System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
                 }
             }
             default -> {}

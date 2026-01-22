@@ -22,7 +22,11 @@ public class Deliver {
         }
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
-        transmit(kingLoc);
+        if (kingLoc == null) {
+            System.out.println("NULL");
+        }
+        else 
+            transmit(kingLoc);
         Nav.moveTo(kingLoc);
     }
 

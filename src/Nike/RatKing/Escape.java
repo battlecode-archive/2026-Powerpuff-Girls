@@ -58,7 +58,7 @@ public class Escape {
 
     public static void removeSurroundingDirt() throws GameActionException {
         RobotController rc = Rat.rc;
-        if (rc.isActionReady()) {
+        if (rc.getAllCheese() > Constants.DANGER_CHEESE_THRESHOLD && rc.isActionReady()) {
             for (MapInfo mapInfo: VisionManager.mapInfos) {
                 if (mapInfo.isDirt()) {
                     if (rc.canRemoveDirt(mapInfo.getMapLocation()))

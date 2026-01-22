@@ -382,8 +382,8 @@ public class Trap {
 
     public static boolean cheeseCondition() {
         return (
-            Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT ||
-            Rat.rc.getAllCheese() > Constants.TRAP_CHEESE_THRESHOLD
+            Rat.rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT ||
+            Rat.rc.getCurrentRatCost() >= 50
         );
     }
 }

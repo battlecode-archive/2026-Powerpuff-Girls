@@ -1,17 +1,19 @@
 package Nike.Helpers;
 import battlecode.common.*;
-import Nike.Rat;
+import Nike.Managers.Global;
 import Nike.Managers.MapData;
 
 public class Vision {
-    public static MapLocation getClosestRatKing(MapLocation location, MapLocation[] kingLocations) {
+    public static MapLocation getClosestRatKing(MapLocation location, MapLocation[] kingLocations) throws GameActionException {
         MapLocation loc = null;
-        for (MapLocation kl : kingLocations) {
+        for (int i = 0; i < kingLocations.length; i ++) {
+            MapLocation kl = kingLocations[i];
+            if (kl == null) continue;
             if (kl.x == 1023)
                 continue;
-            if (loc == null)
+            if (loc == null && Global.readBuildKingFlag() != i)
                 loc = kl;
-            else if (location.distanceSquaredTo(kl) < location.distanceSquaredTo(loc))
+            else if (location.distanceSquaredTo(kl) < location.distanceSquaredTo(loc) && Global.readBuildKingFlag() != i)
                 loc = kl;
         }
         return loc;

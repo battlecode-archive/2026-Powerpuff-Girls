@@ -18,18 +18,18 @@ public class Cat {
             Direction catDir = VisionManager.closestCat.getDirection();
     
             if (rc.isActionReady()) {
-                if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
-                    for (RobotInfo ally: VisionManager.allies) {
-                        MapLocation allyLoc = ally.getLocation();
-                        if (ally.getHealth() <= 20 && rc.canCarryRat(allyLoc)) {
-                            rc.carryRat(allyLoc);
-                            rc.turn(dirToCat);
-                            if (rc.canThrowRat()) {
-                                rc.throwRat();
-                            }
-                        } 
-                    }
-                }
+                // if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
+                //     for (RobotInfo ally: VisionManager.allies) {
+                //         MapLocation allyLoc = ally.getLocation();
+                //         if (ally.getHealth() <= 20 && rc.canCarryRat(allyLoc)) {
+                //             rc.carryRat(allyLoc);
+                //             rc.turn(dirToCat);
+                //             if (rc.canThrowRat()) {
+                //                 rc.throwRat();
+                //             }
+                //         } 
+                //     }
+                // }
     
                 int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
                 if (rc.canAttack(catLoc, excess))
@@ -93,6 +93,9 @@ public class Cat {
     // }
 
     public static boolean fearless() {
-        return Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD;
+        return (
+            Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD &&
+            Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+        );
     }
 }

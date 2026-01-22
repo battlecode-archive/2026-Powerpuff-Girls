@@ -181,6 +181,7 @@ public class Nav {
     }
 
     public static boolean simpleMove(Direction d) throws GameActionException {
+        if (d == Direction.CENTER) return false;
         RobotController rc = Rat.rc;   
         if (rc.canMove(d)) {
             if (rc.canTurn() && rc.getDirection() != d)
@@ -207,7 +208,7 @@ public class Nav {
         // }   
         if (VisionManager.lastSeenClosestCat != null && Rat.distTo(VisionManager.lastSeenClosestCat.getLocation()) <= Constants.NAV_AVOID_CAT_DISTANCE)
             return false;
-        MapLocation allyRatKingLocation = Global.readRatKingLoc(0);
+        MapLocation allyRatKingLocation = VisionManager.allyRatKingLocation;
         if (
             Math.abs(allyRatKingLocation.x - loc.x) <= 1 &&
             Math.abs(allyRatKingLocation.y - loc.y) <= 1
