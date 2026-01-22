@@ -56,13 +56,17 @@ public class Spawn {
             return (ratCount <= 16);
         } 
 
+        if (allCheese < Constants.DEAD_CHEESE_THRESHOLD) {
+            return ratCount <= Constants.DEAD_BABY_RAT_LIMIT;
+        }
+
         if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) {
             return ratCount <= Constants.DANGER_BABY_RAT_LIMIT;
         }
         
         if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
             if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings()) {
-                return ratCount < Constants.MIN_BABY_RAT_LIMIT;
+                return ratCount <= Constants.MIN_BABY_RAT_LIMIT;
             }
         }
 

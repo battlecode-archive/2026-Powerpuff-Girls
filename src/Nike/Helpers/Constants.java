@@ -43,12 +43,13 @@ public class Constants {
     public static final int START_RAT_LIMIT = 20;
     public static final int START_MAINTAIN_DURATION = 100;
 
+    public static final int DEAD_BABY_RAT_LIMIT = 4;
     public static final int DANGER_BABY_RAT_LIMIT = 8;
     public static final int MIN_BABY_RAT_LIMIT = 12;
     public static final int MAX_BABY_RAT_LIMIT = 16;
     public static final int WEALTHY_BABY_RAT_LIMIT = 20;
 
-    public static final int DEAD_CHEESE_THRESHOLD = 300;
+    public static final int DEAD_CHEESE_THRESHOLD = 100;
     public static final int DANGER_CHEESE_THRESHOLD = 500;
     public static final int MIN_CHEESE_THRESHOLD = 800;
     public static final int MAX_CHEESE_THRESHOLD = 1200;

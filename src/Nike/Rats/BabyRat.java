@@ -32,8 +32,8 @@ public class BabyRat extends Rat {
     public void start() throws GameActionException {
         super.start();
         VisionManager.updateEnemiesAndCats();
-        // if (TurnToEnemy.run()) 
-        //     VisionManager.updateEnemiesAndCats();
+        if (TurnToEnemy.run()) 
+            VisionManager.updateEnemiesAndCats();
         MapData.update(VisionManager.mapInfos);
     }
 
