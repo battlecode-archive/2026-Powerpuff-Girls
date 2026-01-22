@@ -8,8 +8,8 @@ import Nike.Managers.*;
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
     public static final int ROUNDS_STUCK_IN_FORD = 4;
-    public static final int FORD_BYTECODE_REQ = 12000;
-    public static final int FORD_BYTECODE_AFTER = 4000;
+    public static final int FORD_BYTECODE_REQ = 12500;
+    public static final int FORD_BYTECODE_AFTER = 5000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
