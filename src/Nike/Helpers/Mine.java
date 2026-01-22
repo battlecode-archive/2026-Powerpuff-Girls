@@ -81,7 +81,7 @@ public class Mine {
 
         int nearWeight = 25;
         int nearTotal = nearWeight * nearIdx;
-        int farWeight = 15;
+        int farWeight = 20;
         int farTotal = farWeight * farIdx;
         int total = nearTotal + farTotal;
         if (nearIdx != 0 && RNG.rng.nextInt(total) < nearTotal) {
@@ -116,7 +116,7 @@ public class Mine {
         }
 
         for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
-            if (kingLoc == Rat.rc.getLocation() && Rat.rc.getType() == UnitType.RAT_KING) continue;
+            if (kingLoc.distanceSquaredTo(Rat.rc.getLocation()) <= 2 && Rat.rc.getType() == UnitType.RAT_KING) continue;
             if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
                 return true;
             }
