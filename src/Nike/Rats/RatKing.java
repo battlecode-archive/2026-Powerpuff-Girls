@@ -82,7 +82,7 @@ public class RatKing extends Rat {
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
         Escape.removeSurroundingDirt();
 
-        Debug.printMapLocArray(Global.readKingLocations());
+        // Debug.printMapLocArray(Global.readKingLocations());
     }
 
     public void end() throws GameActionException {

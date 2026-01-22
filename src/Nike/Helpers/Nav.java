@@ -181,6 +181,7 @@ public class Nav {
     }
 
     public static boolean simpleMove(Direction d) throws GameActionException {
+        if (d == Direction.CENTER) return false;
         RobotController rc = Rat.rc;   
         if (rc.canMove(d)) {
             if (rc.canTurn() && rc.getDirection() != d)
