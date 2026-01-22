@@ -1,7 +1,7 @@
 package Nike.Rats;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
-import Nike.DEBUG.Debug;
+import Nike.Debug.Debug;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;

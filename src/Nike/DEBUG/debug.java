@@ -1,4 +1,4 @@
-package Nike.DEBUG;
+package Nike.Debug;
 
 import java.util.Arrays;
 
