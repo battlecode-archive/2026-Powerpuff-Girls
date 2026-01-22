@@ -27,8 +27,8 @@ public class Mine {
             Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) <= 2 || 
             (
                 Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 9 && 
-                VisionManager.allies.length >= 5 &&
-                VisionManager.enemies.length == 0   
+                VisionManager.allies.length >= 2 &&
+                VisionManager.messages.length == 0
             )
         );
     }
@@ -87,10 +87,18 @@ public class Mine {
         if (nearIdx != 0 && RNG.rng.nextInt(total) < nearTotal) {
             int idx = RNG.rng.nextInt(nearIdx);
             return nearUncontrolled[idx];
-        } else if (farIdx != 0) {
+        } 
+        
+        if (farIdx != 0) {
             int idx = RNG.rng.nextInt(farIdx);
             return farUncontrolled[idx];
         }
+
+        if (nearIdx != 0) {
+            int idx = RNG.rng.nextInt(nearIdx);
+            return nearUncontrolled[idx];
+        } 
+
         return null;
     }
 

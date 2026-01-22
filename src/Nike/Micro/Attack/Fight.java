@@ -110,7 +110,7 @@ public class Fight {
     }
 
     public static void wrappedTurn(Direction d) throws GameActionException {
-        if (Rat.rc.getDirection() != d) {
+        if (Rat.rc.getDirection() != d && Direction.CENTER != d) {
             if (Rat.rc.canTurn()) {
                 Rat.rc.turn(d);
             }

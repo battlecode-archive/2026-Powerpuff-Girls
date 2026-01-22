@@ -13,6 +13,7 @@ public class ThrowOutsideCombat {
     private static int turnsCarried = 0;
     
     public static void toss() throws GameActionException {
+        if (!Rat.rc.isActionReady()) return;
         if (Rat.rc.getCarrying() == null)
             turnsCarried = 0;
         if (turnsCarried > 8) {

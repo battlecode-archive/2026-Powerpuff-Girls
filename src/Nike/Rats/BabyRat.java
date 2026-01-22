@@ -5,6 +5,7 @@ import Nike.Actions.AttackKing;
 import Nike.Actions.Cat;
 import Nike.Actions.Cheese;
 import Nike.Actions.Deliver;
+import Nike.Actions.EnemyAway;
 import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
@@ -31,6 +32,7 @@ public class BabyRat extends Rat {
 
     public void start() throws GameActionException {
         super.start();
+        VisionManager.messages = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
         VisionManager.updateEnemiesAndCats();
         if (TurnToEnemy.run()) 
             VisionManager.updateEnemiesAndCats();
@@ -45,6 +47,7 @@ public class BabyRat extends Rat {
         //     AttackKing.run(VisionManager.closestEnemy);
         //     return;
         // }
+        EnemyAway.run();
 
         if (shouldDoMicro())
             MicroBabyManager.doMicro();

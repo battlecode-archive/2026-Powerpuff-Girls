@@ -9,8 +9,7 @@ import Nike.Managers.VisionManager;
 public class TurnToEnemy {
     public static boolean run() throws GameActionException {
         RobotController rc = Rat.rc;
-        int roundNum = rc.getRoundNum();
-        Message[] lastTurn = rc.readSqueaks(roundNum - 1);
+        Message[] lastTurn = VisionManager.messages;
 
         MapLocation closest = null;
         for (Message m: lastTurn) {

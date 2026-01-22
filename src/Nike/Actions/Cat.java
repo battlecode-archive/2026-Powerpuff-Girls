@@ -17,20 +17,7 @@ public class Cat {
             Direction dirToCat = Rat.dirTo(catLoc);
             Direction catDir = VisionManager.closestCat.getDirection();
     
-            if (rc.isActionReady()) {
-                // if (rc.isActionReady() && rc.canTurn() && rc.getCarrying() == null) {
-                //     for (RobotInfo ally: VisionManager.allies) {
-                //         MapLocation allyLoc = ally.getLocation();
-                //         if (ally.getHealth() <= 20 && rc.canCarryRat(allyLoc)) {
-                //             rc.carryRat(allyLoc);
-                //             rc.turn(dirToCat);
-                //             if (rc.canThrowRat()) {
-                //                 rc.throwRat();
-                //             }
-                //         } 
-                //     }
-                // }
-    
+            if (rc.isActionReady()) {    
                 int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
                 if (rc.canAttack(catLoc, excess))
                     rc.attack(catLoc, excess);
@@ -57,40 +44,7 @@ public class Cat {
                 else if (rc.canTurn()) rc.turn(rc.getDirection().opposite());
             }
         }
-
-        // Direction oppAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation).opposite();
-        // if (
-        //     (
-        //         VisionManager.enemies.length > VisionManager.allies.length + 2
-        //     )
-        //     ||
-        //     (
-        //         Target.isRunningFromCat() && 
-        //         (
-        //             oppAllyKing == Rat.dirTo(Target.targetLocation) ||
-        //             oppAllyKing.rotateLeft() == Rat.dirTo(Target.targetLocation) ||
-        //             oppAllyKing.rotateRight() == Rat.dirTo(Target.targetLocation)
-        //         ) &&
-        //         rc.getRawCheese() == 0 &&
-        //         (
-        //             VisionManager.enemies.length >= VisionManager.allies.length ||
-        //             VisionManager.allies.length <= 1
-        //         ) && (
-        //             rc.getCarrying() == null
-        //         )
-        //     )
-        // ) {
-        //     Nav.moveTo(Target.getTargetLocation());
-        //     rc.squeak(41111);
-        // }
     }
-
-    // public static void attackCatSquare(MapLocation loc) throws GameActionException {
-    //     int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
-      
-    //     if (rc.canAttack(loc))
-
-    // }
 
     public static boolean fearless() {
         return (

@@ -57,7 +57,7 @@ public class Constants {
 
     public static final int MAX_TRAPS_PER_RAT = 3;
     public static final int MIN_CHEESE_GATHER_SCORE = 85;
-    public static final int MAX_CHEESE_GATHER_SCORE = 100;
+    public static final int MAX_CHEESE_GATHER_SCORE = 97;
     public static final float NEUTRAL_CHEESE_GAIN_THERSHOLD = 2.5f;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
     public static final int BAD_CHEESE_GAIN_THRESHOLD = 0;

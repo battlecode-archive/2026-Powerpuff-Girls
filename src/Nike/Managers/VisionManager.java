@@ -53,8 +53,6 @@ public class VisionManager {
         closestCheese = Vision.getClosestMapInfo(currentLocation, cheese);
         globalCheeseMines = Global.readCheeseMineLocations();
 
-        messages = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1);
-
         if (lastSeenClosestCat == null) {
             lastSeenClosestCat = closestCat;
         } else if (closestCat != null) {
