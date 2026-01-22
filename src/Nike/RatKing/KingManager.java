@@ -23,8 +23,6 @@ public class KingManager {
     public static int consecutiveHighAlarmRounds = 0;
     public static int[] missedBeats = new int[5];
 
-    private static int mineIdx = 0;
-
     private static int buildFlagTurnsActive = 0;
     private static int trySpawnKingCooldown = 0;
     public static void init(RobotController robot) {
@@ -126,7 +124,6 @@ public class KingManager {
             Global.editRatKingLoc(idx, new MapLocation(1023, 1023));
             System.out.println("FAILED SPAWN RATKING");
             buildFlagTurnsActive = 0;
-            mineIdx --;
             trySpawnKingCooldown = 50;
             return true;
         }

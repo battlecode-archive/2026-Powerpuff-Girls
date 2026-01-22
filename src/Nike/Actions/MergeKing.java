@@ -12,6 +12,8 @@ import Nike.RatKing.KingManager;
 
 public class MergeKing {
     public static boolean buildKing() throws GameActionException {
+        if (Deliver.hasInfoToRelay()) return false;
+
         int idx = Global.readBuildKingFlag();
         // return if no need to build king
         if (idx == 1023)

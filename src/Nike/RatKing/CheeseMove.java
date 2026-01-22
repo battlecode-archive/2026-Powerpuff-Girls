@@ -9,6 +9,7 @@ import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Debug.Debug;
 import Nike.Helpers.Constants;
+import Nike.Helpers.Mine;
 import Nike.Helpers.Nav;
 import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
@@ -92,13 +93,14 @@ public class CheeseMove {
         }
     }   
 
-    public static boolean validMine(MapLocation mineLoc) {
-            for (int i = 0; i < invalidCount; i++) {
-                if (invalidMines[i].equals(mineLoc)) {
-                    return false;
-                }
+    public static boolean validMine(MapLocation mineLoc) throws GameActionException {
+        if (Mine.kingOnMine(mineLoc)) return false;
+        for (int i = 0; i < invalidCount; i++) {
+            if (invalidMines[i].equals(mineLoc)) {
+                return false;
             }
-            return true;
+        }
+        return true;
     }
 
     public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {

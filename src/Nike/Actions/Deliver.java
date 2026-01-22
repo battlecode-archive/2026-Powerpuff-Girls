@@ -37,7 +37,10 @@ public class Deliver {
             ||
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
-                hasInfoToRelay()
+                (
+                    Rat.rc.getRawCheese() < Constants.DEAD_CHEESE_THRESHOLD ||
+                    hasInfoToRelay()
+                )
             )
         );
     }

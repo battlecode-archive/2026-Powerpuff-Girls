@@ -38,10 +38,10 @@ public class BabyRat extends Rat {
         RobotController rc = Rat.rc;
         boolean beingCarried = rc.isBeingCarried();
         
-        if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
-            AttackKing.run(VisionManager.closestEnemy);
-            return;
-        }
+        // if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
+        //     AttackKing.run(VisionManager.closestEnemy);
+        //     return;
+        // }
 
         if (shouldDoMicro())
             MicroBabyManager.doMicro();
@@ -52,8 +52,7 @@ public class BabyRat extends Rat {
         }
 
         ThrowOutsideCombat.toss();
-        if (MergeKing.buildKing())
-            return;
+        if (MergeKing.buildKing()) return;
         Squeak.squeakBeingCarried(beingCarried);
         Cat.run();
 

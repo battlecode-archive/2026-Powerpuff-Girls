@@ -25,8 +25,8 @@ public class Mine {
         return (
             Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) == 0 || 
             (
-                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 10 && 
-                VisionManager.allies.length >= 1 &&
+                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 9 && 
+                VisionManager.allies.length >= 5 &&
                 VisionManager.enemies.length == 0   
             )
         );
