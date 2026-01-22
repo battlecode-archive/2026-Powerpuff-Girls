@@ -167,7 +167,7 @@ public class KingManager {
                 MapLocation mineLoc = Mine.far[i];
                 if (mineLoc == null) continue;
                 MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);  
-                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc)) {
+                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
                     spawnKingHelper(closeMineLoc);
                     return;
                 }
@@ -177,7 +177,7 @@ public class KingManager {
                 MapLocation mineLoc = Mine.near[i];
                 if (mineLoc == null) continue;
                 MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);   
-                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc)) {
+                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
                     spawnKingHelper(closeMineLoc);     
                     return;  
                 }

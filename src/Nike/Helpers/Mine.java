@@ -4,6 +4,7 @@ import Nike.Utils.RNG;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import battlecode.common.UnitType;
 import Nike.Rat;
 import Nike.Managers.*;
 
@@ -54,9 +55,9 @@ public class Mine {
         MapLocation[] nearUncontrolled = new MapLocation[nearCapacity];
         for (MapLocation loc: near) {
             if (loc != null) {
-                if (!kingOnMine(loc)) nearUncontrolled[nearIdx++] = loc;
+                if (!kingOnMine(loc, true)) nearUncontrolled[nearIdx++] = loc;
                 for (MapLocation ref: MapData.possibleReflections(loc)) {
-                    if (ref != null && !kingOnMine(ref))
+                    if (ref != null && !kingOnMine(ref, true))
                     nearUncontrolled[nearIdx++] = ref;
                 }
             } 
@@ -67,9 +68,9 @@ public class Mine {
         MapLocation[] farUncontrolled = new MapLocation[farCapacity];
         for (MapLocation loc: far) {
             if (loc != null) {
-                if (!kingOnMine(loc)) farUncontrolled[farIdx++] = loc;
+                if (!kingOnMine(loc, true)) farUncontrolled[farIdx++] = loc;
                 for (MapLocation ref: MapData.possibleReflections(loc)) {
-                    if (ref != null && !kingOnMine(ref))
+                    if (ref != null && !kingOnMine(ref, true))
                     farUncontrolled[farIdx++] = ref;
                 }
             } 
@@ -104,11 +105,23 @@ public class Mine {
         return false;
     }
 
-    public static boolean kingOnMine(MapLocation mineLoc) throws GameActionException {
-        for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
-            if (kingLoc.distanceSquaredTo(mineLoc) <= 10) return true;
+    public static boolean kingOnMine(MapLocation mineLoc, boolean includeSelf) throws GameActionException {
+        if (includeSelf) {
+            for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
+                if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
+                    return true;
+                }
+            }
+            return false;
         }
-        return false;
+
+        for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
+            if (kingLoc == Rat.rc.getLocation() && Rat.rc.getType() == UnitType.RAT_KING) continue;
+            if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
+                return true;
+            }
+        }
+        return false;          
     }
 
     public static void sortLocations() throws GameActionException {

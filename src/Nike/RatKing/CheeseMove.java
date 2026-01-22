@@ -94,7 +94,7 @@ public class CheeseMove {
     }   
 
     public static boolean validMine(MapLocation mineLoc) throws GameActionException {
-        if (Mine.kingOnMine(mineLoc)) return false;
+        if (Mine.kingOnMine(mineLoc, false)) return false;
         for (int i = 0; i < invalidCount; i++) {
             if (invalidMines[i].equals(mineLoc)) {
                 return false;
