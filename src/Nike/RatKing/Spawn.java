@@ -6,6 +6,7 @@ import Nike.Helpers.Constants;
 import Nike.Managers.VisionManager;
 import Nike.Utils.Calc;
 import Nike.Utils.RNG;
+import Nike.Managers.Global;
 import battlecode.common.*;
 
 public class Spawn {
@@ -54,19 +55,19 @@ public class Spawn {
         }
         
         if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD) {
+            if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings()) {
                 return ratCount < Constants.MIN_BABY_RAT_LIMIT;
             }
         }
 
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
-            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.MAX_BABY_RAT_LIMIT;
             }
         }
 
         if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
-            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
             }
         }

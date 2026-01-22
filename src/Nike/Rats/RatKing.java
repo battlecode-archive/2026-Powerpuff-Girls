@@ -1,6 +1,7 @@
 package Nike.Rats;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
+import Nike.Debug.Debug;
 import battlecode.common.*;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
@@ -65,7 +66,7 @@ public class RatKing extends Rat {
 
         if (VisionManager.cats.length > 0 || turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT) {
             Escape.fleeCat();
-            if (VisionManager.closestCat != null)
+            if (VisionManager.closestCat != null && Global.getFirstRatKingIdx() == RatKing.ratKingIdx)
                 Escape.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
         }
 
@@ -80,6 +81,8 @@ public class RatKing extends Rat {
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
         Escape.removeSurroundingDirt();
+
+        Debug.printMapLocArray(Global.readKingLocations());
     }
 
     public void end() throws GameActionException {

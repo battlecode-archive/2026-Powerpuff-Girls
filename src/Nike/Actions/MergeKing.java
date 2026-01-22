@@ -2,6 +2,7 @@ package Nike.Actions;
 
 import battlecode.common.*;
 import Nike.Rat;
+import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
 import Nike.Helpers.Vision;
 import Nike.Managers.Global;
@@ -18,7 +19,7 @@ public class MergeKing {
         //System.out.println(idx);
         MapLocation loc = Global.readRatKingLoc(idx);
         // if we are already there or we're out of range to build the rat king
-        if (Rat.rc.getLocation().distanceSquaredTo(loc) > 100)
+        if (Rat.rc.getLocation().distanceSquaredTo(loc) > Constants.MERGE_RAT_DISTANCE)
             return false;
         if (loc.equals(Rat.rc.getLocation())) {
             if (Rat.rc.canBecomeRatKing()) {

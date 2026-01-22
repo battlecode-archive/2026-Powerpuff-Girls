@@ -29,8 +29,8 @@ public class VisionManager {
     public static MapLocation bigCheeseMine;
     public static int totalCheeseSeen;
 
+    public static MapLocation[] allAllyRatKingLocations;
     public static Message[] messages;
-
 
     public static void init(RobotController robot) throws GameActionException {
         rc = robot;
@@ -74,7 +74,8 @@ public class VisionManager {
 
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
-        allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
+        allAllyRatKingLocations = Global.readKingLocations();
+        allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), allAllyRatKingLocations); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
     };
 
     public static void updateEnemiesAndCats() throws GameActionException {

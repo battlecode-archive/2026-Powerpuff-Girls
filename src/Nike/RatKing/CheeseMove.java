@@ -35,16 +35,20 @@ public class CheeseMove {
     }
 
     public static void moveToCheese() throws GameActionException {
-        if (VisionManager.closestAlly != null) {
-            if (VisionManager.closestAlly.getRawCheeseAmount() >= 20) {
-                fuzzyMove(Rat.dirTo(VisionManager.closestAlly.getLocation()));
+        if (VisionManager.globalCheeseMines.length > 0) {
+            MapLocation closestGlobalMine = null;
+            for (MapLocation loc: VisionManager.globalCheeseMines) {
+                if (closestGlobalMine == null) {
+                    closestGlobalMine = loc;
+                } else if (Rat.distTo(loc) < Rat.distTo(closestGlobalMine)) {
+                    closestGlobalMine = loc;
+                }
             }
+            fuzzyMove(Rat.dirTo(closestGlobalMine));
         } else {
             MapLocation target = new MapLocation(Rat.W / 2, Rat.H / 2);
             fuzzyMove(Rat.dirTo(target));
         }
-
-
     }   
 
     public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {
@@ -84,8 +88,6 @@ public class CheeseMove {
                 Nav.simpleMove(d);
         }
     }
-
-
 
     public static Direction[] fuzzyDirs(Direction dir) throws GameActionException{
         if (!turnRight) {

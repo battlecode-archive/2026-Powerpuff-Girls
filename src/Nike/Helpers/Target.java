@@ -28,9 +28,12 @@ public class Target {
 
     public static MapLocation getTargetLocation() throws GameActionException {
         while (
-            expiredTargetLocation() || targetLocation.equals(Rat.rc.getLocation()) ||
+            expiredTargetLocation() || 
+            targetLocation.equals(Rat.rc.getLocation()) ||
             (
-                Rat.distTo(targetLocation) > 30 && prevSymm != MapData.symmetry
+                Rat.distTo(targetLocation) > 81 && 
+                prevSymm != MapData.symmetry && 
+                Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
             )
         ) {
             prevSymm = MapData.symmetry;
@@ -49,19 +52,21 @@ public class Target {
             targetSetRound = Rat.rc.getRoundNum() - expiredRounds() + 20;
             targetBeforeCat = null;
         } else {
+            targetLocation = null;
             int chance = gatherCheeseScore();
             // if (exploring) chance = Math.max(0, chance - 30);
             if (RNG.rng.nextInt(100) < chance) {
                 Mine.assignTargetCheeseMine();
                 targetLocation = Mine.getTargetCheeseMine();
-                //System.out.println("ASSIGNED " + targetLocation);
-                if (targetLocation == null) System.out.println("KABOOSH");
                 exploring = false;
-            } else {
+            } 
+            
+            if (targetLocation == null) {
                 Explore.assignExplore(null, false);
                 targetLocation = Explore.getExploreTarget();
                 exploring = true;
             }
+            
             targetSetRound = Rat.rc.getRoundNum();
         }
     }

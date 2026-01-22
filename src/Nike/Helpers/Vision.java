@@ -8,6 +8,7 @@ public class Vision {
         MapLocation loc = null;
         for (int i = 0; i < kingLocations.length; i ++) {
             MapLocation kl = kingLocations[i];
+            if (kl == null) continue;
             if (kl.x == 1023)
                 continue;
             if (loc == null && Global.readBuildKingFlag() != i)

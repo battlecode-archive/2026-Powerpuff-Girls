@@ -54,7 +54,7 @@ public class Deliver {
 
         if (
             kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) &&
-            rawCheeseCount >= 20
+            rawCheeseCount >= Constants.CHEESE_DEFAULT_LIMIT
         ) { 
             if (rc.canTurn() ) {//&& Rat.dirTo(kingLoc) != Direction.CENTER) 
                 rc.turn(Rat.dirTo(kingLoc));

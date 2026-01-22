@@ -91,11 +91,17 @@ public class Cheese {
                 Rat.rc.getRawCheese() < VisionManager.totalCheeseSeen &&
                 VisionManager.closestEnemy != null
             ) 
-             ||
-            roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE ||
+            ||
+            roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE 
+            ||
             (
                 lastSeenClosestCheeseInfo == null &&
                 VisionManager.closestCheese == null
+            ) 
+            ||
+            (
+                Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
+                VisionManager.cats.length > 0
             )
         );
     }

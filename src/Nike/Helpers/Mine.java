@@ -43,25 +43,54 @@ public class Mine {
     }
 
     public static void assignTargetCheeseMine() throws GameActionException {
-        targetCheeseMine = randomCheeseMine();
+        targetCheeseMine = randomUncontrolledCheeseMine();
     }
 
-    public static MapLocation randomCheeseMine() throws GameActionException {
+    public static MapLocation randomUncontrolledCheeseMine() throws GameActionException {
         sortLocations();
 
-        int nearWeight = 30;
-        int nearTotal = nearWeight * nearCount;
-        int farWeight = 10;
-        int farTotal = farWeight * farCount;
-        int total = nearTotal + farTotal;
-        MapLocation loc;
-        if (farCount == 0 || RNG.rng.nextInt(total) < nearTotal) {
-            loc = near[RNG.rng.nextInt(nearCount)];
-            return MapData.existingReflectionIncludingSelf(loc);
-        } else {
-            loc = far[RNG.rng.nextInt(farCount)];
-            return MapData.nearestReflectionIncludingSelf(loc);
+        int nearIdx = 0;
+        int nearCapacity = near.length * (MapData.reflectionCount() + 1);
+        MapLocation[] nearUncontrolled = new MapLocation[nearCapacity];
+        for (MapLocation loc: near) {
+            if (loc != null) {
+                if (!kingOnMine(loc)) nearUncontrolled[nearIdx++] = loc;
+                for (MapLocation ref: MapData.possibleReflections(loc)) {
+                    if (ref != null && !kingOnMine(ref))
+                    nearUncontrolled[nearIdx++] = ref;
+                }
+            } 
         }
+
+        int farIdx = 0;
+        int farCapacity = far.length * (MapData.reflectionCount() + 1);
+        MapLocation[] farUncontrolled = new MapLocation[farCapacity];
+        for (MapLocation loc: far) {
+            if (loc != null) {
+                if (!kingOnMine(loc)) farUncontrolled[farIdx++] = loc;
+                for (MapLocation ref: MapData.possibleReflections(loc)) {
+                    if (ref != null && !kingOnMine(ref))
+                    farUncontrolled[farIdx++] = ref;
+                }
+            } 
+        }
+
+        // Debug.printMapLocArray(nearUncontrolled);
+        // Debug.printMapLocArray(farUncontrolled);
+
+        int nearWeight = 25;
+        int nearTotal = nearWeight * nearIdx;
+        int farWeight = 15;
+        int farTotal = farWeight * farIdx;
+        int total = nearTotal + farTotal;
+        if (nearIdx != 0 && RNG.rng.nextInt(total) < nearTotal) {
+            int idx = RNG.rng.nextInt(nearIdx);
+            return nearUncontrolled[idx];
+        } else if (farIdx != 0) {
+            int idx = RNG.rng.nextInt(farIdx);
+            return farUncontrolled[idx];
+        }
+        return null;
     }
 
     public static boolean knownCheeseMine(MapLocation mineLoc) throws GameActionException {
@@ -75,9 +104,16 @@ public class Mine {
         return false;
     }
 
+    public static boolean kingOnMine(MapLocation mineLoc) throws GameActionException {
+        for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
+            if (kingLoc.distanceSquaredTo(mineLoc) <= 10) return true;
+        }
+        return false;
+    }
+
     public static void sortLocations() throws GameActionException {
         int symmetryFlag = MapData.symmetry;
-        MapLocation[] locations = VisionManager.globalCheeseMines;
+        MapLocation[] locations = Global.readCheeseMineLocations();
         RobotController rc = Rat.rc;
         nearCount = 0;
         farCount = 0;

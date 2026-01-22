@@ -1,7 +1,5 @@
 package Nike.Managers;
 
-import java.util.Map;
-
 import battlecode.common.*;
 import Nike.Rat;
 

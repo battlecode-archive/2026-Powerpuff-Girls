@@ -32,9 +32,9 @@ public class BabyRat extends Rat {
         VisionManager.updateEnemiesAndCats();
         MapData.update(VisionManager.mapInfos);
     }
+
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
-        MapLocation rkLoc = VisionManager.allyRatKingLocation;
         boolean beingCarried = rc.isBeingCarried();
         if (shouldDoMicro())
             MicroBabyManager.doMicro();
@@ -43,6 +43,7 @@ public class BabyRat extends Rat {
             VisionManager.updateAllies();
             VisionManager.updateKingLocation();
         }
+        
         ThrowOutsideCombat.toss();
         if (MergeKing.buildKing())
             return;
@@ -52,6 +53,7 @@ public class BabyRat extends Rat {
         Cheese.afterPick();
         if (!rc.isActionReady() && !rc.isMovementReady()) return;
 
+        MapLocation rkLoc = VisionManager.allyRatKingLocation;
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
             Nav.moveTo(rkLoc);
             Cheese.afterPick();
@@ -90,6 +92,7 @@ public class BabyRat extends Rat {
         Direction toAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation);
         Direction toClosestEnemy = Rat.dirTo(VisionManager.closestEnemy.getLocation());
         int distToClosestEnemy = Rat.distTo(VisionManager.closestEnemy.getLocation());
+
         return !(
             Deliver.check() &&
             (

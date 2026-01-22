@@ -2,10 +2,12 @@ package Nike.RatKing;
 
 import Nike.Utils.Calc;
 import battlecode.common.*;
+import Nike.Helpers.Mine;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 import Nike.Helpers.Constants;
 import Nike.Managers.Global;
+import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
 import Nike.Rats.RatKing;
 
@@ -22,8 +24,6 @@ public class KingManager {
     public static int[] missedBeats = new int[5];
 
     private static int mineIdx = 0;
-    private static double avgCheeseGain = 0;
-    private static int lastCheese = 0;
 
     private static int buildFlagTurnsActive = 0;
     private static int trySpawnKingCooldown = 0;
@@ -119,7 +119,7 @@ public class KingManager {
         return 0;
     }
     public static boolean ratKingFailSpawn() throws GameActionException {
-        if (buildFlagTurnsActive > 30 && Global.readBuildKingFlag() != 1023) {
+        if (buildFlagTurnsActive > Constants.MERGE_RAT_KING_TURNS && Global.readBuildKingFlag() != 1023) {
             int idx = Global.readBuildKingFlag();
             Global.setBuildKingFlag(1023);
             Global.editRatKingLoc(idx, new MapLocation(1023, 1023));
@@ -133,14 +133,6 @@ public class KingManager {
             buildFlagTurnsActive ++;
         else if (Global.readBuildKingFlag() == 1023)
             buildFlagTurnsActive = 0;
-        return false;
-    }
-    public static boolean updateAvgCheeseGain() throws GameActionException {
-        if (Rat.rc.getRoundNum() % 20 == 0) {
-            avgCheeseGain = ((double)Rat.rc.getGlobalCheese() - lastCheese) / 20;
-            lastCheese = Rat.rc.getGlobalCheese();
-            return true;
-        }
         return false;
     }
 
@@ -159,8 +151,8 @@ public class KingManager {
         // already attempting to spawn a new king
         if (Global.readBuildKingFlag() != 1023)
             return;
-        // do not build a king before round 200
-        if (Rat.rc.getRoundNum() < 200)
+        // // do not build a king before round 200
+        if (Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION)
             return;
         // do not try to spawn kings after round 1200 if we already have 2 or more kings
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
@@ -170,15 +162,31 @@ public class KingManager {
         if (Rat.rc.getGlobalCheese() < 500 + Global.getLivingKings() * 500) {
             return;
         }
-        if (updateAvgCheeseGain()) {
-            // try to spawn king if avgCheeseGain is more than 4*number of kings
-            if (Global.getLivingKings() * 4 < avgCheeseGain) {
-                MapLocation[] cheeseMineLocations = Global.readCheeseMineLocations();
-                if (mineIdx < cheeseMineLocations.length) {
-                    //System.out.println("MINE: " + mineIdx + ": " + cheeseMineLocations[mineIdx]);
-                    spawnKingHelper(cheeseMineLocations[mineIdx]);
-                    mineIdx ++;
-                    //System.out.println("MINE IDX: " + mineIdx);
+
+        if (
+            Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings() &&
+            Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
+            Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_GATHER_SCORE
+        ) {
+            Mine.sortLocations();
+
+            for (int i = Mine.far.length - 1; i >= 0; i--) {
+                MapLocation mineLoc = Mine.far[i];
+                if (mineLoc == null) continue;
+                MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);  
+                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc)) {
+                    spawnKingHelper(closeMineLoc);
+                    return;
+                }
+            }
+            
+            for (int i = Mine.near.length - 1; i >= 0; i--) {
+                MapLocation mineLoc = Mine.near[i];
+                if (mineLoc == null) continue;
+                MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);   
+                if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc)) {
+                    spawnKingHelper(closeMineLoc);      
+                    return;  
                 }
             }
         }
