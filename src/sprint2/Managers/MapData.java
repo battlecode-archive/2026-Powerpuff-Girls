@@ -37,7 +37,7 @@ public class MapData {
                         int y = mapInfo.getMapLocation().y;    
                         mapInfos[Rat.W - 1 - x][y] = new MapInfo(
                             new MapLocation(Rat.W - 1 - x, y), 
-                            false, true, false, 0, TrapType.NONE, false
+                            false, null, true, false, 0, TrapType.NONE, false
                         );
                     }
                 }
@@ -48,7 +48,7 @@ public class MapData {
                         int y = mapInfo.getMapLocation().y;    
                         mapInfos[Rat.W - 1 - x][y] = new MapInfo(
                             new MapLocation(x, Rat.H - 1 - y), 
-                            false, true, false, 0, TrapType.NONE, false
+                            false, null, true, false, 0, TrapType.NONE, false
                         );
                     }
                 }
@@ -59,7 +59,7 @@ public class MapData {
                         int y = mapInfo.getMapLocation().y;    
                         mapInfos[Rat.W - 1 - x][Rat.H - 1 - y] = new MapInfo(
                             new MapLocation(x, Rat.H - 1 - y), 
-                            false, true, false, 0, TrapType.NONE, false
+                            false, null, true, false, 0, TrapType.NONE, false
                         );
                     }
                 }
