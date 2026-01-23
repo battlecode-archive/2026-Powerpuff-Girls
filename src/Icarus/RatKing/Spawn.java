@@ -1,0 +1,122 @@
+package Icarus.RatKing;
+
+import Icarus.Rat;
+import Icarus.DataStructures.Gain;
+import Icarus.Helpers.Constants;
+import Icarus.Helpers.Nav;
+import Icarus.Managers.VisionManager;
+import Icarus.Utils.Calc;
+import Icarus.Utils.RNG;
+import Icarus.Managers.Global;
+import battlecode.common.*;
+
+public class Spawn {
+    public static void defaultSpawn() throws GameActionException {
+        RobotController rc = Rat.rc;
+        MapLocation currentLocation = rc.getLocation();
+
+        MapLocation center = new MapLocation(Rat.H / 2, Rat.W / 2);
+        if (currentLocation.equals(center)) {
+            center = currentLocation.add(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+        }
+        Direction[] fuzzyDirs = Nav.fuzzyDirs(Rat.dirTo(new MapLocation(Rat.W / 2, Rat.H / 2)));
+
+        for (int i = 0; i < 7; i++) {
+            Direction d = fuzzyDirs[i];
+            MapLocation spawnLocation = currentLocation.add(d).add(d);
+            if (rc.canBuildRat(spawnLocation)) {
+                rc.buildRat(spawnLocation);
+                return;
+            }
+        }
+        //System.out.println("Failed spawn. Should only be because no available squares around king");
+    }
+
+    /*
+    RATS ALIVE  CHEESE
+    0           10
+    4           20
+    8           30
+    12          40      // BREAKEVEN POINT
+    16          50
+    20          60
+    24          70
+    28          80    
+    
+    
+    */
+    public static boolean check() throws GameActionException {
+        RobotController rc = Rat.rc;
+        int ratCost = rc.getCurrentRatCost();
+        int ratCount = Calc.determineNumBabyRats(ratCost);
+        int allCheese = rc.getAllCheese();
+        float cheesePerRound = Gain.getAverage();
+
+        if (rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION) {
+            return (ratCount <= 16);
+        } 
+
+        if (allCheese < Constants.DEAD_CHEESE_THRESHOLD) {
+            return ratCount <= Constants.DEAD_BABY_RAT_LIMIT;
+        }
+
+        if (allCheese < Constants.DANGER_CHEESE_THRESHOLD) {
+            return ratCount <= Constants.DANGER_BABY_RAT_LIMIT;
+        }
+        
+        if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings()) {
+                return ratCount <= Constants.MIN_BABY_RAT_LIMIT;
+            }
+        }
+
+        if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
+                return ratCount <= Constants.MAX_BABY_RAT_LIMIT;
+            }
+        }
+
+        if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
+                return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
+            }
+        }
+
+        // PAST WEALTHY
+        return (allCheese - ratCost > Constants.WEALTHY_CHEESE_THRESHOLD);
+    }
+
+    public static void emergencySpawn() throws GameActionException {
+        RobotController rc = Rat.rc;
+        if (VisionManager.closestEnemy == null) return;
+
+        MapLocation currentLoc = rc.getLocation();
+        MapLocation enemy = VisionManager.closestEnemy.getLocation();
+        Direction dirToEnemy = currentLoc.directionTo(enemy);
+
+        Direction[] priorityDirections = {
+            dirToEnemy,
+            dirToEnemy.rotateRight(),
+            dirToEnemy.rotateLeft(),
+            dirToEnemy.rotateRight().rotateRight(),
+            dirToEnemy.rotateLeft().rotateLeft(),
+            dirToEnemy.opposite().rotateRight(),
+            dirToEnemy.opposite().rotateLeft(),
+            dirToEnemy.opposite()
+        };
+
+        for (Direction d : priorityDirections ){
+            MapLocation spawnLoc = currentLoc.add(d).add(d);
+            if (!rc.canBuildRat(spawnLoc)) continue;
+
+            Direction dirTowardEnemy = spawnLoc.directionTo(enemy);
+
+            if (rc.canTurn() && rc.getDirection() != dirTowardEnemy) {
+                rc.turn(dirTowardEnemy);
+            }
+            rc.setIndicatorDot(spawnLoc, 255, 255, 255);
+            rc.buildRat(spawnLoc);
+            return;
+        }
+    }
+}
