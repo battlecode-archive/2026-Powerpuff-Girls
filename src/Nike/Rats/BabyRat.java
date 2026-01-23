@@ -17,6 +17,7 @@ import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
 import Nike.Helpers.Target;
 import Nike.Helpers.Vision;
+import Nike.Helpers.WallScan;
 import Nike.Managers.VisionManager;
 import Nike.Micro.MicroBabyManager;
 import battlecode.common.*;
@@ -63,7 +64,8 @@ public class BabyRat extends Rat {
         //     return;
         // }
 
-        if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation())) {
+        if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore()) {
+            System.out.println("FIGHT FIGHT DIGHT ");
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
         }
@@ -131,5 +133,25 @@ public class BabyRat extends Rat {
             ) &&
             distToClosestEnemy >= Constants.ALLY_ASSIST_RANGE
         );
+    }
+    public boolean shouldIgnore() throws GameActionException {
+        if (VisionManager.closestEnemy.getLocation().isAdjacentTo(Rat.rc.getLocation()))
+            return false;
+        if (WallScan.adjacentWall()) {
+            return true;
+        }
+        Direction d = Rat.rc.getDirection();
+        Direction dirToEnemy = Rat.rc.getLocation().directionTo(VisionManager.closestEnemy.getLocation());
+        if (dirToEnemy == d && (d == Direction.NORTH || d == Direction.WEST || d == Direction.SOUTH || d == Direction.EAST)) {
+            return WallScan.frontWall();
+        }
+        if ((d == Direction.NORTH || d == Direction.WEST || d == Direction.SOUTH || d == Direction.EAST)) {
+            if (dirToEnemy == d.rotateLeft() || dirToEnemy == d.rotateLeft().rotateLeft())
+                return WallScan.sideWall(d.rotateLeft().rotateLeft());
+            return WallScan.sideWall(d.rotateRight().rotateRight());
+        }
+        else {
+            return WallScan.diagWall();
+        }
     }
 }
