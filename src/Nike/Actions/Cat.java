@@ -21,7 +21,7 @@ public class Cat {
             Direction dirToCat = Rat.dirTo(catLoc);
             Direction catDir = VisionManager.closestCat.getDirection();
             
-            if (Rat.rc.getGlobalCheese() > Constants.MIN_CHEESE_THRESHOLD_CAT &&
+            if (Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_THRESHOLD &&
                     Rat.rc.getRawCheese() <= 10) {
                 if (weWillKillThisCat(VisionManager.closestCat))
                     return true;
