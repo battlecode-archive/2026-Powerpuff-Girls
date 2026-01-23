@@ -55,7 +55,13 @@ public class Target {
             targetLocation = null;
             int chance = gatherCheeseScore();
             // if (exploring) chance = Math.max(0, chance - 30);
-            if (RNG.rng.nextInt(100) < chance) {
+            if (
+                (
+                    RNG.rng.nextInt(100) < chance &&
+                    VisionManager.bigCheeseMine == null
+                ) ||
+                Rat.rc.getHealth() <= Constants.RETREAT_HEALTH
+            ) {
                 Mine.assignTargetCheeseMine();
                 targetLocation = Mine.getTargetCheeseMine();
                 exploring = false;

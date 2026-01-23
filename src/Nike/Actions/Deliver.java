@@ -19,9 +19,9 @@ public class Deliver {
             Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
         }
 
-        if (Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && far()) {
-            Target.setAllyKingLocation(100);
-        }
+        // if (Rat.rc.getHealth() <= Constants.RETREAT_HEALTH && far()) {
+        //     Target.setAllyKingLocation(100);
+        // }
 
         MapLocation kingLoc = VisionManager.allyRatKingLocation;
         Nav.moveTo(kingLoc);
@@ -38,7 +38,7 @@ public class Deliver {
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
                 (
-                    Rat.rc.getRawCheese() < Constants.DEAD_CHEESE_THRESHOLD ||
+                    Rat.rc.getRawCheese() < Constants.MIN_CHEESE_THRESHOLD ||
                     hasInfoToRelay()
                 )
             )
