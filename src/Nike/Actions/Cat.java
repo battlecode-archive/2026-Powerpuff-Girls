@@ -12,8 +12,8 @@ import Nike.Helpers.Vision;
 public class Cat {
     private static Direction oldCatDir = null;
     private static int catTrapCooldown = 0;
-    private static int radius = Constants.ALLY_RADIUS;
-    private static int allies = 3;
+    // private static int radius = Constants.ALLY_RADIUS;
+    // private static int allies = 3;
     private static int threshold = Constants.MAX_CHEESE_THRESHOLD;
     public static boolean run() throws GameActionException {
         RobotController rc = Rat.rc;
@@ -23,15 +23,14 @@ public class Cat {
             MapLocation catLoc = VisionManager.closestCat.getLocation();
             Direction dirToCat = Rat.dirTo(catLoc);
             Direction catDir = VisionManager.closestCat.getDirection();
-            // change to entire radius
-            if (Rat.rc.getRoundNum() > Constants.ATTACK_CAT_ROUND_AGGRESSIVE) {
-                allies = 7;
-                threshold = Constants.MIN_CHEESE_THRESHOLD;
-            }
+            // // change to entire radius
+            // if (Rat.rc.getRoundNum() > Constants.ATTACK_CAT_ROUND_AGGRESSIVE) {
+            //     allies = 7;
+            //     threshold = Constants.MIN_CHEESE_THRESHOLD;
+            // }
             if (Rat.rc.getGlobalCheese() > threshold &&
                     Rat.rc.getRawCheese() <= 10 &&
-                    Rat.rc.senseNearbyRobots(radius).length < allies && 
-                    Rat.rc.getRoundNum() > Constants.ATTACK_CAT_ROUND
+                    Rat.rc.getRoundNum() > 200
                     ) {
                 if (weWillKillThisCat(VisionManager.closestCat))
                     return true;
@@ -48,10 +47,7 @@ public class Cat {
                 if (rc.canAttack(catLoc.add(Direction.NORTHEAST), excess))
                     rc.attack(catLoc.add(Direction.NORTHEAST), excess);
             }
-    
-            if (fearless()) {
-                Nav.simpleMove(dirToCat);
-            } else {
+             else {
                 if (
                     dirToCat == catDir.opposite() ||
                     dirToCat.rotateLeft() == catDir.opposite() ||
@@ -69,13 +65,6 @@ public class Cat {
 
     }
 
-
-    public static boolean fearless() {
-        return (
-            Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD &&
-            Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
-        );
-    }
     public static boolean weWillKillThisCat(RobotInfo cat) throws GameActionException {
         // next to cat logic here
         Direction dir = Rat.rc.getDirection();

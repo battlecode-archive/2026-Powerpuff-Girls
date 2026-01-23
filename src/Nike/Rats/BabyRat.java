@@ -77,7 +77,6 @@ public class BabyRat extends Rat {
         if (MergeKing.buildKing()) return;
         Squeak.squeakBeingCarried(beingCarried);
         //perhaps change the conditions for Cat.run -- 
-        
         if (Cat.run())
             return;
         
