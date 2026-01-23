@@ -76,8 +76,11 @@ public class BabyRat extends Rat {
         ThrowOutsideCombat.toss();
         if (MergeKing.buildKing()) return;
         Squeak.squeakBeingCarried(beingCarried);
-        Cat.run();
-
+        //perhaps change the conditions for Cat.run -- 
+        
+        if (Cat.run())
+            return;
+        
         Cheese.afterPick();
         Deliver.transmit(VisionManager.allyRatKingLocation);
         if (!rc.isActionReady() && !rc.isMovementReady()) return;

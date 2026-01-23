@@ -199,5 +199,12 @@ public class Vision {
             return true;
         return false;
     }
+    public static boolean catIsFacingLocation(MapLocation location, RobotInfo robot) {
+        Direction d = robot.getLocation().directionTo(location);
+        Direction face = robot.getDirection().opposite();
+        if (face == d || face.rotateLeft() == d || face.rotateRight() == d)
+            return false;
+        return true;
+    }
 }
 

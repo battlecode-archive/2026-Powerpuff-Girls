@@ -13,7 +13,8 @@ import Nike.RatKing.KingManager;
 public class MergeKing {
     public static boolean buildKing() throws GameActionException {
         if (Deliver.hasInfoToRelay()) return false;
-
+        // do not attempt to use this rat for making kings if it is currently close to a cat
+        if (VisionManager.closestCat != null && Rat.rc.getLocation().distanceSquaredTo(VisionManager.closestCat.getLocation()) <= 5) return false;
         int idx = Global.readBuildKingFlag();
         // return if no need to build king
         if (idx == 1023)
