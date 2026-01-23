@@ -35,7 +35,7 @@ abstract public class Rat {
         // ORDER MATTERS
         RNG.init();
         // NAV INITIALIZATION
-        BugNavigator.turnRight = rc.getRoundNum() % 2 == 0;
+        BugNav.RIGHT = rc.getRoundNum() % 2 == 0;
     }
 
     // ==========================================================================

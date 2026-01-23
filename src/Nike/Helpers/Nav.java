@@ -26,7 +26,7 @@ public class Nav {
         //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
         if (bugnavRounds > 0) {
             bugnavRounds--;
-            BugNavigator.moveTo(target);
+            BugNav.moveTo(target);
             return;
         }
 
@@ -90,14 +90,14 @@ public class Nav {
             //System.out.println("bf n/a");
         }
 
-        bugnavRounds = BUGNAV_ROUNDS;
-        BugNavigator.reset();
-        BugNavigator.moveTo(target);
+        reset();
+        BugNav.moveTo(target);
     }
 
     public static void reset() {
         currentTarget = null;
-
+        bugnavRounds = BUGNAV_ROUNDS;
+        BugNav.reset();
         minDistanceToTarget = Integer.MAX_VALUE;
         roundsSinceMovingCloserToTarget = 0;
     }

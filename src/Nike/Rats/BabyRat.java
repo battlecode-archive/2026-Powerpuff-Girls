@@ -9,7 +9,7 @@ import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
 import Nike.Actions.ThrowOutsideCombat;
-import Nike.Helpers.BugNavigator;
+import Nike.Helpers.BugNav;
 import Nike.Helpers.ClosestUnseenEnemy;
 import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
@@ -48,7 +48,7 @@ public class BabyRat extends Rat {
                 if (rc.canTurn()) rc.turn(Rat.dirTo(enemyLoc));
                 VisionManager.updateEnemiesAndCats();
                 if (VisionManager.closestEnemy == null)
-                    BugNavigator.moveTo(enemyLoc);
+                    BugNav.moveTo(enemyLoc);
             }
         }
             
