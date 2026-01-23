@@ -89,4 +89,7 @@ public class Constants {
     public static final int MISSED_HEARTBEATS = 2;
     // GAME CONSTANTS
     public static final int TRAP_DAMAGE = 50;
+
+    // CAT
+    public static final int CAT_TRAP_COOLDOWN = 7;
 }
