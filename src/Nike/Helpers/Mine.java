@@ -44,10 +44,10 @@ public class Mine {
     }
 
     public static void assignTargetCheeseMine() throws GameActionException {
-        targetCheeseMine = randomUncontrolledCheeseMine();
+        targetCheeseMine = chooseUncontrolledCheeseMine(Rat.rc.getHealth());
     }
 
-    public static MapLocation randomUncontrolledCheeseMine() throws GameActionException {
+    public static MapLocation chooseUncontrolledCheeseMine(int health) throws GameActionException {
         sortLocations();
 
         int nearIdx = 0;
@@ -76,18 +76,22 @@ public class Mine {
             } 
         }
 
-        // Debug.printMapLocArray(nearUncontrolled);
-        // Debug.printMapLocArray(farUncontrolled);
+        if (health <= Constants.RETREAT_HEALTH) {
+            if (farIdx > 0) {
+                return farUncontrolled[RNG.rng.nextInt(farIdx)];
+            }
+        }
 
         int nearWeight = 25;
         int nearTotal = nearWeight * nearIdx;
         int farWeight = 15;
         int farTotal = farWeight * farIdx;
         int total = nearTotal + farTotal;
-        if (nearIdx != 0 && RNG.rng.nextInt(total) < nearTotal) {
+        if (RNG.rng.nextInt(total) < nearTotal || health < Constants.RETREAT_HEALTH) {
             int idx = RNG.rng.nextInt(nearIdx);
             return nearUncontrolled[idx];
-        } else if (farIdx != 0) {
+        } 
+        if (farIdx != 0) {
             int idx = RNG.rng.nextInt(farIdx);
             return farUncontrolled[idx];
         }
@@ -116,7 +120,7 @@ public class Mine {
         }
 
         for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
-            if (kingLoc == Rat.rc.getLocation() && Rat.rc.getType() == UnitType.RAT_KING) continue;
+            if (kingLoc.distanceSquaredTo(Rat.rc.getLocation()) <= 2 && Rat.rc.getType() == UnitType.RAT_KING) continue;
             if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
                 return true;
             }

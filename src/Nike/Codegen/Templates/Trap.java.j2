@@ -37,6 +37,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[{{ loop.index0 }}] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -77,7 +82,7 @@ public class Trap {
     public static boolean cheeseCondition() {
         return (
             Rat.rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT ||
-            Rat.rc.getCurrentRatCost() >= 50
+            Rat.rc.getCurrentRatCost() >= 30
         );
     }
 }

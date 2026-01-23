@@ -175,7 +175,7 @@ public class MicroBabyManager {
             if (closestEnemy == null)
                 return;
             if (isCarrying && !canThrow)
-                moveScore -= Math.max(30 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
+                moveScore -= Math.max(50 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
         }
         void updateEnemies() throws GameActionException {
             enemies = VisionManager.enemies;
@@ -183,7 +183,7 @@ public class MicroBabyManager {
             closestEnemy = Vision.getClosestRobot(loc, enemies);
 
             for (RobotInfo info : enemies) {
-                moveScore -= Math.max(30 - loc.distanceSquaredTo(info.getLocation()), 0);
+                moveScore -= Math.max(50 - loc.distanceSquaredTo(info.getLocation()), 0);
             }
             moveScore -= adjEnemies.length;
 

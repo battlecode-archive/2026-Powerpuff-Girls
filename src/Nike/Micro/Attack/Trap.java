@@ -32,6 +32,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[0] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -70,6 +75,11 @@ public class Trap {
                 Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
+                if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
                 if (
                     attack[1] == null &&
                     rc.onTheMap(newLoc) &&
@@ -110,6 +120,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[2] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -148,6 +163,11 @@ public class Trap {
                 Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
+                if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
                 if (
                     attack[3] == null &&
                     rc.onTheMap(newLoc) &&
@@ -188,6 +208,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[4] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -226,6 +251,11 @@ public class Trap {
                 Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
+                if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
                 if (
                     attack[5] == null &&
                     rc.onTheMap(newLoc) &&
@@ -266,6 +296,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[6] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -304,6 +339,11 @@ public class Trap {
                 Direction dirToEnemy = newLoc.directionTo(enemyLoc);  
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
+                if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
                 if (
                     attack[7] == null &&
                     rc.onTheMap(newLoc) &&
@@ -344,6 +384,11 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    MapData.mapInfos[inBetween.x][inBetween.y] != null &&
+                    MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
+                ) return false;
+
+                if (
                     attack[8] == null &&
                     rc.onTheMap(newLoc) &&
                     inBetween.isAdjacentTo(enemyLoc) &&
@@ -383,7 +428,7 @@ public class Trap {
     public static boolean cheeseCondition() {
         return (
             Rat.rc.getRawCheese() > Constants.CHEESE_RETREAT_LIMIT ||
-            Rat.rc.getCurrentRatCost() >= 50
+            Rat.rc.getCurrentRatCost() >= 30
         );
     }
 }

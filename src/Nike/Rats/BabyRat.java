@@ -9,7 +9,9 @@ import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
 import Nike.Actions.Squeak;
 import Nike.Actions.ThrowOutsideCombat;
-import Nike.Actions.TurnToEnemy;
+import Nike.Helpers.BugNavigator;
+import Nike.Helpers.ClosestUnseenEnemy;
+import Nike.Helpers.Comms;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Explore;
 import Nike.Helpers.Nav;
@@ -32,9 +34,24 @@ public class BabyRat extends Rat {
     public void start() throws GameActionException {
         super.start();
         VisionManager.updateEnemiesAndCats();
-        if (TurnToEnemy.run()) 
-            VisionManager.updateEnemiesAndCats();
-        MapData.update(VisionManager.mapInfos);
+
+        MapLocation enemyLoc = ClosestUnseenEnemy.run();
+        if (enemyLoc != null && !rc.getLocation().equals(enemyLoc)) {
+            if (
+                (
+                    VisionManager.closestEnemy == null ||
+                    Rat.distTo(enemyLoc) < Rat.distTo(VisionManager.closestEnemy.getLocation()) + 1
+                ) &&
+                Rat.distTo(enemyLoc) < Constants.ALLY_ASSIST_RANGE
+            ) {
+                if (rc.canTurn()) rc.turn(Rat.dirTo(enemyLoc));
+                VisionManager.updateEnemiesAndCats();
+                if (VisionManager.closestEnemy == null)
+                    BugNavigator.moveTo(enemyLoc);
+            }
+        }
+            
+        MapData.update(VisionManager.mapInfos);           
     }
 
     public void turn() throws GameActionException {
@@ -46,8 +63,10 @@ public class BabyRat extends Rat {
         //     return;
         // }
 
-        if (shouldDoMicro())
+        if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation())) {
             MicroBabyManager.doMicro();
+            Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
+        }
         else {
             VisionManager.updateCheese();
             VisionManager.updateAllies();
@@ -63,16 +82,15 @@ public class BabyRat extends Rat {
             return;
         
         Cheese.afterPick();
+        Deliver.transmit(VisionManager.allyRatKingLocation);
         if (!rc.isActionReady() && !rc.isMovementReady()) return;
 
         MapLocation rkLoc = VisionManager.allyRatKingLocation;
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
             Nav.moveTo(rkLoc);
             Cheese.afterPick();
-            Deliver.transmit(rkLoc);
         }
         else {
-            Deliver.transmit(rkLoc);
             // if (Save.check())
             //     Save.run();
             if (Cheese.check())
@@ -98,12 +116,12 @@ public class BabyRat extends Rat {
         }
     }
 
-    public boolean shouldDoMicro() throws GameActionException {
+    public boolean shouldDoMicro(MapLocation closestEnemyLoc) throws GameActionException {
         if (VisionManager.enemies.length == 0) return false;
         
         Direction toAllyKing = Rat.dirTo(VisionManager.allyRatKingLocation);
-        Direction toClosestEnemy = Rat.dirTo(VisionManager.closestEnemy.getLocation());
-        int distToClosestEnemy = Rat.distTo(VisionManager.closestEnemy.getLocation());
+        Direction toClosestEnemy = Rat.dirTo(closestEnemyLoc);
+        int distToClosestEnemy = Rat.distTo(closestEnemyLoc);
 
         return !(
             Deliver.check() &&
@@ -112,7 +130,7 @@ public class BabyRat extends Rat {
                 toAllyKing != toClosestEnemy.rotateLeft() &&
                 toAllyKing != toClosestEnemy.rotateRight()
             ) &&
-            distToClosestEnemy >= 9
+            distToClosestEnemy >= Constants.ALLY_ASSIST_RANGE
         );
     }
 }

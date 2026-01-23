@@ -72,6 +72,17 @@ public class VisionManager {
                 unknownCheeseMine = null;
         }
 
+        totalCheeseSeen = 0;
+        if (closestCheeseMine != null) {
+            int totalCheeseSeen = 0;
+            for (MapInfo cheeseInfo: cheese) {
+                totalCheeseSeen += cheeseInfo.getCheeseAmount();
+            }
+            if (
+                totalCheeseSeen >= Constants.CHEESE_DEFAULT_LIMIT
+            ) bigCheeseMine = closestCheese.getMapLocation();
+        } 
+
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
         allAllyRatKingLocations = Global.readKingLocations();
@@ -119,7 +130,8 @@ public class VisionManager {
                 totalCheeseSeen += cheeseInfo.getCheeseAmount();
             }
             if (
-                totalCheeseSeen > Constants.CHEESE_DEFAULT_LIMIT
+                totalCheeseSeen >= Constants.CHEESE_DEFAULT_LIMIT &&
+                VisionManager.allies.length == 0
             ) bigCheeseMine = closestCheese.getMapLocation();
         }
     }
