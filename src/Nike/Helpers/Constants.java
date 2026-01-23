@@ -94,4 +94,7 @@ public class Constants {
     // CAT
     public static final int CAT_TRAP_COOLDOWN = 7;
     public static final int ALLY_ASSIST_RANGE = 20;
+    public static final int ALLY_RADIUS = 10;
+    public static final int ATTACK_CAT_ROUND = 400;
+    public static final int ATTACK_CAT_ROUND_AGGRESSIVE = 1500;
 }

@@ -12,6 +12,9 @@ import Nike.Helpers.Vision;
 public class Cat {
     private static Direction oldCatDir = null;
     private static int catTrapCooldown = 0;
+    private static int radius = Constants.ALLY_RADIUS;
+    private static int allies = 3;
+    private static int threshold = Constants.MAX_CHEESE_THRESHOLD;
     public static boolean run() throws GameActionException {
         RobotController rc = Rat.rc;
         
@@ -20,9 +23,16 @@ public class Cat {
             MapLocation catLoc = VisionManager.closestCat.getLocation();
             Direction dirToCat = Rat.dirTo(catLoc);
             Direction catDir = VisionManager.closestCat.getDirection();
-            
-            if (Rat.rc.getGlobalCheese() > Constants.MIN_CHEESE_THRESHOLD_CAT &&
-                    Rat.rc.getRawCheese() <= 10) {
+            // change to entire radius
+            if (Rat.rc.getRoundNum() > Constants.ATTACK_CAT_ROUND_AGGRESSIVE) {
+                allies = 7;
+                threshold = Constants.MIN_CHEESE_THRESHOLD;
+            }
+            if (Rat.rc.getGlobalCheese() > threshold &&
+                    Rat.rc.getRawCheese() <= 10 &&
+                    Rat.rc.senseNearbyRobots(radius).length < allies && 
+                    Rat.rc.getRoundNum() > Constants.ATTACK_CAT_ROUND
+                    ) {
                 if (weWillKillThisCat(VisionManager.closestCat))
                     return true;
             }
