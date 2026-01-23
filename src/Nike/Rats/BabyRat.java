@@ -134,6 +134,7 @@ public class BabyRat extends Rat {
             distToClosestEnemy >= Constants.ALLY_ASSIST_RANGE
         );
     }
+    
     public boolean shouldIgnore() throws GameActionException {
         if (VisionManager.closestEnemy.getLocation().isAdjacentTo(Rat.rc.getLocation()))
             return false;

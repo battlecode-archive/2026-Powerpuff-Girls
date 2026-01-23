@@ -130,8 +130,8 @@ public class VisionManager {
                 totalCheeseSeen += cheeseInfo.getCheeseAmount();
             }
             if (
-                totalCheeseSeen >= Constants.CHEESE_DEFAULT_LIMIT &&
-                VisionManager.allies.length == 0
+                totalCheeseSeen > Constants.CHEESE_RETREAT_LIMIT &&
+                VisionManager.allies.length <= 2
             ) bigCheeseMine = closestCheese.getMapLocation();
         }
     }

@@ -117,7 +117,7 @@ public class BugNav {
             }
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !rc.canRemoveDirt(next));
+            boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !(rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
 
             // blocked -> remember as part of wall
             if (blocked) {
@@ -159,7 +159,7 @@ public class BugNav {
             if (!rc.onTheMap(next)) break;
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean traversable = rc.canMove(top) || (info != null && info.isDirt() && rc.canRemoveDirt(next));
+            boolean traversable = rc.canMove(top) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
 
             if (traversable && !next.equals(lastLocation)) {
                 bugStackIndex--;
@@ -188,7 +188,7 @@ public class BugNav {
             if (next.equals(lastLocation)) continue;
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean traversable = rc.canMove(d) || (info != null && info.isDirt() && rc.canRemoveDirt(next));
+            boolean traversable = rc.canMove(d) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
 
             if (!traversable) continue;
             if (next.equals(lastLocation)) continue;
@@ -298,6 +298,7 @@ public class BugNav {
 
         score -= loc.distanceSquaredTo(target);
 
+        if (info.isDirt() && rc.getAllCheese() < Constants.WEALTHY_CHEESE_THRESHOLD) return -5000;
         if (info.isDirt() && rc.getActionCooldownTurns() != 0) return -5000;
 
         if (VisionManager.lastSeenClosestCat != null)
