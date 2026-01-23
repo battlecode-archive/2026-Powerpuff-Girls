@@ -15,7 +15,7 @@ public class ThrowOutsideCombat {
     public static void toss() throws GameActionException {
         if (Rat.rc.getCarrying() == null)
             turnsCarried = 0;
-        if (turnsCarried > 8) {
+        if (turnsCarried > 3) {
             throwPriorityList();
         }
         else {
