@@ -1,0 +1,109 @@
+When we retreat, we want to turn around, move back, and then turn around and move forward
+X-square will be off however due to lack of information with squares behind us.
+
+Instead, we should always assume the enemy is ahead.
+
+STRAFE
+Forward movement cooldown of 10.
+Strafe movement cooldown of 18.
+
+ATTACK
+Deals 10 damage and can increase damage by sqrt(x) where x is cheese
+Assuming a cooldown of 10.
+Raw cheese consumed before global cheese.
+
+TRAPS
+Only cost 20 cheese with an action cooldown of 15. Max traps is 25 per team.
+Any rat within a radius of 2 gets trapped.
+Deals 50 damage and prevents the other rat from moving for 3 turns.
+
+CARRYING
+Criteria to carry another rat
+- facing away
+- less hp
+- ally
+
+Babyrat can be dropped on adj location. If not dropped within 10 rounds,
+it will be automatically dropped. If drop location is occupied, a swap will
+take place instead.
+
+Upon carrying another rat, the rat it was carrying will be dropped.
+Rats being carried can only squeak.
+
+Action cooldown of 20.
+
+THROWING
+Rats being carried can be thrown and travels 2 tiles per turn for 4 turns unless
+it hits an obstacle.
+
+Upon landing, the flying rat is stunned losing 10 hp and incurring a movement,
+turning, and action cooldown of 10 and 20 for cases of dropping after 4 turns and
+for hitting a target respectively.
+
+If the thrown rat hits another rat, both rat will incur 4 * (remaining tiles) hp
+loss where remaining tiles refers to the number of additional tiles the throw rat
+had left flying.
+
+Rats hit as colaterral are not stunned.
+Throw rats do not trigger traps.
+
+Feed a cat by throwing rats at it and make it fall asleep for 2 turns.
+
+
+
+In a 1v1 situation, ONE SHOT is...
+If a trap deals 50 damage and stuns for 3 turns, placing a trap and hitting
+for 3 turns deals 50 + 10 + 10 (+10 ?) attack damage.
+Max amount of cheese we add to an attack will be 20 which goes to deal 14 damage.
+
+An approach should always escape vision if possible.
+
+IF THE ENEMY RAT IS ONE SQUARE AWAY (ADJACENT)
+If cooldowns are ready,
+    1. Rat can get one shot
+    2. Rat can get carried
+    3. Rat can strafe, turn, and carry
+Else if cooldowns are back next turn,
+    1. Escape enemy rat vision
+
+IF THE ENEMY RAT IS TWO SQUARES AWAY
+If cooldowns are ready,
+    If
+        Rat can get one shot or
+        Rat can get carried
+    Then
+        Approach and take action
+    Else if (HP = 100)
+        Place trap and fight
+Else if cooldowns are back next turn,
+    1. Escape enemy rat vision
+
+(If we move forward, enemy rat can move forward and hit us back)
+(Cooldowns don't matter as no actions can be performed)
+IF THE ENEMY RAT IS THREE SQUARES AWAY
+If cooldowns are ready,
+    If enemy rat is not looking, 
+        Approach
+    Else
+        Trap
+Else if cooldowns are back next turn,
+    If enemy rat is not looking,
+        Approach
+    Else,
+        1. Escape enemy rat vision
+        2. Strafe back if it does not create an extra move cooldown
+
+IF WE ARE GETTING CARRIED,
+    Squeak for help
+        Other allies nearby will try to save you if possible within their turn
+
+NOTE: TRY FIGHT RATS WITH MORE CHEESE
+
+(Never throw towards the king)
+IF WE ARE CARRYING,
+    If we see a cat, throw at the cat
+    If we see an enemy in direction of throw, throw the enemy at them
+    If we see an enemy not in direction of throw, try adjusting to hit them
+    If we see a wall nearby, throw at the wall
+    If we see an ally looking at us, drop the rat in front of ally
+    Throw the enemy away from the ally rat king

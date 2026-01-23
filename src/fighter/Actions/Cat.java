@@ -31,15 +31,15 @@ public class Cat {
                     }
                 }
     
-                int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
-                if (rc.canAttack(catLoc, excess))
-                    rc.attack(catLoc, excess);
-                if (rc.canAttack(catLoc.add(Direction.NORTH), excess))
-                    rc.attack(catLoc.add(Direction.NORTH), excess);
-                if (rc.canAttack(catLoc.add(Direction.EAST), excess))
-                    rc.attack(catLoc.add(Direction.EAST), excess);
-                if (rc.canAttack(catLoc.add(Direction.NORTHEAST), excess))
-                    rc.attack(catLoc.add(Direction.NORTHEAST), excess);
+                // int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
+                if (rc.canAttack(catLoc))
+                    rc.attack(catLoc);
+                if (rc.canAttack(catLoc.add(Direction.NORTH)))
+                    rc.attack(catLoc.add(Direction.NORTH));
+                if (rc.canAttack(catLoc.add(Direction.EAST)))
+                    rc.attack(catLoc.add(Direction.EAST));
+                if (rc.canAttack(catLoc.add(Direction.NORTHEAST)))
+                    rc.attack(catLoc.add(Direction.NORTHEAST));
             }
     
             if (fearless()) {

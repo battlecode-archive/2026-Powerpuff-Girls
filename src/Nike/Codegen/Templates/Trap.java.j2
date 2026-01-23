@@ -37,13 +37,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[{{ loop.index0 }}] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[{{ loop.index0 }}] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||

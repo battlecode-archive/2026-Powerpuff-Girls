@@ -64,15 +64,15 @@ public class BugNavigator {
             //     if(rc.getRoundNum()%4 < 2) score2++;
             //     else score3++;
             // }
-            if((rc.canMove(dirToTarget) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget))) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
+            if((rc.canMove(dirToTarget) || (rc.canRemoveDirt(rc.getLocation().add(dirToTarget)) && Rat.rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD)) && score1 > bestScore && !rc.getLocation().add(dirToTarget).equals(lastLocation)){
                 bestDir = dirToTarget;
                 bestScore = score1;
             }
-            if((rc.canMove(dirToTarget.rotateLeft()) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateLeft()))) && score2 > bestScore && !rc.getLocation().add(dirToTarget.rotateLeft()).equals(lastLocation)){
+            if((rc.canMove(dirToTarget.rotateLeft()) || (rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateLeft())) && Rat.rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD)) && score2 > bestScore && !rc.getLocation().add(dirToTarget.rotateLeft()).equals(lastLocation)){
                 bestDir = dirToTarget.rotateLeft();
                 bestScore = score2;
             }
-            if((rc.canMove(dirToTarget.rotateRight()) || rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateRight()))) && score3 > bestScore && !rc.getLocation().add(dirToTarget.rotateRight()).equals(lastLocation)){
+            if((rc.canMove(dirToTarget.rotateRight()) || (rc.canRemoveDirt(rc.getLocation().add(dirToTarget.rotateRight())) && Rat.rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD)) && score3 > bestScore && !rc.getLocation().add(dirToTarget.rotateRight()).equals(lastLocation)){
                 bestDir = dirToTarget.rotateRight();
                 bestScore = score3;
             }
@@ -175,8 +175,10 @@ public class BugNavigator {
         if (info == null) return 0;
         if (info.isWall()) return -9999;
         if (info.isDirt()) {
-            if (rc.getActionCooldownTurns() != 0) return -5000;
+            if (rc.isActionReady() && Rat.rc.getAllCheese() > Constants.MIN_CHEESE_THRESHOLD) return -5000;
             // else score -= 5;
+        } else {
+            return -9999;
         }
         if (VisionManager.lastSeenClosestCat != null)
             score += Rat.distTo(VisionManager.lastSeenClosestCat.getLocation());

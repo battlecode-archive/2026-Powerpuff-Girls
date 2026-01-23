@@ -32,13 +32,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[0] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[0] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -76,13 +77,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[1] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[1] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -120,13 +122,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[2] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[2] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -164,13 +167,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[3] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[3] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -208,13 +212,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[4] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[4] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -252,13 +257,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[5] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[5] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -296,13 +302,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[6] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[6] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -340,13 +347,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[7] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[7] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||
@@ -384,13 +392,14 @@ public class Trap {
                 MapLocation inBetween = newLoc.add(dirToEnemy);
                 
                 if (
+                    rc.onTheMap(newLoc) &&
                     MapData.mapInfos[inBetween.x][inBetween.y] != null &&
                     MapData.mapInfos[inBetween.x][inBetween.y].getTrap() == TrapType.RAT_TRAP
                 ) return false;
 
                 if (
-                    attack[8] == null &&
                     rc.onTheMap(newLoc) &&
+                    attack[8] == null &&
                     inBetween.isAdjacentTo(enemyLoc) &&
                     ! (
                         MapData.mapInfos[inBetween.x][inBetween.y] == null ||

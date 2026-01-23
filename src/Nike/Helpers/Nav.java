@@ -200,12 +200,6 @@ public class Nav {
         MapInfo mapInfo = MapData.mapInfos[loc.x][loc.y];
         if (mapInfo != null)
             if (mapInfo.isWall()) return false;
-        // if (VisionManager.cats.length > 0) {
-        //     for (RobotInfo cat: VisionManager.cats) {
-        //         if (Rat.distTo(cat.getLocation()) <= Constants.NAV_AVOID_CAT_DISTANCE)
-        //             return false;
-        //     }
-        // }   
         if (VisionManager.lastSeenClosestCat != null && Rat.distTo(VisionManager.lastSeenClosestCat.getLocation()) <= Constants.NAV_AVOID_CAT_DISTANCE)
             return false;
         MapLocation allyRatKingLocation = VisionManager.allyRatKingLocation;
