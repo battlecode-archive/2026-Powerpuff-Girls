@@ -117,7 +117,7 @@ public class BugNav {
             }
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !(rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
+            boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !(rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > 0));
 
             // blocked -> remember as part of wall
             if (blocked) {
@@ -159,7 +159,7 @@ public class BugNav {
             if (!rc.onTheMap(next)) break;
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean traversable = rc.canMove(top) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
+            boolean traversable = rc.canMove(top) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > 0));
 
             if (traversable && !next.equals(lastLocation)) {
                 bugStackIndex--;
@@ -188,7 +188,7 @@ public class BugNav {
             if (next.equals(lastLocation)) continue;
 
             MapInfo info = MapData.getMapInfo(next);
-            boolean traversable = rc.canMove(d) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD));
+            boolean traversable = rc.canMove(d) || (info != null && info.isDirt() && (rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > 0));
 
             if (!traversable) continue;
             if (next.equals(lastLocation)) continue;
@@ -247,19 +247,14 @@ public class BugNav {
 
     public static void wrappedStrafeMove(Direction d) throws GameActionException {
         Nav.removeDirtPriority(d);
-        if (Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT) {
-            Nav.simpleMove(d);
-        } else {
-            Direction turnDirection;
-            if (rlook) 
-                turnDirection = d.rotateRight();
-            else
-                turnDirection = d.rotateLeft();
-            boolean success = Nav.strafeMove(d, turnDirection);
-            if (success)
-                rlook = !rlook;
-        }
-
+        Direction turnDirection;
+        if (rlook) 
+            turnDirection = d.rotateRight();
+        else
+            turnDirection = d.rotateLeft();
+        boolean success = Nav.strafeMove(d, turnDirection);
+        if (success)
+            rlook = !rlook;
     }
 
 
@@ -299,7 +294,7 @@ public class BugNav {
         score -= loc.distanceSquaredTo(target);
 
         if (info.isDirt()) {
-            if (rc.isActionReady() && rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD) return -5000;
+            if (rc.isActionReady() && rc.getAllCheese() > Constants.KING_CHEESE_THRESHOLD) return -5000;
             else return -9999;
         }
 

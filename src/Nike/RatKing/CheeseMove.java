@@ -76,7 +76,6 @@ public class CheeseMove {
 
             if (Rat.distTo(closestRatKing) <= 8) {
                 MapLocation targetLoc = centerOfMines;
-                Rat.rc.setIndicatorLine(Rat.rc.getLocation(), targetLoc, 0, 255, 0);
                 fuzzyMove(Rat.dirTo(targetLoc));
             } else {
                 MapLocation backup = closestGlobalMine;
@@ -110,19 +109,22 @@ public class CheeseMove {
     }   
 
     public static MapLocation centerOfUncontrolledMines() throws GameActionException {
-            int x = 0;
-            int y = 0;
-            int cnt = 0;
-            // debug.printMapLocArray(VisionManager.globalCheeseMines);
-            for (MapLocation loc: VisionManager.globalCheeseMines) {
-                if (!Mine.kingOnMine(loc, false)) {
-                    MapLocation ref = MapData.nearestReflectionIncludingSelf(loc);
-                    x += ref.x; y += ref.y;
-                    cnt++;
-                }
-            }
-            if (cnt == 0) return null;
-            return new MapLocation(x / cnt, y / cnt);
+        Mine.sortLocations();
+
+        int x = 0;
+        int y = 0;
+        int cnt = 0;
+        // debug.printMapLocArray(VisionManager.globalCheeseMines);
+        for (int i = 0; i < Mine.farCount; i++) {
+            MapLocation closestRef = MapData.nearestReflectionIncludingSelf(Mine.far[i]);
+            x += closestRef.x; y += closestRef.y; ++cnt;
+        }
+
+        x += (Rat.W / 2) * Mine.nearCount;
+        y += (Rat.H / 2) * Mine.nearCount;
+        cnt += Mine.nearCount;
+        if (cnt == 0) return null;
+        return new MapLocation(x / cnt, y / cnt);
     }
 
     public static boolean validMine(MapLocation mineLoc) throws GameActionException {

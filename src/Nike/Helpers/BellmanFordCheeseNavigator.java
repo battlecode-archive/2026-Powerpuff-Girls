@@ -28,7 +28,7 @@ public class BellmanFordCheeseNavigator {
         if (info == null) return 0;
         if (info.isDirt()) {
             if (Rat.rc.getAllCheese() > Constants.KING_CHEESE_THRESHOLD) {
-                return 2;
+                return 4;
             } else {
                 return 6;
             }

@@ -16,14 +16,7 @@ public class Cheese {
     public static void run() throws GameActionException {
         RobotController rc = Rat.rc;
 
-        boolean picked = false;
-        if (
-            VisionManager.closestCheese != null && 
-            rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation())
-        ) {
-            rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
-            picked = true;
-        }
+        boolean picked = afterPick();
 
         if (picked) {
             if (
@@ -87,6 +80,7 @@ public class Cheese {
 
     public static boolean check() throws GameActionException {
         return !(
+            Rat.rc.getRawCheese() >= Constants.CHEESE_ABSOLUTE_LIMIT ||
             (
                 Rat.rc.getRawCheese() < VisionManager.totalCheeseSeen &&
                 VisionManager.closestEnemy != null
@@ -107,7 +101,7 @@ public class Cheese {
     }
 
     // CAN UNROLL HERE
-    public static void afterPick() throws GameActionException {
+    public static boolean afterPick() throws GameActionException {
         Direction front = Rat.rc.getDirection();
         Direction left = front.rotateLeft();
         Direction right = front.rotateRight();
@@ -117,30 +111,36 @@ public class Cheese {
         MapLocation leftLoc = loc.add(left);
         MapLocation rightLoc = loc.add(right);
 
+        int maxPick = Constants.CHEESE_ABSOLUTE_LIMIT - Rat.rc.getRawCheese();
+
         MapInfo centerInfo = Rat.rc.senseMapInfo(loc);
-        if (centerInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(loc)) {
-            Rat.rc.pickUpCheese(loc);
-            return;
+        int centerCheese = centerInfo.getCheeseAmount();
+        if (centerCheese > 0 && Rat.rc.canPickUpCheese(loc)) {
+            Rat.rc.pickUpCheese(loc, Math.min(centerCheese, maxPick));
+            return true;
         }
         if (Rat.rc.onTheMap(frontLoc)) {
             MapInfo frontInfo = Rat.rc.senseMapInfo(frontLoc);
+            int frontCheese = frontInfo.getCheeseAmount();
             if (frontInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(frontLoc)) {
-                Rat.rc.pickUpCheese(frontLoc);
-                return;
+                Rat.rc.pickUpCheese(frontLoc, Math.min(frontCheese, maxPick));
+                return true;
             }
         }
         if (Rat.rc.onTheMap(leftLoc)) {
             MapInfo leftInfo = Rat.rc.senseMapInfo(leftLoc);
+            int leftCheese = leftInfo.getCheeseAmount();
             if (leftInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(leftLoc)) {
-                Rat.rc.pickUpCheese(leftLoc);
-                return;
+                Rat.rc.pickUpCheese(leftLoc, Math.min(leftCheese, maxPick));
+                return true;
             }
         }
         if (Rat.rc.onTheMap(rightLoc)) {
             MapInfo rightInfo = Rat.rc.senseMapInfo(rightLoc);
+            int rightCheese = rightInfo.getCheeseAmount();
             if (rightInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(rightLoc)) {
-                Rat.rc.pickUpCheese(rightLoc);
-                return;
+                Rat.rc.pickUpCheese(rightLoc, Math.min(rightCheese, maxPick));
+                return true;
             }
         }
         // MapInfo[] nearby = Rat.rc.senseNearbyMapInfos(2);
@@ -149,5 +149,6 @@ public class Cheese {
         //         Rat.rc.pickUpCheese(map.getMapLocation());
         //     } 
         // }
+        return false;
     }
 }

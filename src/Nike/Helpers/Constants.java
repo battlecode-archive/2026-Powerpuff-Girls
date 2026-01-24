@@ -39,6 +39,7 @@ public class Constants {
     // Backing out depending how much cheese
     public static final int CHEESE_RETREAT_LIMIT = 40;
     public static final int CHEESE_DEFAULT_LIMIT = 20;
+    public static final int CHEESE_ABSOLUTE_LIMIT = 200;
 
     public static final int START_RAT_LIMIT = 20;
     public static final int START_MAINTAIN_DURATION = 100;
@@ -64,8 +65,8 @@ public class Constants {
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
     public static final int BAD_CHEESE_GAIN_THRESHOLD = 0;
 
-    public static final int MERGE_RAT_DISTANCE = 200;
-    public static final int MERGE_RAT_KING_TURNS = 50;
+    public static final int MERGE_RAT_DISTANCE = 300;
+    public static final int MERGE_RAT_KING_TURNS = 75;
     public static final int MIN_RAT_COUNT_FOR_RAT_KING = 17;
 
     // MICRO
