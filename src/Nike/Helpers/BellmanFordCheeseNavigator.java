@@ -33,8 +33,8 @@ public class BellmanFordCheeseNavigator {
                 return 6;
             }
         }
-        if (info.getCheeseAmount() > 0) return -3;
-        if (info.getCheeseAmount() >= 40) return -6;
+        if (info.getCheeseAmount() > 0) return -6;
+        if (info.getCheeseAmount() >= 40) return -10;
         return 1;
     }
 

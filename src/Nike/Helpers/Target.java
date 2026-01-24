@@ -19,7 +19,7 @@ public class Target {
 
     public static int prevSymm = 7;
 
-    public static final float MAP_LENGTH_MULTIPLIER = 0.7f;
+    public static final float MAP_LENGTH_MULTIPLIER = 1.5f;
 
     // 0 to 100
     public static int gatherCheeseScore() throws GameActionException {

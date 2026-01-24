@@ -133,6 +133,7 @@ public class KingManager {
         return false;
     }
 
+    public static int tries = -1;
     public static void runKingSpawn() throws GameActionException {
         // IMPORTANT DO NOT REMOVE
         // MAKES SURE ONLY ONE KING CALLS A SPAWN KING FUNCTION
@@ -160,7 +161,7 @@ public class KingManager {
         if (
             (
                 Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
-                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
+                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING + 4 * (livingKings - 1) &&
                 Rat.rc.getGlobalCheese() > (0 == livingKings ? 
                     Constants.WEALTHY_CHEESE_THRESHOLD :
                     Constants.KING_CHEESE_THRESHOLD
@@ -168,9 +169,9 @@ public class KingManager {
             )
         ) {
             Mine.sortLocations();
-
+            tries++;
             for (int i = Mine.far.length - 1; i >= 0; i--) {
-                MapLocation mineLoc = Mine.far[i];
+                MapLocation mineLoc = Mine.far[(i + tries) % Mine.far.length];
                 if (mineLoc == null) continue;
                 MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);  
                 if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
@@ -180,7 +181,7 @@ public class KingManager {
             }
             
             for (int i = Mine.near.length - 1; i >= 0; i--) {
-                MapLocation mineLoc = Mine.near[i];
+                MapLocation mineLoc = Mine.near[(i + tries) % Mine.near.length];
                 if (mineLoc == null) continue;
                 MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);   
                 if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {

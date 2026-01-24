@@ -7,13 +7,13 @@ import Nike.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 6;
-    public static final int FORD_BYTECODE_REQ = 12500;
-    public static final int FORD_BYTECODE_AFTER = 5000;
+    public static final int ROUNDS_STUCK_IN_FORD = 5;
+    public static final int FORD_BYTECODE_REQ = 12000;
+    public static final int FORD_BYTECODE_AFTER = 4500;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
-    public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 6;
+    public static final int STARTING_BUGNAV_ROUNDS = 0;
+    public static final int BUGNAV_ROUNDS = 4;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
