@@ -156,10 +156,16 @@ public class KingManager {
             return;
         }
 
+        int livingKings = Global.getLivingKings();
         if (
-            Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings() &&
-            Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
-            Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_THRESHOLD + 650 * (Global.getLivingKings() - 1)
+            (
+                Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
+                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING &&
+                Rat.rc.getGlobalCheese() > (0 == livingKings ? 
+                    Constants.WEALTHY_CHEESE_THRESHOLD :
+                    Constants.KING_CHEESE_THRESHOLD
+                ) 
+            )
         ) {
             Mine.sortLocations();
 

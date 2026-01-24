@@ -62,11 +62,16 @@ public class CheeseMove {
     }
 
     public static void moveToCheese() throws GameActionException {
-        if (VisionManager.globalCheeseMines.length == 0) {
+        MapLocation centerOfMines = centerOfUncontrolledMines();
+        if (VisionManager.globalCheeseMines.length == 0 || centerOfMines == null) {
             MapLocation target = new MapLocation(Rat.W / 2, Rat.H / 2);
             fuzzyMove(Rat.dirTo(target));
         } else {
-            if (RatKing.ratKingIdx != Global.getFirstRatKingIdx()) {
+            if (!Mine.kingOnMine(centerOfMines, true)) {
+                MapLocation targetLoc = centerOfMines;
+                Rat.rc.setIndicatorLine(Rat.rc.getLocation(), targetLoc, 0, 255, 0);
+                fuzzyMove(Rat.dirTo(targetLoc));
+            } else {
                 MapLocation backup = closestGlobalMine;
                 closestGlobalMine = null;
     
@@ -93,25 +98,24 @@ public class CheeseMove {
                     System.out.println("RESTORED BACKUP");
                 }
                 fuzzyMove(Rat.dirTo(closestGlobalMine));
-            } else {
-                int x = 0;
-                int y = 0;
-                int cnt = 0;
-                // debug.printMapLocArray(VisionManager.globalCheeseMines);
-                for (MapLocation loc: VisionManager.globalCheeseMines) {
-                    if (!Mine.kingOnMine(loc, false)) {
-                        x += loc.x; y += loc.y;
-                        cnt++;
-                    }
-                }
-
-                MapLocation targetLoc = new MapLocation(x / cnt, y / cnt);
-                // Rat.rc.setIndicatorLine(Rat.rc.getLocation(), targetLoc, 0, 255, 0);
-                fuzzyMove(Rat.dirTo(targetLoc));
             }
         }
-
     }   
+
+    public static MapLocation centerOfUncontrolledMines() throws GameActionException {
+            int x = 0;
+            int y = 0;
+            int cnt = 0;
+            // debug.printMapLocArray(VisionManager.globalCheeseMines);
+            for (MapLocation loc: VisionManager.globalCheeseMines) {
+                if (!Mine.kingOnMine(loc, false)) {
+                    x += loc.x; y += loc.y;
+                    cnt++;
+                }
+            }
+            if (cnt == 0) return null;
+            return new MapLocation(x / cnt, y / cnt);
+    }
 
     public static boolean validMine(MapLocation mineLoc) throws GameActionException {
         if (Mine.kingOnMine(mineLoc, false)) return false;

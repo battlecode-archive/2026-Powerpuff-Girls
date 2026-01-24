@@ -7,13 +7,13 @@ import Nike.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 4;
+    public static final int ROUNDS_STUCK_IN_FORD = 6;
     public static final int FORD_BYTECODE_REQ = 12500;
     public static final int FORD_BYTECODE_AFTER = 5000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 3;
-    public static final int BUGNAV_ROUNDS = 8;
+    public static final int BUGNAV_ROUNDS = 6;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -159,6 +159,7 @@ public class Nav {
 
     // Return strafe
     public static boolean strafeMove(Direction moveDir, Direction turnDir) throws GameActionException {
+        if (moveDir == Direction.CENTER) return false;
         RobotController rc = Rat.rc;
         Direction currDir = rc.getDirection();
         if (rc.canMove(moveDir)) {

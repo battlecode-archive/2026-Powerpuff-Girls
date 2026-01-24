@@ -29,7 +29,8 @@ public class BabyRat extends Rat {
         super(rc);
         MapData.init();
         VisionManager.init(rc);
-        Explore.assignExplore(null, false);
+        Explore.assignExplore(VisionManager.allyRatKingLocation, false);
+        Target.targetLocation = Explore.getExploreTarget();
     }
 
     public void start() throws GameActionException {

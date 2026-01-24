@@ -19,17 +19,54 @@ public class Spawn {
         if (currentLocation.equals(center)) {
             center = currentLocation.add(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
         }
-        Direction[] fuzzyDirs = Nav.fuzzyDirs(Rat.dirTo(new MapLocation(Rat.W / 2, Rat.H / 2)));
 
-        for (int i = 0; i < 7; i++) {
-            Direction d = fuzzyDirs[i];
+        Direction toCenter = Rat.dirTo(center);
+        Direction[] fuzzyDirs = Nav.fuzzyDirs(toCenter.opposite());
+        {
+            int chance = RNG.rng.nextInt(100);
+            Direction d;
+            if (chance < 30) {
+                d = toCenter;
+            } else {
+                d = fuzzyDirs[RNG.rng.nextInt(7)];
+            }
+    
             MapLocation spawnLocation = currentLocation.add(d).add(d);
-            if (rc.canBuildRat(spawnLocation)) {
+                if (rc.canBuildRat(spawnLocation)) {
                 rc.buildRat(spawnLocation);
                 return;
             }
         }
-        //System.out.println("Failed spawn. Should only be because no available squares around king");
+        {
+            int chance = RNG.rng.nextInt(100);
+            Direction d;
+            if (chance < 30) {
+                d = toCenter;
+            } else {
+                d = fuzzyDirs[RNG.rng.nextInt(7)];
+            }
+    
+            MapLocation spawnLocation = currentLocation.add(d).add(d);
+                if (rc.canBuildRat(spawnLocation)) {
+                rc.buildRat(spawnLocation);
+                return;
+            }
+        }
+        {
+            int chance = RNG.rng.nextInt(100);
+            Direction d;
+            if (chance < 30) {
+                d = toCenter;
+            } else {
+                d = fuzzyDirs[RNG.rng.nextInt(7)];
+            }
+    
+            MapLocation spawnLocation = currentLocation.add(d).add(d);
+                if (rc.canBuildRat(spawnLocation)) {
+                rc.buildRat(spawnLocation);
+                return;
+            }
+        }
     }
 
     /*
@@ -82,8 +119,14 @@ public class Spawn {
             }
         }
 
-        // PAST WEALTHY
-        return (allCheese - ratCost > Constants.WEALTHY_CHEESE_THRESHOLD);
+        if (allCheese < Constants.KING_CHEESE_THRESHOLD) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
+                return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
+            }   
+        }
+
+        // PAST KING
+        return (allCheese - ratCost > Constants.KING_CHEESE_THRESHOLD);
     }
 
     public static void emergencySpawn() throws GameActionException {

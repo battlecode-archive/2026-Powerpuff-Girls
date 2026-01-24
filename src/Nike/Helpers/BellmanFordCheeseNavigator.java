@@ -26,9 +26,15 @@ public class BellmanFordCheeseNavigator {
     private static int heuristic(MapLocation loc) throws GameActionException {
         MapInfo info = MapData.mapInfos[loc.x][loc.y];
         if (info == null) return 0;
-        if (info.isDirt()) return 3;
-        if (info.getCheeseAmount() > 0) return -2;
-        if (info.getCheeseAmount() >= 40) return -4;
+        if (info.isDirt()) {
+            if (Rat.rc.getAllCheese() > Constants.KING_CHEESE_THRESHOLD) {
+                return 2;
+            } else {
+                return 6;
+            }
+        }
+        if (info.getCheeseAmount() > 0) return -3;
+        if (info.getCheeseAmount() >= 40) return -6;
         return 1;
     }
 

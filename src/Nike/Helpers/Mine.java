@@ -98,7 +98,10 @@ public class Mine {
             int nearTotal = nearWeight * nearIdx;
             int farTotal = farWeight * farIdx;
             int total = nearTotal + farTotal;
-            if (RNG.rng.nextInt(total) < nearTotal || health < Constants.RETREAT_HEALTH) {
+
+            if (total == 0) return null;
+
+            if (RNG.rng.nextInt(total) < nearTotal) {
                 int idx = RNG.rng.nextInt(nearIdx);
                 return nearUncontrolled[idx];
             } 
@@ -144,13 +147,14 @@ public class Mine {
             int allyFarWeight = 10;
             int allyNearWeight = 30;
             int enemyNearWeight = 15;
-            int enemyFarWeight = 5;
+            int enemyFarWeight = 2;
             
             int allyFarTotal = allyFarWeight * allyFarCount;
             int allyNearTotal = allyNearWeight * allyNearCount;
             int enemyNearTotal = enemyNearWeight * enemyNearCount;
             int enemyFarTotal = enemyFarWeight * enemyFarCount;
 
+            if (allyFarTotal + allyNearTotal + enemyNearTotal + enemyFarTotal == 0) return null;
             int chance = RNG.rng.nextInt(allyFarTotal + allyNearTotal + enemyNearTotal + enemyFarTotal);
 
             if (chance < allyFarTotal) {
