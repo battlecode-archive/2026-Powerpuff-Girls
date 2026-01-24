@@ -133,26 +133,33 @@ public class Nav {
         fuzzyMove(Rat.dirTo(loc));
     }
 
+    // CAN UNROLL
     public static Direction[] fuzzyDirs(Direction dir) throws GameActionException{
+        Direction l = dir.rotateLeft();
+        Direction ll = l.rotateLeft();
+        Direction lll = ll.rotateLeft();
+        Direction r = dir.rotateRight();
+        Direction rr = r.rotateRight();
+        Direction rrr = rr.rotateRight();
         if (!turnRight) {
             return new Direction[]{
                 dir,
-                dir.rotateLeft(),
-                dir.rotateRight(),
-                dir.rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight().rotateRight()
+                l,
+                r,
+                ll,
+                rr,
+                lll,
+                rrr
             };
         } else {
             return new Direction[] {
                 dir,
-                dir.rotateRight(),
-                dir.rotateLeft(),
-                dir.rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft(),
-                dir.rotateRight().rotateRight().rotateRight(),
-                dir.rotateLeft().rotateLeft().rotateLeft(),
+                r,
+                l,
+                rr,
+                ll,
+                rrr,
+                lll,
             };
         }
     }

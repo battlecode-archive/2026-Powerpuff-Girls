@@ -106,12 +106,48 @@ public class Cheese {
         );
     }
 
+    // CAN UNROLL HERE
     public static void afterPick() throws GameActionException {
-        MapInfo[] nearby = Rat.rc.senseNearbyMapInfos(2);
-        for (MapInfo map: nearby) {
-            if (map.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(map.getMapLocation())) {
-                Rat.rc.pickUpCheese(map.getMapLocation());
-            } 
+        Direction front = Rat.rc.getDirection();
+        Direction left = front.rotateLeft();
+        Direction right = front.rotateRight();
+
+        MapLocation loc = Rat.rc.getLocation();
+        MapLocation frontLoc = loc.add(front);
+        MapLocation leftLoc = loc.add(left);
+        MapLocation rightLoc = loc.add(right);
+
+        MapInfo centerInfo = Rat.rc.senseMapInfo(loc);
+        if (centerInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(loc)) {
+            Rat.rc.pickUpCheese(loc);
+            return;
         }
+        if (Rat.rc.onTheMap(frontLoc)) {
+            MapInfo frontInfo = Rat.rc.senseMapInfo(frontLoc);
+            if (frontInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(frontLoc)) {
+                Rat.rc.pickUpCheese(frontLoc);
+                return;
+            }
+        }
+        if (Rat.rc.onTheMap(leftLoc)) {
+            MapInfo leftInfo = Rat.rc.senseMapInfo(leftLoc);
+            if (leftInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(leftLoc)) {
+                Rat.rc.pickUpCheese(leftLoc);
+                return;
+            }
+        }
+        if (Rat.rc.onTheMap(rightLoc)) {
+            MapInfo rightInfo = Rat.rc.senseMapInfo(rightLoc);
+            if (rightInfo.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(rightLoc)) {
+                Rat.rc.pickUpCheese(rightLoc);
+                return;
+            }
+        }
+        // MapInfo[] nearby = Rat.rc.senseNearbyMapInfos(2);
+        // for (MapInfo map: nearby) {
+        //     if (map.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(map.getMapLocation())) {
+        //         Rat.rc.pickUpCheese(map.getMapLocation());
+        //     } 
+        // }
     }
 }

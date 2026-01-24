@@ -130,7 +130,7 @@ public class WallScan {
             return false;
 
         boolean leftWall = !Rat.rc.senseMapInfo(leftLoc).isPassable();
-        boolean rightWall = !Rat.rc.senseMapInfo(leftLoc).isPassable();
+        boolean rightWall = !Rat.rc.senseMapInfo(rightLoc).isPassable();
         if (leftWall && centerWall && backLeftWall)
             return true;
         if (rightWall && centerWall && backRightWall)
