@@ -67,7 +67,14 @@ public class CheeseMove {
             MapLocation target = new MapLocation(Rat.W / 2, Rat.H / 2);
             fuzzyMove(Rat.dirTo(target));
         } else {
-            if (!Mine.kingOnMine(centerOfMines, true)) {
+            MapLocation closestRatKing = Rat.rc.getLocation();
+            for (MapLocation ratKing: VisionManager.allAllyRatKingLocations) {
+                if (ratKing.distanceSquaredTo(centerOfMines) < Rat.distTo(centerOfMines)) {
+                    closestRatKing  = ratKing;
+                }
+            }
+
+            if (Rat.distTo(closestRatKing) <= 8) {
                 MapLocation targetLoc = centerOfMines;
                 Rat.rc.setIndicatorLine(Rat.rc.getLocation(), targetLoc, 0, 255, 0);
                 fuzzyMove(Rat.dirTo(targetLoc));
@@ -109,7 +116,8 @@ public class CheeseMove {
             // debug.printMapLocArray(VisionManager.globalCheeseMines);
             for (MapLocation loc: VisionManager.globalCheeseMines) {
                 if (!Mine.kingOnMine(loc, false)) {
-                    x += loc.x; y += loc.y;
+                    MapLocation ref = MapData.nearestReflectionIncludingSelf(loc);
+                    x += ref.x; y += ref.y;
                     cnt++;
                 }
             }

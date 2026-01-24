@@ -19,6 +19,7 @@ public class Trap {
         attack = new Direction[9];
         boolean found = false;
 
+        int enemiesProcessed = 0;
         for (RobotInfo enemy: VisionManager.enemies) {
             Direction enemyFacing = enemy.getDirection();
             MapLocation enemyLoc = enemy.getLocation();
@@ -429,6 +430,9 @@ public class Trap {
                     }
                 }
             }
+
+            enemiesProcessed++;
+            if (enemiesProcessed >= 7) break;
         }
         
         return found;

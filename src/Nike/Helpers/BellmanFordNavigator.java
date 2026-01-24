@@ -30,7 +30,7 @@ public class BellmanFordNavigator {
             if (Rat.rc.getAllCheese() > Constants.KING_CHEESE_THRESHOLD) {
                 return 4;
             } else {
-                return 6;
+                return 8;
             }
         }
         return 1;

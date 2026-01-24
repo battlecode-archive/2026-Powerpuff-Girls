@@ -26,6 +26,7 @@ public class Bite {
         
         boolean found = false;
 
+        int enemiesProcessed = 0;
         for (RobotInfo enemy: VisionManager.enemies) {
             // Unrolled logic for each direction
             {% for dir in directions %}
@@ -33,9 +34,9 @@ public class Bite {
                 int i = {{ loop.index0 }};
                 Direction move = Direction.{{ dir }};  
                 if (
-                    kill[{{ loop.index0 }}] == null &
-                    !(move == d.opposite()) &
-                    !(move == d.opposite().rotateLeft()) &
+                    kill[{{ loop.index0 }}] == null &&
+                    !(move == d.opposite()) &&
+                    !(move == d.opposite().rotateLeft()) &&
                     !(move == d.opposite().rotateRight())
                 ) {             
                     MapLocation newLoc = currLoc.add(move);
@@ -60,6 +61,8 @@ public class Bite {
                 }
             }
             {% endfor %}
+            enemiesProcessed++;
+            if (enemiesProcessed >= 5) break;
         }
         
         return found;

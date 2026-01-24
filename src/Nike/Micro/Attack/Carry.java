@@ -22,6 +22,7 @@ public class Carry {
         boolean found = false;
         int health = rc.getHealth();
 
+        int enemiesProcessed = 0;
         for (RobotInfo enemy: VisionManager.enemies) {
             MapLocation enemyLoc = enemy.getLocation();
             Direction enemyFacing = enemy.getDirection();
@@ -352,6 +353,8 @@ public class Carry {
                     }
                 }
             }
+            enemiesProcessed++;
+            if (enemiesProcessed >= 5) break;
         }
         
         return found;

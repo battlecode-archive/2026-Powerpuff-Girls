@@ -28,7 +28,7 @@ public class Cat {
             //     allies = 7;
             //     threshold = Constants.MIN_CHEESE_THRESHOLD;
             // }
-            if (Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_THRESHOLD &&
+            if (Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD &&
                     Rat.rc.getRawCheese() <= 10 &&
                     Rat.rc.getRoundNum() > 200
                     ) {

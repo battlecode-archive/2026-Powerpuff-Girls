@@ -53,7 +53,7 @@ public class Constants {
     public static final int DANGER_CHEESE_THRESHOLD = 500;
     public static final int MIN_CHEESE_THRESHOLD = 800;
     public static final int MAX_CHEESE_THRESHOLD = 1200;
-    public static final int WEALTHY_CHEESE_THRESHOLD = 1500;
+    public static final int WEALTHY_CHEESE_THRESHOLD = 1400;
     public static final int KING_CHEESE_THRESHOLD = 1700;
     public static final int MIN_CHEESE_THRESHOLD_CAT = 800;
 

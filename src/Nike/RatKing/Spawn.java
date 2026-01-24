@@ -25,7 +25,7 @@ public class Spawn {
         {
             int chance = RNG.rng.nextInt(100);
             Direction d;
-            if (chance < 30) {
+            if (chance < 20) {
                 d = toCenter;
             } else {
                 d = fuzzyDirs[RNG.rng.nextInt(7)];

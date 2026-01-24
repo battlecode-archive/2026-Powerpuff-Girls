@@ -22,6 +22,7 @@ public class Throw {
         
         boolean found = false;
 
+        int enemiesProcessed = 0;
         for (RobotInfo enemy: VisionManager.enemies) {
             MapLocation enemyLoc = enemy.getLocation();
             
@@ -341,6 +342,8 @@ public class Throw {
                     }
                 }
             }
+            enemiesProcessed++;
+            if (enemiesProcessed >= 5) break;
         }
         
         return found;
