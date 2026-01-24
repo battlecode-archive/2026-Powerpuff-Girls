@@ -119,12 +119,27 @@ public class MapData {
             if (allReflections[i] != null) {
                 if (nearestReflection == null) nearestReflection = allReflections[i];
                 else if (
-                    Rat.distTo(loc) < Rat.distTo(nearestReflection)
+                    Rat.distTo(allReflections[i]) < Rat.distTo(nearestReflection)
                 ) {
                     nearestReflection = allReflections[i];
                 }
             }
         }
+        return nearestReflection;
+    }
+
+    public static MapLocation nearReflectionToAllyKingIncludingSelf(MapLocation loc) throws GameActionException {
+        MapLocation[] allReflections = possibleReflections(loc);
+        MapLocation nearestReflection = loc;
+        for (int i = 0; i < 3; i++) {
+            if (allReflections[i] != null) {
+                if (
+                    Rat.distTo(loc) < Rat.distTo(nearestReflection)
+                ) {
+                    nearestReflection = allReflections[i];
+                }
+            }
+        } 
         return nearestReflection;
     }
 

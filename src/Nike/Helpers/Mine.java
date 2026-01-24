@@ -17,7 +17,17 @@ public class Mine {
 
     public static MapLocation[] near;
     public static int nearCount = 0;
+
+    public static MapLocation[] allyNear;
+    public static int allyNearCount = 0;
+    public static MapLocation[] enemyNear;
+    public static int enemyNearCount = 0;
     
+    public static MapLocation[] allyFar;
+    public static int allyFarCount = 0;
+    public static MapLocation[] enemyFar;
+    public static int enemyFarCount = 0;
+
     public static MapLocation[] far;
     public static int farCount = 0;
 
@@ -58,7 +68,7 @@ public class Mine {
                 if (!kingOnMine(loc, true)) nearUncontrolled[nearIdx++] = loc;
                 for (MapLocation ref: MapData.possibleReflections(loc)) {
                     if (ref != null && !kingOnMine(ref, true))
-                    nearUncontrolled[nearIdx++] = ref;
+                        nearUncontrolled[nearIdx++] = ref;
                 }
             } 
         }
@@ -71,31 +81,91 @@ public class Mine {
                 if (!kingOnMine(loc, true)) farUncontrolled[farIdx++] = loc;
                 for (MapLocation ref: MapData.possibleReflections(loc)) {
                     if (ref != null && !kingOnMine(ref, true))
-                    farUncontrolled[farIdx++] = ref;
+                        farUncontrolled[farIdx++] = ref;
                 }
             } 
         }
 
-        if (health <= Constants.RETREAT_HEALTH) {
-            if (farIdx > 0) {
-                return farUncontrolled[RNG.rng.nextInt(farIdx)];
+        if (MapData.reflectionCount() > 1) {
+            if (health <= Constants.RETREAT_HEALTH) {
+                if (farIdx > 0) {
+                    return farUncontrolled[RNG.rng.nextInt(farIdx)];
+                }
             }
+    
+            int nearWeight = 25;
+            int farWeight = 15;
+            int nearTotal = nearWeight * nearIdx;
+            int farTotal = farWeight * farIdx;
+            int total = nearTotal + farTotal;
+            if (RNG.rng.nextInt(total) < nearTotal || health < Constants.RETREAT_HEALTH) {
+                int idx = RNG.rng.nextInt(nearIdx);
+                return nearUncontrolled[idx];
+            } 
+            if (farIdx != 0) {
+                int idx = RNG.rng.nextInt(farIdx);
+                return farUncontrolled[idx];
+            }
+
+            return null;
+        } else {
+
+            MapLocation allyRatKing = VisionManager.allyRatKingLocation;
+            MapLocation enemyRatKing = MapData.existingReflection(allyRatKing);
+
+            allyNear = new MapLocation[nearIdx];
+            allyFar = new MapLocation[farIdx];
+            allyNearCount = 0;
+            allyFarCount = 0;
+
+            enemyNear = new MapLocation[nearIdx];
+            enemyFar = new MapLocation[farIdx];
+            enemyNearCount = 0;
+            enemyFarCount = 0;           
+
+            for (int i = 0; i < nearIdx; i++) {
+                MapLocation loc = nearUncontrolled[i];
+                if (allyRatKing.distanceSquaredTo(loc) < enemyRatKing.distanceSquaredTo(loc)) {
+                    allyNear[allyNearCount++] = loc;
+                } else {
+                    enemyNear[enemyNearCount++] = loc;
+                }
+            }
+
+            for (int i = 0; i < farIdx; i++) {
+                MapLocation loc = farUncontrolled[i];
+                if (allyRatKing.distanceSquaredTo(loc) < enemyRatKing.distanceSquaredTo(loc)) {
+                    allyFar[allyFarCount++] = loc;
+                } else {
+                    enemyFar[enemyFarCount++] = loc;
+                }
+            }
+
+            int allyFarWeight = 10;
+            int allyNearWeight = 30;
+            int enemyNearWeight = 15;
+            int enemyFarWeight = 5;
+            
+            int allyFarTotal = allyFarWeight * allyFarCount;
+            int allyNearTotal = allyNearWeight * allyNearCount;
+            int enemyNearTotal = enemyNearWeight * enemyNearCount;
+            int enemyFarTotal = enemyFarWeight * enemyFarCount;
+
+            int chance = RNG.rng.nextInt(allyFarTotal + allyNearTotal + enemyNearTotal + enemyFarTotal);
+
+            if (chance < allyFarTotal) {
+                return allyFar[RNG.rng.nextInt(allyFarCount)];
+            } else if (chance < allyFarTotal + allyNearTotal) {
+                return allyNear[RNG.rng.nextInt(allyNearCount)];
+            } else if (chance < allyFarTotal + allyNearTotal + enemyNearTotal) {
+                return enemyNear[RNG.rng.nextInt(enemyNearCount)];
+            } else if (chance < allyFarTotal + allyNearTotal + enemyNearTotal + enemyFarTotal) {
+                return enemyFar[RNG.rng.nextInt(enemyFarCount)];
+            }
+
+            return null;
         }
 
-        int nearWeight = 25;
-        int nearTotal = nearWeight * nearIdx;
-        int farWeight = 15;
-        int farTotal = farWeight * farIdx;
-        int total = nearTotal + farTotal;
-        if (RNG.rng.nextInt(total) < nearTotal || health < Constants.RETREAT_HEALTH) {
-            int idx = RNG.rng.nextInt(nearIdx);
-            return nearUncontrolled[idx];
-        } 
-        if (farIdx != 0) {
-            int idx = RNG.rng.nextInt(farIdx);
-            return farUncontrolled[idx];
-        }
-        return null;
     }
 
     public static boolean knownCheeseMine(MapLocation mineLoc) throws GameActionException {
@@ -176,10 +246,5 @@ public class Mine {
                 far[farCount++] = loc;
             }
         }
-        // System.out.println("FOUND " + symmetryFlag + " " + nearCount + " " + farCount);
-        // for (MapLocation loc: near)
-        //     if (loc != null) System.out.println(loc);
-        // for (MapLocation loc: far) 
-        //     if (loc != null) System.out.println(loc);
     }
 }

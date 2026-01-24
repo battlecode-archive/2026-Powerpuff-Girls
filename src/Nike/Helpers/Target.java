@@ -27,7 +27,7 @@ public class Target {
     }
 
     public static MapLocation getTargetLocation() throws GameActionException {
-        while (
+        if (
             expiredTargetLocation() || 
             targetLocation.equals(Rat.rc.getLocation()) ||
             (

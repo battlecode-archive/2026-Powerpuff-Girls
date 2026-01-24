@@ -13,7 +13,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
 public class Escape {
-    public static void fleeCat() throws GameActionException {
+    public static void fleeCat() throws GameActionException {        
         if (!Rat.rc.isMovementReady()) return;
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)

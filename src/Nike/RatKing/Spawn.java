@@ -65,7 +65,7 @@ public class Spawn {
         }
         
         if (allCheese < Constants.MIN_CHEESE_THRESHOLD) {
-            if (cheesePerRound < Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * Global.getLivingKings()) {
+            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.MIN_BABY_RAT_LIMIT;
             }
         }

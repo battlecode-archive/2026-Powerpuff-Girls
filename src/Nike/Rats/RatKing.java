@@ -66,7 +66,7 @@ public class RatKing extends Rat {
 
         if (VisionManager.cats.length > 0 || turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT) {
             Escape.fleeCat();
-            if (VisionManager.closestCat != null && Global.getFirstRatKingIdx() == RatKing.ratKingIdx)
+            if (VisionManager.closestCat != null && Global.getLivingKings() == 1)
                 Escape.blockEnemyWithDirt(VisionManager.closestCat.getLocation());
         }
 
@@ -80,6 +80,7 @@ public class RatKing extends Rat {
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
+
         Escape.removeSurroundingDirt();
 
         // Debug.printMapLocArray(Global.readKingLocations());
