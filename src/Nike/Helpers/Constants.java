@@ -84,7 +84,7 @@ public class Constants {
     // RAT KING
     public static final int ROUNDS_AFTER_CAT = 8;
     public static final int ROUNDS_AFTER_ENEMY = 0;
-    public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 64;
+    public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 49;
     public static final int ROUND_SPAWN_KING = 300;
     public static final int WEALTH = 500;
     public static final int MISSED_HEARTBEATS = 2;

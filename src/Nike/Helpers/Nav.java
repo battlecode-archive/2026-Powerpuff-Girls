@@ -200,7 +200,7 @@ public class Nav {
         MapInfo mapInfo = MapData.mapInfos[loc.x][loc.y];
         if (mapInfo != null) {
             if (mapInfo.isWall()) return false;
-            if (mapInfo.isDirt() && Rat.rc.getAllCheese() < Constants.WEALTHY_CHEESE_THRESHOLD) return false;
+            // if (mapInfo.isDirt() && Rat.rc.getAllCheese() < Constants.WEALTHY_CHEESE_THRESHOLD) return false;
         }
         if (VisionManager.lastSeenClosestCat != null && Rat.distTo(VisionManager.lastSeenClosestCat.getLocation()) <= Constants.NAV_AVOID_CAT_DISTANCE)
             return false;

@@ -65,7 +65,6 @@ public class BabyRat extends Rat {
         // }
 
         if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore()) {
-            System.out.println("FIGHT FIGHT DIGHT ");
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
         }
