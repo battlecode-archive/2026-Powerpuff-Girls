@@ -163,9 +163,9 @@ public class MicroBabyManager {
             if (closestEnemy == null)
                 return;
             if (actionReady)
-                moveScore -= loc.distanceSquaredTo(closestEnemy.getLocation());
+                moveScore -= Math.max(9 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
             else
-                moveScore += loc.distanceSquaredTo(closestEnemy.getLocation());
+                moveScore += Math.max(9 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
         }
         void updateCarry() throws GameActionException {
             if (Rat.rc.getCarrying() != null)
@@ -175,7 +175,7 @@ public class MicroBabyManager {
             if (closestEnemy == null)
                 return;
             if (isCarrying && !canThrow)
-                moveScore -= Math.max(50 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
+                moveScore -= Math.max(9 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
         }
         void updateEnemies() throws GameActionException {
             enemies = VisionManager.enemies;
@@ -183,9 +183,9 @@ public class MicroBabyManager {
             closestEnemy = Vision.getClosestRobot(loc, enemies);
 
             for (RobotInfo info : enemies) {
-                moveScore -= Math.max(50 - loc.distanceSquaredTo(info.getLocation()), 0);
+                moveScore -= Math.max(9 - loc.distanceSquaredTo(info.getLocation()), 0);
             }
-            moveScore -= adjEnemies.length;
+            moveScore -= Math.max(adjEnemies.length - 1, 0) * 80;
 
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
@@ -212,23 +212,23 @@ public class MicroBabyManager {
                 return 0;
             if (atkId == 4) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 100;      // Bite
+                return 20;      // Bite
             }            
             if (atkId == 3) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 150;      // Trap
+                return 25;      // Trap
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
-                return 300;      // Carry
+                return 30;      // Carry
             }
             if (atkId == 1) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 300;      // Kill with Bite
+                return 50;      // Kill with Bite
             }
             if (atkId == 0) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);
-                return 400;     // Throw
+                return 100;     // Throw
             }
 
 

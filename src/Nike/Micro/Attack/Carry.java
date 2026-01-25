@@ -354,7 +354,7 @@ public class Carry {
                 }
             }
             enemiesProcessed++;
-            if (enemiesProcessed >= 5) break;
+            if (enemiesProcessed >= 4) break;
         }
         
         return found;

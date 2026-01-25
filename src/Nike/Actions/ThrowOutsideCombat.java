@@ -1,6 +1,8 @@
 package Nike.Actions;
 
+import Nike.Helpers.BugNav;
 import Nike.Rat;
+import Nike.Helpers.Nav;
 import Nike.Helpers.Vision;
 import Nike.Managers.VisionManager;
 import battlecode.common.Direction;
@@ -15,12 +17,18 @@ public class ThrowOutsideCombat {
     public static void toss() throws GameActionException {
         if (Rat.rc.getCarrying() == null)
             turnsCarried = 0;
-        if (turnsCarried > 3) {
-            throwPriorityList();
-        }
         else {
-            turnsCarried ++;
+            if (!Rat.rc.isActionReady()) {
+                BugNav.moveTo(VisionManager.allyRatKingLocation);
+            }
+            if (turnsCarried > 3) {
+                throwPriorityList();
+            }
+            else {
+                turnsCarried ++;
+            }
         }
+        
     }
     public static void throwPriorityList() throws GameActionException{
         if (throwAtCat()) {

@@ -64,7 +64,7 @@ public class BabyRat extends Rat {
         //     AttackKing.run(VisionManager.closestEnemy);
         //     return;
         // }
-
+        VisionManager.messages = rc.readSqueaks(rc.getRoundNum() - 1);
         if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore()) {
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
@@ -79,8 +79,10 @@ public class BabyRat extends Rat {
         if (MergeKing.buildKing()) return;
         Squeak.squeakBeingCarried(beingCarried);
         //perhaps change the conditions for Cat.run -- 
-        if (Cat.run())
-            return;
+        if (VisionManager.enemies.length == 0) {
+            if (Cat.run())
+                return;
+        }
         
         Cheese.afterPick();
         Deliver.transmit(VisionManager.allyRatKingLocation);

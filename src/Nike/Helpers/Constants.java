@@ -33,8 +33,8 @@ public class Constants {
     public static final int HEALTH_PLAY_AGGRESSIVE = 40;
     public static final int NAV_AVOID_CAT_DISTANCE = 17;
     public static final int BYTECODE_REQ_SYMMETRY = 4000;
-    public static final int EMERGENCY_RADIUS_SQUARED = 13;
-    public static final int EMERGENCY_RADIUS_SQUARED_WITH_PADDING = 20;
+    public static final int EMERGENCY_RADIUS_SQUARED = 12;
+    public static final int EMERGENCY_RADIUS_SQUARED_WITH_PADDING = 15;
 
     // Backing out depending how much cheese
     public static final int CHEESE_RETREAT_LIMIT = 40;
@@ -59,7 +59,7 @@ public class Constants {
     public static final int MIN_CHEESE_THRESHOLD_CAT = 800;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
-    public static final int MIN_CHEESE_GATHER_SCORE = 75;
+    public static final int MIN_CHEESE_GATHER_SCORE = 85;
     public static final int MAX_CHEESE_GATHER_SCORE = 95;
     public static final float NEUTRAL_CHEESE_GAIN_THERSHOLD = 2.5f;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
