@@ -11,8 +11,7 @@ import Nike.RatKing.KingManager;
 
 
 public class MergeKing {
-    private MapLocation buildKingLoc = null;
-    private MapLocation buildKingLoc = null;
+
     public static boolean buildKing() throws GameActionException {
         if (Deliver.hasInfoToRelay()) return false;
         // do not attempt to use this rat for making kings if it is currently close to a cat
@@ -49,21 +48,23 @@ public class MergeKing {
         return false;
     }
 
-    public static void buildKingOnClump() throws GameActionException {
+    public static boolean buildKingOnClump() throws GameActionException {
         if (Global.readBuildKingFlag() != 1023)
-            return;
+            return false;
         if (VisionManager.allies.length < 6)
-            return;
+            return false;
         if (Global.getLivingKings() > 1)
-            return;
+            return false;
         if (Rat.rc.getGlobalCheese() > Constants.MIN_CHEESE_THRESHOLD)
-            return;
+            return false;
         for (RobotInfo ally : VisionManager.allies) {
             if (ally.getRawCheeseAmount() < 150)
-                return;
+                return false;
         }
         if (Rat.rc.canBecomeRatKing()) {
             Rat.rc.becomeRatKing();
+            return true;
         }
+        return false;
     }
 }
