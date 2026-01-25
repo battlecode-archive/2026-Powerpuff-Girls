@@ -77,6 +77,7 @@ public class RatKing extends Rat {
             Spawn.defaultSpawn();
         }
 
+        Escape.unClog();
         CheeseMove.run();
         CheeseMove.stutterMove();
 

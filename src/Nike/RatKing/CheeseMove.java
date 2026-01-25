@@ -163,12 +163,13 @@ public class CheeseMove {
     }
 
     public static boolean validateNextSquare(MapLocation targetLocation) throws GameActionException {
-        RobotController rc = Rat.rc;
-        MapLocation currentLoc = rc.getLocation();
-        Direction dirToTarget = currentLoc.directionTo(targetLocation);
-        if (dirToTarget == Direction.CENTER) return true;
-        MapLocation nextLoc = currentLoc.add(dirToTarget);
-        return (!isNextToWall(nextLoc));
+        return true;
+        // RobotController rc = Rat.rc;
+        // MapLocation currentLoc = rc.getLocation();
+        // Direction dirToTarget = currentLoc.directionTo(targetLocation);
+        // if (dirToTarget == Direction.CENTER) return true;
+        // MapLocation nextLoc = currentLoc.add(dirToTarget);
+        // return (!isNextToWall(nextLoc));
     }
 
     public static boolean isNextToWall(MapLocation location) throws GameActionException {
