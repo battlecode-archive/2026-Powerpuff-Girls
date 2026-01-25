@@ -209,7 +209,7 @@ public class Mine {
     public static boolean kingOnMine(MapLocation mineLoc, boolean includeSelf) throws GameActionException {
         if (includeSelf) {
             for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
-                if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
+                if (kingLoc.distanceSquaredTo(mineLoc) <= 15) {
                     return true;
                 }
             }
@@ -218,7 +218,7 @@ public class Mine {
 
         for (MapLocation kingLoc: VisionManager.allAllyRatKingLocations) {
             if (kingLoc.distanceSquaredTo(Rat.rc.getLocation()) <= 2 && Rat.rc.getType() == UnitType.RAT_KING) continue;
-            if (kingLoc.distanceSquaredTo(mineLoc) <= 10) {
+            if (kingLoc.distanceSquaredTo(mineLoc) <= 15) {
                 return true;
             }
         }

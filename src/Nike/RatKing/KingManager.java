@@ -139,6 +139,9 @@ public class KingManager {
         // MAKES SURE ONLY ONE KING CALLS A SPAWN KING FUNCTION
         if (Global.getFirstRatKingIdx() != RatKing.ratKingIdx)
             return;
+
+        if (Global.getLivingKings() >= 5)
+            return;
         // check if building a king fails, set cooldown to 50
         ratKingFailSpawn();
         // do not try to build a king if there is a cooldown

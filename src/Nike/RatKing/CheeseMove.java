@@ -111,9 +111,11 @@ public class CheeseMove {
 
     public static void stutterMove() throws GameActionException {
         if (Rat.rc.isMovementReady()) {
-            for (RobotInfo ally: VisionManager.allies) {
+            RobotInfo[] nearAllies = Rat.rc.senseNearbyRobots(9, Rat.rc.getTeam());
+            for (RobotInfo ally: nearAllies) {
                 if (ally.getRawCheeseAmount() > 0) {
                     Nav.fuzzyMove(Rat.dirTo(ally.getLocation()));
+                    return;
                 }
             }
             if (Rat.rc.isMovementReady()) {
