@@ -77,20 +77,6 @@ public class Cat {
             catTrapCooldown --;
             return false;
         }
-        // if (Vision.catIsFacingLocation(Rat.rc.getLocation(), cat) && Rat.rc.getLocation().distanceSquaredTo(cat.getLocation()) > 9 &&
-        //         (Rat.rc.getLocation().distanceSquaredTo(VisionManager.allyRatKingLocation) > 144 || 
-        //             (dir.opposite() != dirToKing && dir.opposite().rotateLeft() != dirToKing  && dir.opposite().rotateRight() != dirToKing))) {
-        //     Rat.rc.squeak(0);
-        //     if (Rat.rc.canTurn())
-        //         Rat.rc.turn(Rat.rc.getLocation().directionTo(cat.getLocation()));
-        //     if (Rat.rc.canPlaceCatTrap(Rat.rc.getLocation().add(dir)) && catTrapCooldown == 0) {
-        //         Rat.rc.placeCatTrap(Rat.rc.getLocation().add(dir));
-        //         catTrapCooldown = Constants.CAT_TRAP_COOLDOWN;
-        //     }
-        //     if (Rat.rc.canMove(dir.opposite()))
-        //         Rat.rc.move(dir.opposite());
-        // }
-        // if cat rotates, we want to follow its rotation,
         if (oldCatDir == null) {
             oldCatDir = cat.getDirection();
         }
@@ -135,8 +121,8 @@ public class Cat {
         // follow the cat logic here
         else {
             Nav.moveTo((closestCatTile(cat.getLocation())));
-            //System.out.println("following cat");
-            if (Rat.rc.senseRobotAtLocation(Rat.rc.getLocation().add(Rat.rc.getDirection())) == cat) {
+            MapLocation front = Rat.rc.getLocation().add(Rat.rc.getDirection());
+            if (Rat.rc.onTheMap(front) && Rat.rc.senseRobotAtLocation(front) == cat) {
             // if right in front of us, we want to attack
             if (Rat.rc.canAttack(Rat.rc.getLocation().add(Rat.rc.getDirection()))  && Rat.rc.isActionReady())
                 Rat.rc.attack(Rat.rc.getLocation().add(Rat.rc.getDirection()));            
@@ -195,6 +181,6 @@ public class Cat {
         }
 
         return best;
-        }
+    }
     
 }
