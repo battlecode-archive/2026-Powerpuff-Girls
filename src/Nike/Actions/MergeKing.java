@@ -12,6 +12,7 @@ import Nike.RatKing.KingManager;
 
 public class MergeKing {
     private MapLocation buildKingLoc = null;
+    private MapLocation buildKingLoc = null;
     public static boolean buildKing() throws GameActionException {
         if (Deliver.hasInfoToRelay()) return false;
         // do not attempt to use this rat for making kings if it is currently close to a cat
