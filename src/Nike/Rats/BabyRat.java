@@ -77,6 +77,8 @@ public class BabyRat extends Rat {
 
         ThrowOutsideCombat.toss();
         if (MergeKing.buildKing()) return;
+        if (MergeKing.buildKingOnClump()) return;
+        
         Squeak.squeakBeingCarried(beingCarried);
         //perhaps change the conditions for Cat.run -- 
         if (VisionManager.enemies.length == 0) {
