@@ -121,7 +121,7 @@ public class BugNav {
             boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !(rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > 0));
 
             // blocked -> remember as part of wall
-            if (blocked && RNG.rng.nextInt(50) < 100) {
+            if (blocked) {
                 if (bugStackIndex >= MAX_STACK_SIZE - 1) {
                     resetBug();
                     RIGHT = !RIGHT;

@@ -78,6 +78,7 @@ public class RatKing extends Rat {
         }
 
         CheeseMove.run();
+        CheeseMove.stutterMove();
 
         if (VisionManager.closestCheese != null && rc.canPickUpCheese(VisionManager.closestCheese.getMapLocation()))
             rc.pickUpCheese(VisionManager.closestCheese.getMapLocation());

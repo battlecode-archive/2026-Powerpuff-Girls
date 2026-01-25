@@ -5,6 +5,7 @@ import battlecode.common.GameActionException;
 import battlecode.common.MapInfo;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import battlecode.common.RobotInfo;
 import Nike.Managers.Global;
 import Nike.Debug.*;
 import Nike.Rat;
@@ -107,6 +108,21 @@ public class CheeseMove {
             }
         }
     }   
+
+    public static void stutterMove() throws GameActionException {
+        if (Rat.rc.isMovementReady()) {
+            for (RobotInfo ally: VisionManager.allies) {
+                if (ally.getRawCheeseAmount() > 0) {
+                    Nav.fuzzyMove(Rat.dirTo(ally.getLocation()));
+                }
+            }
+            if (Rat.rc.isMovementReady()) {
+                if (VisionManager.closestCheese != null) {
+                    Nav.fuzzyMove(Rat.dirTo(VisionManager.closestCheese.getMapLocation()));
+                }
+            }
+        }
+    }
 
     public static MapLocation centerOfUncontrolledMines() throws GameActionException {
         Mine.sortLocations();

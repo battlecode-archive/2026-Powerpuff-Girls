@@ -27,6 +27,11 @@ public class Nav {
     public static void moveTo(MapLocation target) throws GameActionException {
         if (!Rat.rc.isMovementReady()) return;
 
+        if (currentTarget == null || currentTarget.distanceSquaredTo(target) > 10) {
+            reset();
+            currentTarget = target;
+        }
+
         //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
         if (bugnavRounds > 0) {
             bugnavRounds--;
@@ -44,9 +49,7 @@ public class Nav {
 
         Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
 
-        if (currentTarget == null || !currentTarget.equals(target)) {
-            reset();
-        }
+
 
         currentTarget = target;
 
@@ -89,7 +92,6 @@ public class Nav {
             //System.out.println("bf n/a");
         }
 
-        reset();
         BugNav.moveTo(target);
     }
 

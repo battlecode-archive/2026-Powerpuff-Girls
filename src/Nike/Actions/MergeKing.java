@@ -51,16 +51,18 @@ public class MergeKing {
     public static boolean buildKingOnClump() throws GameActionException {
         if (Global.readBuildKingFlag() != 1023)
             return false;
-        if (VisionManager.allies.length < 6)
+        // if (VisionManager.allies.length < 2)
+        //     return false;
+        // if (Global.getLivingKings() > 1)
+        //     return false;
+        if (Rat.rc.getRawCheese() < Constants.CHEESE_ABSOLUTE_LIMIT) 
             return false;
-        if (Global.getLivingKings() > 1)
+        if (Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD)
             return false;
-        if (Rat.rc.getGlobalCheese() > Constants.MIN_CHEESE_THRESHOLD)
-            return false;
-        for (RobotInfo ally : VisionManager.allies) {
-            if (ally.getRawCheeseAmount() < 150)
-                return false;
-        }
+        // for (RobotInfo ally : VisionManager.allies) {
+        //     if (ally.getRawCheeseAmount() < 150)
+        //         return false;
+        // }
         if (Rat.rc.canBecomeRatKing()) {
             Rat.rc.becomeRatKing();
             return true;
