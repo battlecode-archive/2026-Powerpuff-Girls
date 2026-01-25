@@ -76,7 +76,7 @@ public class Constants {
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
     public static final int ROUNDS_STUCK_ON_CHEESE = 5;
-    public static final int EXPLORE_SYMMETRY_SCORE = 30;
+    public static final int EXPLORE_SYMMETRY_SCORE = 0;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;
@@ -86,7 +86,7 @@ public class Constants {
     // RAT KING
     public static final int ROUNDS_AFTER_CAT = 8;
     public static final int ROUNDS_AFTER_ENEMY = 0;
-    public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 49;
+    public static final int SAFE_DISTANCE_SQUARED_FROM_CENTER = 36;
     public static final int ROUND_SPAWN_KING = 300;
     public static final int WEALTH = 500;
     public static final int MISSED_HEARTBEATS = 2;
@@ -95,7 +95,7 @@ public class Constants {
 
     // CAT
     public static final int CAT_TRAP_COOLDOWN = 7;
-    public static final int ALLY_ASSIST_RANGE = 20;
+    public static final int ALLY_ASSIST_RANGE = 24;
     public static final int ALLY_RADIUS = 10;
     public static final int ATTACK_CAT_ROUND = 400;
     public static final int ATTACK_CAT_ROUND_AGGRESSIVE = 1500;

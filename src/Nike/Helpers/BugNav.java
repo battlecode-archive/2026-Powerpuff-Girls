@@ -5,6 +5,7 @@ import battlecode.common.*;
 import Nike.Rat;
 import Nike.Managers.MapData;
 import Nike.Managers.VisionManager;
+import Nike.Utils.RNG;
 
 public class BugNav {
 
@@ -120,7 +121,7 @@ public class BugNav {
             boolean blocked = !rc.canMove(dir) && (info == null || !info.isDirt() || !(rc.canRemoveDirt(next) && Rat.rc.getAllCheese() > 0));
 
             // blocked -> remember as part of wall
-            if (blocked) {
+            if (blocked && RNG.rng.nextInt(50) < 100) {
                 if (bugStackIndex >= MAX_STACK_SIZE - 1) {
                     resetBug();
                     RIGHT = !RIGHT;
@@ -175,8 +176,8 @@ public class BugNav {
 
         Direction[] options = {
             dir,
-            dir.rotateLeft(),
-            dir.rotateRight()
+            (rlook) ? dir.rotateRight() : dir.rotateLeft(),
+            (rlook) ? dir.rotateLeft() : dir.rotateRight()
         };
 
         int bestScore = -9999;
@@ -298,8 +299,14 @@ public class BugNav {
             else return -9999;
         }
 
-        if (VisionManager.lastSeenClosestCat != null)
-            score += Rat.distTo(VisionManager.lastSeenClosestCat.getLocation());
+        if (rc.canSenseRobotAtLocation(loc)) {
+            if (rc.senseRobotAtLocation(loc) != null) {
+                return -9999;
+            }
+        }
+
+        // if (VisionManager.lastSeenClosestCat != null)
+        //     score += Rat.distTo(VisionManager.lastSeenClosestCat.getLocation());
 
         return score;
     }

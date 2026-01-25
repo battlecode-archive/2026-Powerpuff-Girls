@@ -123,6 +123,13 @@ public class CheeseMove {
         x += (Rat.W / 2) * Mine.nearCount;
         y += (Rat.H / 2) * Mine.nearCount;
         cnt += Mine.nearCount;
+
+        if (Mine.nearCount >= 2) {
+            x += Rat.W / 2;
+            y += Rat.H / 2;
+            cnt++;
+        }
+        
         if (cnt == 0) return null;
         return new MapLocation(x / cnt, y / cnt);
     }

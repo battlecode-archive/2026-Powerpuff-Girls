@@ -35,8 +35,8 @@ public class Cat {
                 if (weWillKillThisCat(VisionManager.closestCat))
                     return true;
             }
+
             if (rc.isActionReady()) {
-    
                 int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
                 if (rc.canAttack(catLoc, excess))
                     rc.attack(catLoc, excess);
@@ -47,17 +47,15 @@ public class Cat {
                 if (rc.canAttack(catLoc.add(Direction.NORTHEAST), excess))
                     rc.attack(catLoc.add(Direction.NORTHEAST), excess);
             }
-             else {
-                if (
-                    dirToCat == catDir.opposite() ||
-                    dirToCat.rotateLeft() == catDir.opposite() ||
-                    dirToCat.rotateRight() == catDir.opposite() ||
-                    dirToCat.rotateLeft() == catDir.opposite() ||
-                    dirToCat.rotateRight() == catDir.opposite()
-                )
-                Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-                if (rc.canTurn() && dirToCat != Direction.CENTER && VisionManager.enemies.length == 0) rc.turn(dirToCat.opposite());
-            }
+            if (
+                dirToCat == catDir.opposite() ||
+                dirToCat.rotateLeft() == catDir.opposite() ||
+                dirToCat.rotateRight() == catDir.opposite() ||
+                dirToCat.rotateLeft() == catDir.opposite() ||
+                dirToCat.rotateRight() == catDir.opposite()
+            )
+            Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
+            if (rc.canTurn() && dirToCat != Direction.CENTER && VisionManager.enemies.length == 0) rc.turn(dirToCat.opposite());
             return false;
             
         }

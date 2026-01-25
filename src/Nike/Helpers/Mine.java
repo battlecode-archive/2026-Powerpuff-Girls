@@ -152,19 +152,19 @@ public class Mine {
             int cheeseCount = Rat.rc.getAllCheese();
             if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD) {
                 allyFarWeight = 10;
-                allyNearWeight = 20;
-                enemyNearWeight = 8;
-                enemyFarWeight = 2;
-            } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD) {
-                allyFarWeight = 10;
                 allyNearWeight = 30;
                 enemyNearWeight = 15;
+                enemyFarWeight = 2;
+            } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
+                allyFarWeight = 10;
+                allyNearWeight = 40;
+                enemyNearWeight = 20;
                 enemyFarWeight = 3;
             } else {
                 allyFarWeight = 10;
                 allyNearWeight = 20;
                 enemyNearWeight = 30;
-                enemyFarWeight = 10;
+                enemyFarWeight = 6;
             }
             
             int allyFarTotal = allyFarWeight * allyFarCount;

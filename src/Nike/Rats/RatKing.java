@@ -49,7 +49,8 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
-        // debug.printMapLocArray(Global.readCheeseMineLocations());
+        Rat.rc.setIndicatorString(MapData.symmetry + "");
+        debug.printMapLocArray(Global.readCheeseMineLocations());
         // pulse the heart and kill dead rat kings from global array
         KingManager.manageHearts(ratKingIdx);
 

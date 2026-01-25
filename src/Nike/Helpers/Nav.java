@@ -7,13 +7,13 @@ import Nike.Managers.*;
 
 // UPDATE VISION MANAGER AND MAPDATA
 public class Nav {
-    public static final int ROUNDS_STUCK_IN_FORD = 5;
+    public static final int ROUNDS_STUCK_IN_FORD = 4;
     public static final int FORD_BYTECODE_REQ = 12000;
-    public static final int FORD_BYTECODE_AFTER = 4500;
+    public static final int FORD_BYTECODE_AFTER = 4000;
     public static final int ROUNDS_STUCK_SAME_POS = 3;
 
     public static final int STARTING_BUGNAV_ROUNDS = 0;
-    public static final int BUGNAV_ROUNDS = 20;
+    public static final int BUGNAV_ROUNDS = 12;
 
     private static MapLocation currentTarget = null;
     private static int minDistanceToTarget;
@@ -22,7 +22,11 @@ public class Nav {
     private static boolean turnRight = true;
     private static int bugnavRounds = STARTING_BUGNAV_ROUNDS;    
 
+
+
     public static void moveTo(MapLocation target) throws GameActionException {
+        if (!Rat.rc.isMovementReady()) return;
+
         //System.out.println("BYTES LEFT " + Clock.getBytecodesLeft());
         if (bugnavRounds > 0) {
             bugnavRounds--;
@@ -32,7 +36,6 @@ public class Nav {
 
         RobotController rc = Rat.rc;
         MapLocation myLocation = rc.getLocation();
-        Direction currDir = rc.getDirection();
         if (myLocation.equals(target)) {
             return;
         }
@@ -47,10 +50,6 @@ public class Nav {
 
         currentTarget = target;
 
-        if (!rc.isMovementReady()) {
-            return;
-        }
-
         int distanceToTarget = myLocation.distanceSquaredTo(target);
         if (distanceToTarget < minDistanceToTarget) {
             minDistanceToTarget = distanceToTarget;
@@ -59,7 +58,7 @@ public class Nav {
             roundsSinceMovingCloserToTarget++;
         }
 
-        if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
+        if (roundsSinceMovingCloserToTarget < ROUNDS_STUCK_IN_FORD * (1 + Rat.rc.getRawCheese() * GameConstants.CHEESE_COOLDOWN_PENALTY) && Clock.getBytecodesLeft() > FORD_BYTECODE_REQ) {
             Direction bellmanFordDirection; //= BellmanFordNavigator.getBestDirection(target);;
             if (rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT)
                 bellmanFordDirection = BellmanFordNavigator.getBestDirection(target);
@@ -96,7 +95,7 @@ public class Nav {
 
     public static void reset() {
         currentTarget = null;
-        bugnavRounds = BUGNAV_ROUNDS;
+        bugnavRounds = (int) (BUGNAV_ROUNDS * (1 + Rat.rc.getRawCheese() * GameConstants.CHEESE_COOLDOWN_PENALTY));
         BugNav.reset();
         minDistanceToTarget = Integer.MAX_VALUE;
         roundsSinceMovingCloserToTarget = 0;

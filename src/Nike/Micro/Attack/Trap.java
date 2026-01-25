@@ -432,7 +432,7 @@ public class Trap {
             }
 
             enemiesProcessed++;
-            if (enemiesProcessed >= 7) break;
+            if (enemiesProcessed >= 5) break;
         }
         
         return found;
