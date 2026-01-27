@@ -15,14 +15,19 @@ import battlecode.common.RobotController;
 public class Escape {
     public static void fleeCat() throws GameActionException {        
         if (!Rat.rc.isMovementReady()) return;
+        Direction fleeDirection = null;
+
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
-                Nav.fuzzyMove(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
+                fleeDirection = Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite();
         }
-        else {
-            Direction dirToCat = Rat.rc.getLocation().directionTo(VisionManager.closestCat.getLocation());
-            Nav.fuzzyMove(dirToCat.opposite());
-        }
+        else
+            fleeDirection = Rat.rc.getLocation().directionTo(VisionManager.closestCat.getLocation()).opposite();
+        
+        if (fleeDirection == null || fleeDirection == Direction.CENTER) return;
+
+        removeDirtInWay(fleeDirection);
+        Nav.fuzzyMove(fleeDirection);
     }
 
     public static void fleeEnemy() throws GameActionException {
@@ -64,6 +69,54 @@ public class Escape {
                     if (rc.canRemoveDirt(mapInfo.getMapLocation()))
                         rc.removeDirt(mapInfo.getMapLocation());
                 }
+            }
+        }
+    }
+
+    public static void removeDirtInWay(Direction d) throws GameActionException {
+        RobotController rc = Rat.rc;
+        if (!rc.isActionReady()) return;
+        if (d == null || d == Direction.CENTER) return;
+
+        boolean diagonal = 
+            d == Direction.NORTHEAST ||
+            d == Direction.NORTHWEST ||
+            d == Direction.SOUTHEAST ||
+            d == Direction.SOUTHWEST;
+
+
+        MapLocation currentLoc = rc.getLocation();
+        MapLocation twoTilesAhead = currentLoc.add(d).add(d);
+        MapLocation[] dirtSpots;
+
+
+        if (!diagonal) { // break only 3 blocks
+            dirtSpots = new MapLocation[] {
+                twoTilesAhead, 
+                twoTilesAhead.add(d.rotateLeft().rotateLeft()), 
+                twoTilesAhead.add(d.rotateRight().rotateRight())
+            };
+            for (MapLocation spot : dirtSpots) {
+                if (rc.canRemoveDirt(spot)) {
+                    rc.removeDirt(spot);
+                    return;
+                }
+            }
+        }
+        else { // break 5 blocks around
+            dirtSpots = new MapLocation[] {
+                twoTilesAhead,
+                twoTilesAhead.add(d.opposite().rotateLeft()),
+                twoTilesAhead.add(d.opposite().rotateRight()),
+                twoTilesAhead.add(d.opposite().rotateLeft()).add(d.opposite().rotateLeft()),
+                twoTilesAhead.add(d.opposite().rotateRight()).add(d.opposite().rotateRight())
+            };
+        }
+
+        for (MapLocation spot : dirtSpots) {
+            if (rc.canRemoveDirt(spot)) {
+                rc.removeDirt(spot);
+                return;
             }
         }
     }
