@@ -36,9 +36,10 @@ public class Mine {
         return (
             Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) <= 2 || 
             (
-                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 9 && 
-                VisionManager.allies.length >= 5 &&
-                VisionManager.enemies.length == 0   
+                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 2 && 
+                VisionManager.allies.length >= 1 &&
+                VisionManager.enemies.length == 0 &&
+                VisionManager.messages.length == 0  
             )
         );
     }
@@ -150,25 +151,25 @@ public class Mine {
             int enemyFarWeight = 2;
 
             int cheeseCount = Rat.rc.getAllCheese();
-            if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD) {
-                allyFarWeight = 15;
+            if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
+                allyFarWeight = 7;
                 allyNearWeight = 25;
                 enemyNearWeight = 15;
-                enemyFarWeight = 5;
-            } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
-                allyFarWeight = 10;
+                enemyFarWeight = 4;
+            } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD) {
+                allyFarWeight = 4;
                 allyNearWeight = 25;
                 enemyNearWeight = 20;
                 enemyFarWeight = 6;
             } else if (cheeseCount < Constants.WEALTHY_CHEESE_THRESHOLD) {
-                allyFarWeight = 8;
+                allyFarWeight = 4;
                 allyNearWeight = 15;
                 enemyNearWeight = 30;
-                enemyFarWeight = 6;
+                enemyFarWeight = 8;
             } else {
-                allyFarWeight = 8;
-                allyNearWeight = 25;
-                enemyNearWeight = 25;
+                allyFarWeight = 4;
+                allyNearWeight = 15;
+                enemyNearWeight = 35;
                 enemyFarWeight = 10;    
             }
             
@@ -249,17 +250,17 @@ public class Mine {
             boolean isNear = false;
 
             if ((symmetryFlag & SYM_HORIZONTAL) != 0) {
-                if (Math.abs(loc.x - centerX) <= Rat.W / 6) {
+                if (Math.abs(loc.x - centerX) <= Rat.W / 4) {
                     isNear = true;
                 }
             }
             else if ((symmetryFlag & SYM_VERTICAL) != 0) {
-                if (Math.abs(loc.y - centerY) <= Rat.H / 6) {
+                if (Math.abs(loc.y - centerY) <= Rat.H / 4) {
                     isNear = true;
                 }
             }
             else if ((symmetryFlag & SYM_ROTATION) != 0) {
-                int temp = (Rat.H + Rat.W) / 6;
+                int temp = (Rat.H + Rat.W) / 4;
                 double distSq = (loc.x - centerX) * (loc.x - centerX) + 
                                 (loc.y - centerY) * (loc.y - centerY);
                 if (distSq <= (temp * temp)) {

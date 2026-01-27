@@ -96,18 +96,13 @@ public class BabyRat extends Rat {
             Cheese.afterPick();
         }
         else {
-            // if (Save.check())
-            //     Save.run();
             if (Cheese.check())
                 Cheese.run();
             else if (Deliver.check()) {
                 Deliver.run();           
             } else {
                 MapLocation targetLoc = Target.getTargetLocation();
-                // if (VisionManager.learnedEnemyKingLocation != null)
-                //     targetLoc = VisionManager.learnedEnemyKingLocation;
                 rc.setIndicatorDot(targetLoc, 0, 255, 0);
-                
                 Nav.moveTo(targetLoc);
             }
         }

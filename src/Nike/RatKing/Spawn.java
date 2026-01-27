@@ -105,24 +105,28 @@ public class Spawn {
             if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.MIN_BABY_RAT_LIMIT;
             }
+            return false;
         }
 
         if (allCheese < Constants.MAX_CHEESE_THRESHOLD) {
             if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.MAX_BABY_RAT_LIMIT;
             }
+            return false;
         }
 
         if (allCheese < Constants.WEALTHY_CHEESE_THRESHOLD) {
             if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
                 return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
             }
+            return false;
         }
 
         if (allCheese < Constants.KING_CHEESE_THRESHOLD) {
-            if (cheesePerRound < Constants.GOOD_CHEESE_GAIN_THRESHOLD * Global.getLivingKings()) {
-                return ratCount <= Constants.WEALTHY_BABY_RAT_LIMIT;
-            }   
+            if (ratCount <= Constants.KING_BABY_RAT_LIMIT) {
+                return true;
+            }
+            return false;
         }
 
         // PAST KING

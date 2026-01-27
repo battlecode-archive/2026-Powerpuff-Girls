@@ -185,7 +185,7 @@ public class MicroBabyManager {
             for (RobotInfo info : enemies) {
                 moveScore -= Math.max(9 - loc.distanceSquaredTo(info.getLocation()), 0);
             }
-            moveScore -= Math.max(adjEnemies.length - 1, 0) * 80;
+            moveScore -= Math.max(adjEnemies.length - 1, 0) * 40;
 
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
@@ -212,19 +212,19 @@ public class MicroBabyManager {
                 return 0;
             if (atkId == 4) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 20;      // Bite
+                return 30;      // Bite
             }            
             if (atkId == 3) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 25;      // Trap
+                return 70;      // Trap
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
-                return 30;      // Carry
+                return 60;      // Carry
             }
             if (atkId == 1) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 50;      // Kill with Bite
+                return 60;      // Kill with Bite
             }
             if (atkId == 0) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);

@@ -97,6 +97,11 @@ public class Cheese {
                 Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
                 VisionManager.cats.length > 0
             )
+            ||
+            (
+                Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
+                VisionManager.enemies.length > 2
+            )
         );
     }
 

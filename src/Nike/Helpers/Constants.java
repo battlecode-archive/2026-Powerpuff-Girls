@@ -49,6 +49,7 @@ public class Constants {
     public static final int MIN_BABY_RAT_LIMIT = 12;
     public static final int MAX_BABY_RAT_LIMIT = 16;
     public static final int WEALTHY_BABY_RAT_LIMIT = 20;
+    public static final int KING_BABY_RAT_LIMIT = 24;
 
     public static final int DEAD_CHEESE_THRESHOLD = 125;
     public static final int DANGER_CHEESE_THRESHOLD = 500;
@@ -76,7 +77,7 @@ public class Constants {
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
     public static final int ROUNDS_STUCK_ON_CHEESE = 5;
-    public static final int EXPLORE_SYMMETRY_SCORE = 0;
+    public static final int EXPLORE_SYMMETRY_SCORE = 20;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;
     public static final int RAT_KING_MOVE_SCORE = 100;

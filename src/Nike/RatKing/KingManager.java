@@ -105,7 +105,7 @@ public class KingManager {
 
         Global.editRatKingLoc(emptyIdx, destToSpawnKing);
         Global.setBuildKingFlag(emptyIdx);
-        trySpawnKingCooldown = 100;
+        trySpawnKingCooldown = 150;
     }
 
     public static int spawnAndTakeGlobalIndex() throws GameActionException {
@@ -153,7 +153,7 @@ public class KingManager {
         if (Global.readBuildKingFlag() != 1023)
             return;
         // // do not build a king before round 200
-        if (Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION)
+        if (Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION * 2)
             return;
         // do not try to spawn kings after round 1200 if we already have 2 or more kings
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
@@ -166,7 +166,7 @@ public class KingManager {
                 Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
                 Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING + 4 * (livingKings - 1) &&
                 Rat.rc.getGlobalCheese() > (0 == livingKings ? 
-                    Constants.WEALTHY_CHEESE_THRESHOLD :
+                    Constants.WEALTHY_CHEESE_THRESHOLD - 100 :
                     Constants.KING_CHEESE_THRESHOLD
                 ) 
             )

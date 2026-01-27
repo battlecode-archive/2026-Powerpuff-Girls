@@ -19,6 +19,10 @@ public class ThrowOutsideCombat {
             turnsCarried = 0;
         else {
             if (!Rat.rc.isActionReady()) {
+                if (Rat.rc.canTurn() && VisionManager.closestEnemy != null) {
+                    Direction toEnemy = Rat.dirTo(VisionManager.closestEnemy.getLocation());
+                    if (toEnemy != Direction.CENTER) Rat.rc.turn(toEnemy);
+                }
                 BugNav.moveTo(VisionManager.allyRatKingLocation);
             }
             if (turnsCarried > 3) {

@@ -14,7 +14,6 @@ public class Cat {
     private static int catTrapCooldown = 0;
     // private static int radius = Constants.ALLY_RADIUS;
     // private static int allies = 3;
-    private static int threshold = Constants.MAX_CHEESE_THRESHOLD;
     public static boolean run() throws GameActionException {
         RobotController rc = Rat.rc;
         
@@ -28,8 +27,8 @@ public class Cat {
             //     allies = 7;
             //     threshold = Constants.MIN_CHEESE_THRESHOLD;
             // }
-            if (Rat.rc.getGlobalCheese() > Constants.WEALTHY_CHEESE_THRESHOLD &&
-                    Rat.rc.getRawCheese() <= 10 &&
+            if (Rat.rc.getGlobalCheese() > Constants.MAX_CHEESE_THRESHOLD &&
+                    Rat.rc.getRawCheese() == 0 &&
                     Rat.rc.getRoundNum() > 200
                     ) {
                 if (weWillKillThisCat(VisionManager.closestCat))

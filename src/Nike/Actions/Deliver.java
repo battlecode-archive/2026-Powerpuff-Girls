@@ -38,8 +38,11 @@ public class Deliver {
             (
                 Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
                 (
-                    Rat.rc.getRawCheese() < Constants.MIN_CHEESE_THRESHOLD ||
-                    hasInfoToRelay()
+                    Rat.rc.getRawCheese() < Constants.DANGER_CHEESE_THRESHOLD ||
+                    (
+                        hasInfoToRelay() && Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+                    ) ||
+                    VisionManager.enemies.length > 0
                 )
             )
         );
