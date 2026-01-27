@@ -1,4 +1,4 @@
-package Finals.Actions;
+package Finals.Macro;
 
 import Finals.Helpers.Nav;
 import battlecode.common.*;
@@ -12,11 +12,14 @@ public class Cheese {
     public static MapLocation stuckCheeseLoc;
 
     public static MapInfo lastSeenClosestCheeseInfo;
+    public static MapLocation lastSeenMine;
 
     public static void run() throws GameActionException {
+        if (VisionManager.closestCheeseMine != null) lastSeenMine = VisionManager.closestCheeseMine.getMapLocation();
+
         RobotController rc = Rat.rc;
 
-        boolean picked = afterPick();
+        boolean picked = pick();
 
         if (picked) {
             if (
@@ -57,24 +60,14 @@ public class Cheese {
             roundsOnCheese = 0;
         }
 
-        if (VisionManager.closestCheeseMine != null && VisionManager.enemies.length > 1) {
-            MapLocation loc = VisionManager.closestCheeseMine.getMapLocation();
-            if (rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD)
-                if (rc.canPlaceRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH)))
-                    rc.placeRatTrap(loc.add(Direction.NORTH).add(Direction.NORTH));
-                if (rc.canPlaceRatTrap(loc.add(Direction.SOUTH).add(Direction.SOUTH)))
-                    rc.placeRatTrap(loc.add(Direction.SOUTH).add(Direction.SOUTH));
-                if (rc.canPlaceRatTrap(loc.add(Direction.EAST).add(Direction.EAST)))
-                    rc.placeRatTrap(loc.add(Direction.EAST).add(Direction.EAST));
-                if (rc.canPlaceRatTrap(loc.add(Direction.WEST).add(Direction.WEST)))
-                    rc.placeRatTrap(loc.add(Direction.WEST).add(Direction.WEST));
-        }
-
         if (lastSeenClosestCheeseInfo != null) {
             Direction dir = Rat.dirTo(lastSeenClosestCheeseInfo.getMapLocation());
             if (rc.canTurn(dir)) rc.turn(dir);
             rc.setIndicatorDot(lastSeenClosestCheeseInfo.getMapLocation(), 255, 0, 255);
-            Nav.moveTo(lastSeenClosestCheeseInfo.getMapLocation());
+            Target.setTarget(lastSeenClosestCheeseInfo.getMapLocation());
+        } else {
+            Direction dir = Rat.dirTo(lastSeenMine);
+            if (rc.canTurn(dir)) rc.turn(dir);
         }
     }
 
@@ -105,8 +98,7 @@ public class Cheese {
         );
     }
 
-    // CAN UNROLL HERE
-    public static boolean afterPick() throws GameActionException {
+    public static boolean pick() throws GameActionException {
         Direction front = Rat.rc.getDirection();
         Direction left = front.rotateLeft();
         Direction right = front.rotateRight();
@@ -148,12 +140,7 @@ public class Cheese {
                 return true;
             }
         }
-        // MapInfo[] nearby = Rat.rc.senseNearbyMapInfos(2);
-        // for (MapInfo map: nearby) {
-        //     if (map.getCheeseAmount() > 0 && Rat.rc.canPickUpCheese(map.getMapLocation())) {
-        //         Rat.rc.pickUpCheese(map.getMapLocation());
-        //     } 
-        // }
+
         return false;
     }
 }

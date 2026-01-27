@@ -12,8 +12,8 @@ import Finals.Rat;
 import Finals.DataStructures.Gain;
 
 import Finals.Helpers.Constants;
-import Finals.Helpers.Mine;
 import Finals.Helpers.Nav;
+import Finals.Macro.*;
 import Finals.Managers.MapData;
 import Finals.Managers.VisionManager;
 import Finals.Rats.RatKing;

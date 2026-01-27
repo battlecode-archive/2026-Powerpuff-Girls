@@ -3,8 +3,6 @@ package Finals.Rats;
 import Finals.Rat;
 import Finals.Actions.AttackKing;
 import Finals.Actions.Cat;
-import Finals.Actions.Cheese;
-import Finals.Actions.Deliver;
 import Finals.Actions.MergeKing;
 import Finals.Actions.Save;
 import Finals.Actions.Squeak;
@@ -13,11 +11,15 @@ import Finals.Helpers.BugNav;
 import Finals.Helpers.ClosestUnseenEnemy;
 import Finals.Helpers.Comms;
 import Finals.Helpers.Constants;
-import Finals.Helpers.Explore;
 import Finals.Helpers.Nav;
-import Finals.Helpers.Target;
 import Finals.Helpers.Vision;
 import Finals.Helpers.WallScan;
+import Finals.Macro.Cheese;
+import Finals.Macro.Deliver;
+import Finals.Macro.Explore;
+import Finals.Macro.Guard;
+import Finals.Macro.MacroManager;
+import Finals.Macro.Target;
 import Finals.Managers.VisionManager;
 import Finals.Micro.MicroBabyManager;
 import battlecode.common.*;
@@ -86,14 +88,14 @@ public class BabyRat extends Rat {
                 return;
         }
         
-        Cheese.afterPick();
+        Cheese.pick();
         Deliver.transmit(VisionManager.allyRatKingLocation);
         if (!rc.isActionReady() && !rc.isMovementReady()) return;
 
         MapLocation rkLoc = VisionManager.allyRatKingLocation;
         if (Global.readAlarm() > 0 && rc.getLocation().distanceSquaredTo(rkLoc) <= Constants.EMERGENCY_RADIUS_SQUARED) {
             Nav.moveTo(rkLoc);
-            Cheese.afterPick();
+            Cheese.pick();
         }
         else {
             if (Cheese.check())
@@ -101,13 +103,12 @@ public class BabyRat extends Rat {
             else if (Deliver.check()) {
                 Deliver.run();           
             } else {
-                MapLocation targetLoc = Target.getTargetLocation();
-                rc.setIndicatorDot(targetLoc, 0, 255, 0);
-                Nav.moveTo(targetLoc);
+                MacroManager.assignTargetIfNeeded();
             }
         }
-
-        Cheese.afterPick();
+        
+        Target.run();
+        Cheese.pick();
     }
 
     public void end() throws GameActionException {

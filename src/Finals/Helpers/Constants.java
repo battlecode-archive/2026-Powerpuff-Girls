@@ -60,7 +60,7 @@ public class Constants {
     public static final int MIN_CHEESE_THRESHOLD_CAT = 800;
 
     public static final int MAX_TRAPS_PER_RAT = 3;
-    public static final int MIN_CHEESE_GATHER_SCORE = 85;
+    public static final int MIN_CHEESE_GATHER_SCORE = 95;
     public static final int MAX_CHEESE_GATHER_SCORE = 95;
     public static final float NEUTRAL_CHEESE_GAIN_THERSHOLD = 2.5f;
     public static final int GOOD_CHEESE_GAIN_THRESHOLD = 4;
@@ -76,7 +76,7 @@ public class Constants {
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
-    public static final int ROUNDS_STUCK_ON_CHEESE = 5;
+    public static final int ROUNDS_STUCK_ON_CHEESE = 10;
     public static final int EXPLORE_SYMMETRY_SCORE = 20;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;

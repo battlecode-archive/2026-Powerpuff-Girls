@@ -6,8 +6,9 @@ import battlecode.common.*;
 import Finals.Rat;
 import Finals.Managers.VisionManager;
 import Finals.Helpers.Nav;
-import Finals.Helpers.Target;
 import Finals.Helpers.Vision;
+import Finals.Macro.MacroManager;
+import Finals.Macro.Target;
 
 public class Cat {
     private static Direction oldCatDir = null;
@@ -53,8 +54,7 @@ public class Cat {
                 dirToCat.rotateLeft() == catDir.opposite() ||
                 dirToCat.rotateRight() == catDir.opposite()
             )
-            Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-            if (rc.canTurn() && dirToCat != Direction.CENTER && VisionManager.enemies.length == 0) rc.turn(dirToCat.opposite());
+            MacroManager.setAwayCatLocation(VisionManager.closestCat.getLocation());
             return false;
             
         }

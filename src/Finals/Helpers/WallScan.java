@@ -3,7 +3,6 @@ import Finals.Rat;
 import battlecode.common.*;
 
 public class WallScan {
-    
     public static boolean adjacentWall() throws GameActionException {
         Direction d = Rat.rc.getDirection();
         MapLocation center = Rat.rc.getLocation().add(d);

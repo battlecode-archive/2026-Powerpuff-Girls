@@ -2,10 +2,10 @@ package Finals.RatKing;
 
 import Finals.Utils.Calc;
 import battlecode.common.*;
-import Finals.Helpers.Mine;
 import Finals.Rat;
 import Finals.DataStructures.Gain;
 import Finals.Helpers.Constants;
+import Finals.Macro.*;
 import Finals.Managers.Global;
 import Finals.Managers.MapData;
 import Finals.Managers.VisionManager;
@@ -30,41 +30,6 @@ public class KingManager {
     }
 
     static boolean newloc = true;
-
-    public static void emergencyAction() throws GameActionException {
-        Escape.killEnemyBabyRat();
-
-        Escape.fleeEnemy();
-        if (VisionManager.enemies.length > 0) {
-            consecutiveHighAlarmRounds++;
-            lastSeenEnemyRound = rc.getRoundNum();
-            Global.writeAlarm(VisionManager.enemies.length);
-            if (VisionManager.enemies.length >= (float)VisionManager.allies.length * 0.7f)
-                Spawn.emergencySpawn();
-        } else {
-            consecutiveHighAlarmRounds = 0;
-        }
-    }
-
-    public static int calculateGatherCheeseScore() throws GameActionException {
-        if(VisionManager.globalCheeseMines.length == 0) return 0;
-
-        if (rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD)
-            return Constants.MIN_CHEESE_GATHER_SCORE;
-
-        float averageCheeseGain = Gain.getAverage();
-        if (averageCheeseGain < Constants.BAD_CHEESE_GAIN_THRESHOLD) 
-            return Constants.MAX_CHEESE_GATHER_SCORE;
-        if (averageCheeseGain > Constants.GOOD_CHEESE_GAIN_THRESHOLD) 
-            return Constants.MIN_CHEESE_GATHER_SCORE;
-        return (int) Calc.map(
-            averageCheeseGain,
-            Constants.BAD_CHEESE_GAIN_THRESHOLD,
-            Constants.GOOD_CHEESE_GAIN_THRESHOLD,
-            Constants.MAX_CHEESE_GATHER_SCORE,
-            Constants.MIN_CHEESE_GATHER_SCORE
-        );
-    }
 
     public static void pulseHeart(int idx) throws GameActionException {
         Global.pumpHeartbeat(idx);
@@ -193,5 +158,40 @@ public class KingManager {
                 }
             }
         }
+    }
+
+    public static void emergencyAction() throws GameActionException {
+        Escape.killEnemyBabyRat();
+
+        Escape.fleeEnemy();
+        if (VisionManager.enemies.length > 0) {
+            consecutiveHighAlarmRounds++;
+            lastSeenEnemyRound = rc.getRoundNum();
+            Global.writeAlarm(VisionManager.enemies.length);
+            if (VisionManager.enemies.length >= (float)VisionManager.allies.length * 0.7f)
+                Spawn.emergencySpawn();
+        } else {
+            consecutiveHighAlarmRounds = 0;
+        }
+    }
+
+    public static int calculateGatherCheeseScore() throws GameActionException {
+        if(VisionManager.globalCheeseMines.length == 0) return 0;
+
+        if (rc.getAllCheese() > Constants.MAX_CHEESE_THRESHOLD)
+            return Constants.MIN_CHEESE_GATHER_SCORE;
+
+        float averageCheeseGain = Gain.getAverage();
+        if (averageCheeseGain < Constants.BAD_CHEESE_GAIN_THRESHOLD) 
+            return Constants.MAX_CHEESE_GATHER_SCORE;
+        if (averageCheeseGain > Constants.GOOD_CHEESE_GAIN_THRESHOLD) 
+            return Constants.MIN_CHEESE_GATHER_SCORE;
+        return (int) Calc.map(
+            averageCheeseGain,
+            Constants.BAD_CHEESE_GAIN_THRESHOLD,
+            Constants.GOOD_CHEESE_GAIN_THRESHOLD,
+            Constants.MAX_CHEESE_GATHER_SCORE,
+            Constants.MIN_CHEESE_GATHER_SCORE
+        );
     }
 }

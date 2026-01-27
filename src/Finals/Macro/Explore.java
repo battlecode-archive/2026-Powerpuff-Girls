@@ -1,6 +1,7 @@
-package Finals.Helpers;
+package Finals.Macro;
 
 import Finals.Rat;
+import Finals.Helpers.Constants;
 import Finals.Managers.Global;
 import Finals.Managers.MapData;
 import Finals.Utils.RNG;
@@ -16,12 +17,16 @@ public class Explore {
         return explore3Target;
     }
 
+    public static boolean expired() throws GameActionException {
+        return movingOutOfMap(exploreDir);
+    }
+
     public static void assignExplore(MapLocation loc, boolean towards) throws GameActionException {
         if (loc != null)
             if (towards)
-                assignExplore3Dir(Rat.dirTo(loc));
+                extendExploreDirection(Rat.dirTo(loc));
             else {
-                assignExplore3Dir(Rat.dirTo(loc).opposite());
+                extendExploreDirection(Rat.dirTo(loc).opposite());
             }
         else 
             if (
@@ -34,20 +39,16 @@ public class Explore {
             ) {
                 MapLocation ref = MapData.priorityReflection(Global.readSpawn());
                 if (ref != null) { 
-                    assignExplore3Dir(Rat.dirTo(ref));
+                    extendExploreDirection(Rat.dirTo(ref));
                 } else {               
-                    assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+                    extendExploreDirection(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
                 }
             }
             else
-                assignExplore3Dir(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
+                extendExploreDirection(Constants.adjacentDirections[RNG.rng.nextInt(8)]);
     }
 
-    public static boolean expired() throws GameActionException {
-        return movingOutOfMap(exploreDir);
-    }
-
-    public static void assignExplore3Dir(Direction dir){
+    public static void extendExploreDirection(Direction dir){
         exploreDir = dir;
         int diffX = Constants.INF, diffY = Constants.INF;
         if (dir.dx > 0) diffX = Rat.W - Rat.rc.getLocation().x - 1;
@@ -83,7 +84,7 @@ public class Explore {
             }
     
             int randomDir = RNG.rng.nextInt(cont);
-            assignExplore3Dir(possibleDirs[randomDir]);
+            extendExploreDirection(possibleDirs[randomDir]);
         }
 
     }

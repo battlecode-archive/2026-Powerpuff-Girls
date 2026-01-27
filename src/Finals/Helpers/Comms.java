@@ -4,6 +4,7 @@ import battlecode.common.*;
 import Finals.Rat;
 import Finals.Managers.Global;
 import Finals.Utils.Encoder;
+import Finals.Macro.*;
 
 public class Comms {
     public static final int CHEESE_MINE_VALUE = 1;

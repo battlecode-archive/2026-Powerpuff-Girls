@@ -1,4 +1,4 @@
-package Finals.Helpers;
+package Finals.Macro;
 
 import Finals.Utils.RNG;
 import battlecode.common.GameActionException;
@@ -6,6 +6,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.UnitType;
 import Finals.Rat;
+import Finals.Helpers.Constants;
 import Finals.Managers.*;
 
 public class Mine {

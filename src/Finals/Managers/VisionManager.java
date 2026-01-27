@@ -3,8 +3,8 @@ package Finals.Managers;
 import battlecode.common.*;
 import Finals.Rat;
 import Finals.Helpers.Constants;
-import Finals.Helpers.Mine;
 import Finals.Helpers.Vision;
+import Finals.Macro.*;
 
 public class VisionManager {
     public static MapInfo[] mapInfos;

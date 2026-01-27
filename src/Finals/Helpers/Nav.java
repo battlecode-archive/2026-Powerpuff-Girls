@@ -47,10 +47,6 @@ public class Nav {
 
         if (Rat.distTo(target) <= GameConstants.CHEESE_TRANSFER_RADIUS_SQUARED) if (Rat.rc.canTurn()) Rat.rc.turn(Rat.dirTo(target));
 
-        Rat.rc.setIndicatorLine(Rat.rc.getLocation(), target, 255, 255, 255);
-
-
-
         currentTarget = target;
 
         int distanceToTarget = myLocation.distanceSquaredTo(target);
