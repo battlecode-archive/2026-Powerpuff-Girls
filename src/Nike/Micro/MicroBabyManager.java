@@ -240,7 +240,7 @@ public class MicroBabyManager {
             adjCats = Vision.squareSurroundingRobots(loc, cats);
             closestCat = Vision.getClosestRobot(loc, cats);
             if (closestCat != null)
-                moveScore -= cats.length * loc.distanceSquaredTo(closestCat.getLocation());
+                moveScore += cats.length * loc.distanceSquaredTo(closestCat.getLocation());
         }
 
 
