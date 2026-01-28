@@ -20,6 +20,7 @@ import Finals.Helpers.Vision;
 import Finals.Helpers.WallScan;
 import Finals.Managers.VisionManager;
 import Finals.Micro.MicroBabyManager;
+import Finals.NewMicro.MicroManager;
 import battlecode.common.*;
 import Finals.Managers.Global;
 import Finals.Managers.MapData;
@@ -65,7 +66,9 @@ public class BabyRat extends Rat {
         //     return;
         // }
         VisionManager.messages = rc.readSqueaks(rc.getRoundNum() - 1);
+        System.out.println(Rat.rc.getRoundNum() + " " + VisionManager.enemies.length);
         if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore()) {
+            //MicroBabyManager.doMicro();
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
         }

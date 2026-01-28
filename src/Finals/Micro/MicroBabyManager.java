@@ -88,6 +88,39 @@ public class MicroBabyManager {
         if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
         if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
         
+        System.out.println(
+    microInfos[0].dir.name() + ": " + microInfos[0].moveScore() + ", " +
+    microInfos[1].dir.name() + ": " + microInfos[1].moveScore() + ", " +
+    microInfos[2].dir.name() + ": " + microInfos[2].moveScore() + ", " +
+    microInfos[3].dir.name() + ": " + microInfos[3].moveScore() + ", " +
+    microInfos[4].dir.name() + ": " + microInfos[4].moveScore() + ", " +
+    microInfos[5].dir.name() + ": " + microInfos[5].moveScore() + ", " +
+    microInfos[6].dir.name() + ": " + microInfos[6].moveScore() + ", " +
+    microInfos[7].dir.name() + ": " + microInfos[7].moveScore() + ", " +
+    microInfos[8].dir.name() + ": " + microInfos[8].moveScore()
+);
+        System.out.println(
+    microInfos[0].dir.name() + ": " + microInfos[0].attackScore() + ", " +
+    microInfos[1].dir.name() + ": " + microInfos[1].attackScore() + ", " +
+    microInfos[2].dir.name() + ": " + microInfos[2].attackScore() + ", " +
+    microInfos[3].dir.name() + ": " + microInfos[3].attackScore() + ", " +
+    microInfos[4].dir.name() + ": " + microInfos[4].attackScore() + ", " +
+    microInfos[5].dir.name() + ": " + microInfos[5].attackScore() + ", " +
+    microInfos[6].dir.name() + ": " + microInfos[6].attackScore() + ", " +
+    microInfos[7].dir.name() + ": " + microInfos[7].attackScore() + ", " +
+    microInfos[8].dir.name() + ": " + microInfos[8].attackScore()
+);
+        System.out.println(
+    microInfos[0].dir.name() + ": " + microInfos[0].score() + ", " +
+    microInfos[1].dir.name() + ": " + microInfos[1].score() + ", " +
+    microInfos[2].dir.name() + ": " + microInfos[2].score() + ", " +
+    microInfos[3].dir.name() + ": " + microInfos[3].score() + ", " +
+    microInfos[4].dir.name() + ": " + microInfos[4].score() + ", " +
+    microInfos[5].dir.name() + ": " + microInfos[5].score() + ", " +
+    microInfos[6].dir.name() + ": " + microInfos[6].score() + ", " +
+    microInfos[7].dir.name() + ": " + microInfos[7].score() + ", " +
+    microInfos[8].dir.name() + ": " + microInfos[8].score()
+);
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
             // SHOULD WE RESET SCORES HERE?
@@ -108,13 +141,14 @@ public class MicroBabyManager {
             // move
             if (bestMicro.dir != Direction.CENTER && Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
+                System.out.println(bestMicro.dir);
             }
         }
         else {
             Rat.rc.setIndicatorLine(Rat.rc.getLocation(), Rat.rc.getLocation().add(bestMicro.dir), 255, 0, 0);
             if (Rat.rc.canMove(bestMicro.dir)) {
-                // Check if we can turn to the direction and still attack the opponent
                 Fight.attack(bestMicro.dir, bestMicro.atkId, bestMicro.atkDir);
+                //System.out.println(bestMicro.dir);
             }
             else
                 Rat.rc.setIndicatorString("COULDN'T MOVE AT MICROMANAGER");
@@ -127,6 +161,7 @@ public class MicroBabyManager {
         RobotInfo[] enemies;
         RobotInfo[] adjEnemies;
         RobotInfo closestEnemy;
+        int estimatedAllies = 0;
         RobotInfo[] cats;
         RobotInfo[] adjCats;
         RobotInfo closestCat;
@@ -156,9 +191,6 @@ public class MicroBabyManager {
         }
 
 
-        void updateAllies() throws GameActionException {
-            // to be implemented once rats can learn how many allies are around them
-        }
         void updateCooldowns() throws GameActionException {
             if (closestEnemy == null)
                 return;
@@ -181,12 +213,12 @@ public class MicroBabyManager {
             enemies = VisionManager.enemies;
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);
-
+            estimatedAllies = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1).length;
             for (RobotInfo info : enemies) {
-                moveScore -= Math.max(9 - loc.distanceSquaredTo(info.getLocation()), 0);
+                moveScore -= Math.max(16 - loc.distanceSquaredTo(info.getLocation()), 0) * 2;
             }
             moveScore -= Math.max(adjEnemies.length - 1, 0) * 40;
-
+            moveScore += Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0) * 2;
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
         }
@@ -230,10 +262,6 @@ public class MicroBabyManager {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);
                 return 100;     // Throw
             }
-
-
-
-
 
             return 0;
         }
