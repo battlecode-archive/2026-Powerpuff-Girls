@@ -1,10 +1,13 @@
 package Nike.Actions;
 
 import Nike.Helpers.Nav;
+import Nike.Helpers.Target;
 import battlecode.common.*;
 import Nike.Rat;
 import Nike.Helpers.Constants;
+import Nike.Helpers.Mine;
 import Nike.Managers.VisionManager;
+import Nike.Utils.Calc;
 
 // ASSUMES VISION MANAGER HAS BEEN UPDATED
 public class Cheese {
@@ -28,6 +31,7 @@ public class Cheese {
         } else {
             if (lastSeenClosestCheeseInfo == null) {
                 lastSeenClosestCheeseInfo = VisionManager.closestCheese;
+                roundsOnCheese = 0;
             } else {
                 MapLocation lastSeenLoc = lastSeenClosestCheeseInfo.getMapLocation();
                 if (!rc.canSenseLocation(lastSeenLoc)) {
@@ -79,11 +83,15 @@ public class Cheese {
     }
 
     public static boolean check() throws GameActionException {
+        MapLocation mineLoc = Mine.getTargetCheeseMine();
         return !(
-            Rat.rc.getRawCheese() >= Constants.CHEESE_ABSOLUTE_LIMIT ||
+            // Rat.rc.getRawCheese() >= Constants.CHEESE_ABSOLUTE_LIMIT 
+            // ||
             (
-                Rat.rc.getRawCheese() < VisionManager.totalCheeseSeen &&
-                VisionManager.closestEnemy != null
+                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MAX_BABY_RAT_LIMIT &&
+                !Target.exploring &&
+                mineLoc != null &&
+                Rat.distTo(mineLoc) >= 25
             ) 
             ||
             roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE 
@@ -96,11 +104,6 @@ public class Cheese {
             (
                 Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
                 VisionManager.cats.length > 0
-            )
-            ||
-            (
-                Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
-                VisionManager.enemies.length > 2
             )
         );
     }
@@ -116,7 +119,7 @@ public class Cheese {
         MapLocation leftLoc = loc.add(left);
         MapLocation rightLoc = loc.add(right);
 
-        int maxPick = Constants.CHEESE_ABSOLUTE_LIMIT - Rat.rc.getRawCheese();
+        int maxPick = 1000000; // Constants.CHEESE_ABSOLUTE_LIMIT - Rat.rc.getRawCheese();
 
         MapInfo centerInfo = Rat.rc.senseMapInfo(loc);
         int centerCheese = centerInfo.getCheeseAmount();

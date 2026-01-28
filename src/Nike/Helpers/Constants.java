@@ -76,7 +76,7 @@ public class Constants {
 
     public static final int ENEMY_KING_SQUEAK_COOLDOWN = 3;
 
-    public static final int ROUNDS_STUCK_ON_CHEESE = 5;
+    public static final int ROUNDS_STUCK_ON_CHEESE = 4;
     public static final int EXPLORE_SYMMETRY_SCORE = 20;
 
     // public static final int CAT_HIT_MAX_CHEESE = 20;

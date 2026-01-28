@@ -1,6 +1,6 @@
 package Nike.Rats;
 
-import Finals.Utils.Encoder;
+import Nike.Utils.Encoder;
 import Nike.Rat;
 import Nike.Actions.AttackKing;
 import Nike.Actions.Cat;
