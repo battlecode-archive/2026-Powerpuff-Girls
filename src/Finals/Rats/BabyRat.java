@@ -20,7 +20,6 @@ import Finals.Helpers.Vision;
 import Finals.Helpers.WallScan;
 import Finals.Managers.VisionManager;
 import Finals.Micro.MicroBabyManager;
-import Finals.NewMicro.MicroManager;
 import battlecode.common.*;
 import Finals.Managers.Global;
 import Finals.Managers.MapData;

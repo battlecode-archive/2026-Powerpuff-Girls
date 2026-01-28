@@ -11,6 +11,7 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotInfo;
+import battlecode.common.UnitType;
 
 public class MicroBabyManager {
     public static MicroInfo[] microInfos = new MicroInfo[9];
@@ -213,14 +214,23 @@ public class MicroBabyManager {
             enemies = VisionManager.enemies;
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);
-            estimatedAllies = Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1).length;
-            for (RobotInfo info : enemies) {
-                moveScore -= Math.max(16 - loc.distanceSquaredTo(info.getLocation()), 0) * 2;
-            }
-            moveScore -= Math.max(adjEnemies.length - 1, 0) * 40;
-            moveScore += Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0) * 2;
+            estimatedAllies = Math.max(Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1).length, Rat.rc.readSqueaks(Rat.rc.getRoundNum()).length);
+            // for (RobotInfo info : enemies) {
+            //     moveScore -= Math.max(16 - loc.distanceSquaredTo(info.getLocation()), 0) * 2;
+            // }
+            moveScore -= Math.max(adjEnemies.length - 1, 0) * 10;
+            moveScore += enemies.length * Math.max(loc.distanceSquaredTo(closestEnemy.getLocation()), 0) * 2;
+            moveScore += estimatedAllies * (Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0)) * 4;
+
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
-                moveScore += 40;
+                moveScore += 40 + (Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0));
+            if (Rat.rc.getHealth() > closestEnemy.getHealth())
+                moveScore += Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
+            else
+                moveScore += loc.distanceSquaredTo(closestEnemy.getLocation());
+            if (closestEnemy.getType() == UnitType.RAT_KING) {
+                moveScore -= 500 - loc.distanceSquaredTo(closestEnemy.getLocation());
+            }
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;
