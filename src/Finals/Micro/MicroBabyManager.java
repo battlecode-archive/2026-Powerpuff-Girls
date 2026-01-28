@@ -142,7 +142,6 @@ public class MicroBabyManager {
             // move
             if (bestMicro.dir != Direction.CENTER && Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
-                System.out.println(bestMicro.dir);
             }
         }
         else {
@@ -228,9 +227,9 @@ public class MicroBabyManager {
                 moveScore += Math.max(16 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
             else
                 moveScore += loc.distanceSquaredTo(closestEnemy.getLocation());
-            if (closestEnemy.getType() == UnitType.RAT_KING) {
-                moveScore -= 500 - loc.distanceSquaredTo(closestEnemy.getLocation());
-            }
+            // if (closestEnemy.getType() == UnitType.RAT_KING) {
+            //     moveScore += 500 - loc.distanceSquaredTo(closestEnemy.getLocation());
+            // }
         }
         void updateCats() throws GameActionException {
             cats = VisionManager.cats;
@@ -262,7 +261,7 @@ public class MicroBabyManager {
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
-                return 60;      // Carry
+                return 80;      // Carry
             }
             if (atkId == 1) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);

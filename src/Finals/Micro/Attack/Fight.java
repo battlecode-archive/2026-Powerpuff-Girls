@@ -12,6 +12,7 @@ public class Fight {
     public static void attack(Direction moveDir, int id, Direction attackDir) throws GameActionException {
         Rat.rc.setIndicatorString("MOVE DIR: " + moveDir + ", ATTACK ID: " + id + ", ATTACK DIR: " + attackDir);
         RobotController rc = Rat.rc;
+
         switch (id) {
             case 0 -> {               
                 if (attackDir == moveDir) wrappedTurn(moveDir);
