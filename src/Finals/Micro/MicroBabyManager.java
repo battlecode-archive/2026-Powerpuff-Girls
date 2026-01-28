@@ -88,6 +88,18 @@ public class MicroBabyManager {
         if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
         if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
         
+        System.out.println(
+    microInfos[0].dir + ":" + microInfos[0].score() + ", " +
+    microInfos[1].dir + ":" + microInfos[1].score() + ", " +
+    microInfos[2].dir + ":" + microInfos[2].score() + ", " +
+    microInfos[3].dir + ":" + microInfos[3].score() + ", " +
+    microInfos[4].dir + ":" + microInfos[4].score() + ", " +
+    microInfos[5].dir + ":" + microInfos[5].score() + ", " +
+    microInfos[6].dir + ":" + microInfos[6].score() + ", " +
+    microInfos[7].dir + ":" + microInfos[7].score() + ", " +
+    microInfos[8].dir + ":" + microInfos[8].score()
+);
+
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {
             // SHOULD WE RESET SCORES HERE?
@@ -127,6 +139,7 @@ public class MicroBabyManager {
         RobotInfo[] enemies;
         RobotInfo[] adjEnemies;
         RobotInfo closestEnemy;
+        int estimatedAllies = 0;
         RobotInfo[] cats;
         RobotInfo[] adjCats;
         RobotInfo closestCat;
@@ -181,12 +194,44 @@ public class MicroBabyManager {
             enemies = VisionManager.enemies;
             adjEnemies = Vision.squareSurroundingRobots(loc, enemies);
             closestEnemy = Vision.getClosestRobot(loc, enemies);
-
-            for (RobotInfo info : enemies) {
-                moveScore -= Math.max(9 - loc.distanceSquaredTo(info.getLocation()), 0);
+            estimatedAllies = Math.max(Rat.rc.readSqueaks(Rat.rc.getRoundNum() - 1).length, Rat.rc.readSqueaks(Rat.rc.getRoundNum()).length);
+            //System.out.println(estimatedAllies);
+            MapLocation cen = Rat.rc.getLocation();
+            Direction dirToEnemy = cen.directionTo(VisionManager.closestEnemy.getLocation());
+            // center
+            if (loc.equals(cen)) {
+                moveScore += 0;
             }
-            moveScore -= Math.max(adjEnemies.length - 1, 0) * 40;
-
+            // square closer to enemy
+            if (loc.equals(cen.add(dirToEnemy))) {
+                // we should always try to move to enemy, so give a little incentive to move forward, should be more than the cost of one rat
+                moveScore += 70;
+                moveScore -= 50 * (enemies.length - Math.max(estimatedAllies - 1, 0));
+                if (closestEnemy.getHealth() <= Rat.rc.getHealth()) {
+                    moveScore += 10;
+                }
+            }
+            // square closer to enemy on left and on right 
+            else if (loc.equals(cen.add(dirToEnemy.rotateLeft())) || loc.equals(cen.add(dirToEnemy.rotateRight()))) {
+                moveScore += 60;
+                moveScore -= 45 * (enemies.length - Math.max(estimatedAllies - 1, 0));
+                if (closestEnemy.getHealth() <= Rat.rc.getHealth()) {
+                    moveScore += 10;
+                }
+            }
+            // square is away from enemy
+            else if (loc.equals(cen.add(dirToEnemy.opposite()))) {
+                moveScore -= 50;
+                moveScore += 50 * (enemies.length - Math.max(estimatedAllies - 1, 0));
+            }
+            else if (loc.equals(cen.add(dirToEnemy.opposite().rotateLeft())) || loc.equals(cen.add(dirToEnemy.opposite().rotateRight()))) {
+                moveScore -= 45;
+                moveScore += 45 * (enemies.length - Math.max(estimatedAllies - 1, 0));
+            }
+            // 90 left or 90 right
+            // if moving forward, go to the square with the least amount of enemies around it
+            moveScore -= adjEnemies.length * 10;
+            // go to a square where enemy isn't looking
             if (closestEnemy != null && !Vision.ratIsFacingLocation(loc, closestEnemy))
                 moveScore += 40;
         }

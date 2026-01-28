@@ -12,6 +12,7 @@ public class Fight {
     public static void attack(Direction moveDir, int id, Direction attackDir) throws GameActionException {
         Rat.rc.setIndicatorString("MOVE DIR: " + moveDir + ", ATTACK ID: " + id + ", ATTACK DIR: " + attackDir);
         RobotController rc = Rat.rc;
+
         switch (id) {
             case 0 -> {               
                 if (attackDir == moveDir) wrappedTurn(moveDir);
@@ -69,11 +70,17 @@ public class Fight {
                     // System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
                 }
             }
-            default -> {}
+            default -> {
+                if (Rat.rc.canMove(moveDir))
+                    Rat.rc.move(moveDir);
+                if (Rat.rc.canTurn())
+                    Rat.rc.turn(Rat.rc.getLocation().directionTo(VisionManager.closestEnemy.getLocation()));
+            }
         }
     }
 
     public static void moveForAttack(Direction moveDir, Direction attackDir) throws GameActionException {
+        //System.out.println(moveDir);
         if (moveDir == Direction.CENTER) return;
         if (attackDir == null) {
             wrappedTurn(moveDir);

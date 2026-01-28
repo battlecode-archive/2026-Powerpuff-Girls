@@ -1,5 +1,5 @@
 package Nike.Rats;
-import Nike.Debug.*;
+//import Nike.Debug.*;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 

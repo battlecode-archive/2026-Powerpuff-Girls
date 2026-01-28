@@ -7,7 +7,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 import Nike.Managers.Global;
-import Nike.Debug.*;
+//import Nike.Debug.*;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 
