@@ -1,5 +1,6 @@
 package Nike.Rats;
 
+import Finals.Utils.Encoder;
 import Nike.Rat;
 import Nike.Actions.AttackKing;
 import Nike.Actions.Cat;
@@ -73,6 +74,15 @@ public class BabyRat extends Rat {
             VisionManager.updateCheese();
             VisionManager.updateAllies();
             VisionManager.updateKingLocation();
+            if (Rat.rc.getRawCheese() < 20) {
+                for (Message message : VisionManager.messages) {
+                    if (Encoder.getType(message.getBytes()) == 3) {
+                        MapLocation e = new MapLocation(Encoder.getX(message.getBytes()), Encoder.getY(message.getBytes()));
+                        Nav.moveTo(e);
+                        break;
+                    }
+                }
+            }
         }
 
         ThrowOutsideCombat.toss();
