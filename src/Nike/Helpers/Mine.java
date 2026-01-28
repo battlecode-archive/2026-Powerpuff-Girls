@@ -1,6 +1,7 @@
 package Nike.Helpers;
 
 import Nike.Utils.RNG;
+import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
@@ -33,8 +34,11 @@ public class Mine {
 
     public static boolean expired() throws GameActionException {
         if (targetCheeseMine == null) return true;
+
         return (
-            Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) <= 2 || 
+            (
+                Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) <= 1
+            ) || 
             (
                 Rat.rc.getLocation().distanceSquaredTo(targetCheeseMine) < 2 && 
                 VisionManager.allies.length >= 1 &&
@@ -45,12 +49,6 @@ public class Mine {
     }
 
     public static MapLocation getTargetCheeseMine() throws GameActionException {
-        if (VisionManager.bigCheeseMine != null) {
-            MapLocation ret = VisionManager.bigCheeseMine;
-            VisionManager.bigCheeseMine = null;
-            targetCheeseMine = VisionManager.bigCheeseMine;
-            return ret;
-        }
         return targetCheeseMine;
     }
 

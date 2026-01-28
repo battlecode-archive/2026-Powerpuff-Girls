@@ -39,7 +39,7 @@ public class Constants {
     // Backing out depending how much cheese
     public static final int CHEESE_RETREAT_LIMIT = 40;
     public static final int CHEESE_DEFAULT_LIMIT = 20;
-    public static final int CHEESE_ABSOLUTE_LIMIT = 200;
+    public static final int CHEESE_ABSOLUTE_LIMIT = 400;
 
     public static final int START_RAT_LIMIT = 20;
     public static final int START_MAINTAIN_DURATION = 100;

@@ -36,7 +36,7 @@ public class Cat {
             }
 
             if (rc.isActionReady()) {
-                int excess = Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
+                int excess = 0; //Math.max(0, rc.getRawCheese() - Constants.CHEESE_DEFAULT_LIMIT);
                 if (rc.canAttack(catLoc, excess))
                     rc.attack(catLoc, excess);
                 if (rc.canAttack(catLoc.add(Direction.NORTH), excess))

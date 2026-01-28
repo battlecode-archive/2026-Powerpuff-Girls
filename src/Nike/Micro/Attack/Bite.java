@@ -295,7 +295,7 @@ public static boolean cost() throws GameActionException {
                 }
             }
             enemiesProcessed++;
-            if (enemiesProcessed >= 4) break;
+            if (enemiesProcessed >= 6) break;
         }
         
         return found;
