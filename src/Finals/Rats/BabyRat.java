@@ -20,7 +20,7 @@ import Finals.Helpers.Vision;
 import Finals.Helpers.WallScan;
 import Finals.Managers.VisionManager;
 import Finals.Micro.MicroBabyManager;
-import Icarus.Utils.Encoder;
+import Finals.Utils.Encoder;
 import battlecode.common.*;
 import Finals.Managers.Global;
 import Finals.Managers.MapData;
@@ -79,11 +79,13 @@ public class BabyRat extends Rat {
             VisionManager.updateCheese();
             VisionManager.updateAllies();
             VisionManager.updateKingLocation();
-            for (Message message : VisionManager.messages) {
-                if (Encoder.getType(message.getBytes()) == 3) {
-                    MapLocation e = new MapLocation(Encoder.getX(message.getBytes()), Encoder.getY(message.getBytes()));
-                    Nav.moveTo(e);
-                    break;
+            if (Rat.rc.getRawCheese() < 20) {
+                for (Message message : VisionManager.messages) {
+                    if (Encoder.getType(message.getBytes()) == 3) {
+                        MapLocation e = new MapLocation(Encoder.getX(message.getBytes()), Encoder.getY(message.getBytes()));
+                        Nav.moveTo(e);
+                        break;
+                    }
                 }
             }
         }

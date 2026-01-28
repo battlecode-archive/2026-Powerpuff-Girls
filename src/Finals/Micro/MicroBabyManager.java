@@ -253,23 +253,23 @@ public class MicroBabyManager {
                 return 0;
             if (atkId == 4) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 30;      // Bite
+                return 15;      // Bite
             }            
             if (atkId == 3) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 70;      // Trap
+                return 35;      // Trap
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
-                return 80;      // Carry
+                return 40;      // Carry
             }
             if (atkId == 1) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 60;      // Kill with Bite
+                return 30;      // Kill with Bite
             }
             if (atkId == 0) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);
-                return 100;     // Throw
+                return 50;     // Throw
             }
 
             return 0;
