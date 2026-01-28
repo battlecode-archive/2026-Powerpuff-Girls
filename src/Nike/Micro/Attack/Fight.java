@@ -69,7 +69,12 @@ public class Fight {
                     // System.out.println("ISSUE: CANNOT ATTACK NORMALLY");
                 }
             }
-            default -> {}
+            default -> {
+                if (Rat.rc.canMove(moveDir))
+                    Rat.rc.move(moveDir);
+                if (Rat.rc.canTurn())
+                    Rat.rc.turn(Rat.rc.getLocation().directionTo(VisionManager.closestEnemy.getLocation()));
+            }
         }
     }
 

@@ -80,7 +80,7 @@ public class Fight {
     }
 
     public static void moveForAttack(Direction moveDir, Direction attackDir) throws GameActionException {
-        System.out.println(moveDir);
+        //System.out.println(moveDir);
         if (moveDir == Direction.CENTER) return;
         if (attackDir == null) {
             wrappedTurn(moveDir);
