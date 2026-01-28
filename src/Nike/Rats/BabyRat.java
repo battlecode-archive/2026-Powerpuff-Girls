@@ -72,6 +72,8 @@ public class BabyRat extends Rat {
                 
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
+            Cheese.afterPick();
+            return;
         }
         else {
             VisionManager.updateCheese();

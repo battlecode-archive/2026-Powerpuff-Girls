@@ -54,7 +54,6 @@ public class Cat {
                 dirToCat.rotateRight() == catDir.opposite()
             )
             Target.setAwayCatLocation(VisionManager.closestCat.getLocation());
-            if (rc.canTurn() && dirToCat != Direction.CENTER && VisionManager.enemies.length == 0) rc.turn(dirToCat.opposite());
             return false;
             
         }

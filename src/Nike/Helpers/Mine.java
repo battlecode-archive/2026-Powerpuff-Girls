@@ -154,12 +154,12 @@ public class Mine {
             if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
                 allyFarWeight = 7;
                 allyNearWeight = 25;
-                enemyNearWeight = 15;
+                enemyNearWeight = 20;
                 enemyFarWeight = 4;
             } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD) {
                 allyFarWeight = 4;
                 allyNearWeight = 25;
-                enemyNearWeight = 20;
+                enemyNearWeight = 25;
                 enemyFarWeight = 6;
             } else if (cheeseCount < Constants.WEALTHY_CHEESE_THRESHOLD) {
                 allyFarWeight = 4;
@@ -250,17 +250,17 @@ public class Mine {
             boolean isNear = false;
 
             if ((symmetryFlag & SYM_HORIZONTAL) != 0) {
-                if (Math.abs(loc.x - centerX) <= Rat.W / 4) {
+                if (Math.abs(loc.x - centerX) <= Rat.W / 5) {
                     isNear = true;
                 }
             }
             else if ((symmetryFlag & SYM_VERTICAL) != 0) {
-                if (Math.abs(loc.y - centerY) <= Rat.H / 4) {
+                if (Math.abs(loc.y - centerY) <= Rat.H / 5) {
                     isNear = true;
                 }
             }
             else if ((symmetryFlag & SYM_ROTATION) != 0) {
-                int temp = (Rat.H + Rat.W) / 4;
+                int temp = (Rat.H + Rat.W) / 5;
                 double distSq = (loc.x - centerX) * (loc.x - centerX) + 
                                 (loc.y - centerY) * (loc.y - centerY);
                 if (distSq <= (temp * temp)) {
