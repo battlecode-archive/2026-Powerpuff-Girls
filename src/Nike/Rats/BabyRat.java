@@ -66,7 +66,10 @@ public class BabyRat extends Rat {
         //     return;
         // }
         VisionManager.messages = rc.readSqueaks(rc.getRoundNum() - 1);
-        if (VisionManager.closestEnemy != null && shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore()) {
+        if (VisionManager.closestEnemy != null && 
+            shouldDoMicro(VisionManager.closestEnemy.getLocation()) && !shouldIgnore() &&
+            ratCloserThanWall()) {
+                
             MicroBabyManager.doMicro();
             Comms.squeakEnemyBabyRatLocation(VisionManager.closestEnemy.getLocation());
         }
@@ -163,5 +166,27 @@ public class BabyRat extends Rat {
         else {
             return WallScan.diagWall();
         }
+    }
+    public boolean ratCloserThanWall() throws GameActionException {
+        Direction d = Rat.rc.getDirection();
+        MapLocation location = Rat.rc.getLocation().add(d);
+        MapInfo wall = null;
+        while (Rat.rc.onTheMap(location) && Rat.rc.canSenseLocation(location)) {
+            MapInfo info = Rat.rc.senseMapInfo(location);
+            if (!info.isPassable()) {
+                wall = info;
+                break;
+            }
+            location = location.add(d);
+        }
+        if (wall == null) {
+            return true;
+        }
+        if (Rat.rc.getLocation().distanceSquaredTo(VisionManager.closestEnemy.getLocation()) 
+            <= Rat.rc.getLocation().distanceSquaredTo(wall.getMapLocation())) {
+                
+            return true;
+        }
+        return false;
     }
 }
