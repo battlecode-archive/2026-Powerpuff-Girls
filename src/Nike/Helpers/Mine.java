@@ -7,6 +7,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.UnitType;
 import Nike.Rat;
+import Nike.Actions.Search;
 import Nike.Managers.*;
 
 public class Mine {
@@ -53,6 +54,7 @@ public class Mine {
     }
 
     public static void assignTargetCheeseMine() throws GameActionException {
+        Search.refill();
         targetCheeseMine = chooseUncontrolledCheeseMine(Rat.rc.getHealth());
     }
 
@@ -150,12 +152,12 @@ public class Mine {
 
             int cheeseCount = Rat.rc.getAllCheese();
             if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
-                allyFarWeight = 10;
+                allyFarWeight = 12;
                 allyNearWeight = 25;
                 enemyNearWeight = 20;
-                enemyFarWeight = 4;
+                enemyFarWeight = 6;
             } else if (cheeseCount < Constants.MAX_CHEESE_THRESHOLD) {
-                allyFarWeight = 8;
+                allyFarWeight = 9;
                 allyNearWeight = 25;
                 enemyNearWeight = 25;
                 enemyFarWeight = 6;

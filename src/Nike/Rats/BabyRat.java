@@ -8,6 +8,7 @@ import Nike.Actions.Cheese;
 import Nike.Actions.Deliver;
 import Nike.Actions.MergeKing;
 import Nike.Actions.Save;
+import Nike.Actions.Search;
 import Nike.Actions.Squeak;
 import Nike.Actions.ThrowOutsideCombat;
 import Nike.Helpers.BugNav;
@@ -113,6 +114,9 @@ public class BabyRat extends Rat {
         else {
             if (Cheese.check())
                 Cheese.run();
+            else if (Search.check()) {
+                Search.run();
+            }
             else if (Deliver.check()) {
                 Deliver.run();           
             } else {
