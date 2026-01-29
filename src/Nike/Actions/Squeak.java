@@ -16,8 +16,7 @@ public class Squeak {
 
     public static void squeakBeingCarried(boolean carried) throws GameActionException {
         if (carried) {
-            MapLocation currentLoc = Rat.rc.getLocation();
-            Comms.squeakBeingCarried(currentLoc); 
+
         }
     }
 }

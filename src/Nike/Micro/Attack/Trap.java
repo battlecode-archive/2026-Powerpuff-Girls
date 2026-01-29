@@ -12,7 +12,7 @@ public class Trap {
 
     public static boolean cost() throws GameActionException {
         RobotController rc = Rat.rc;
-        if (rc.getCarrying() != null) return false;
+        if (rc.getCarrying() != null || !cheeseCondition()) return false;
         MapLocation currLoc = rc.getLocation();
         Direction d = rc.getDirection();
 
@@ -432,7 +432,7 @@ public class Trap {
             }
 
             enemiesProcessed++;
-            if (enemiesProcessed >= 6) break;
+            if (enemiesProcessed >= 4) break;
         }
         
         return found;

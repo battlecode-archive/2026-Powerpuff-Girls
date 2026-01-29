@@ -78,7 +78,8 @@ public class RatKing extends Rat {
         }
 
         Escape.unClog();
-        Escape.removeSurroundingDirt();
+        if (Rat.rc.getRoundNum() % 4 == 0)
+            Escape.removeSurroundingDirt();
         CheeseMove.run();
         CheeseMove.stutterMove();
 

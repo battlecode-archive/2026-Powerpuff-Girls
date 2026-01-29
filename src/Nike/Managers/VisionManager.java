@@ -24,6 +24,7 @@ public class VisionManager {
     public static RobotInfo lastSeenClosestCat;
     public static MapLocation learnedEnemyKingLocation;
     public static MapLocation unknownCheeseMine;
+    public static MapLocation secondUnknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
     public static MapLocation bigCheeseMine;
@@ -61,27 +62,7 @@ public class VisionManager {
             lastSeenClosestCat = closestCat;
         }
 
-        if (unknownCheeseMine == null) {
-            for (MapInfo info: cheeseMines) {
-                if (!Mine.knownCheeseMine(info.getMapLocation())) {
-                    unknownCheeseMine = info.getMapLocation();
-                }
-            }
-        } else {
-            if (Mine.knownCheeseMine(unknownCheeseMine))
-                unknownCheeseMine = null;
-        }
-
-        totalCheeseSeen = 0;
-        if (closestCheeseMine != null) {
-            int totalCheeseSeen = 0;
-            for (MapInfo cheeseInfo: cheese) {
-                totalCheeseSeen += cheeseInfo.getCheeseAmount();
-            }
-            if (
-                totalCheeseSeen >= Constants.CHEESE_DEFAULT_LIMIT
-            ) bigCheeseMine = closestCheese.getMapLocation();
-        } 
+        updateUnknownCheeseMine();
 
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
@@ -111,16 +92,7 @@ public class VisionManager {
         closestCheeseMine = Vision.getClosestMapInfo(Rat.rc.getLocation(), cheeseMines);
         closestCheese = Vision.getClosestMapInfo(Rat.rc.getLocation(), cheese);
         globalCheeseMines = Global.readCheeseMineLocations();
-        if (unknownCheeseMine == null) {
-            for (MapInfo info: cheeseMines) {
-                if (!Mine.knownCheeseMine(info.getMapLocation())) {
-                    unknownCheeseMine = info.getMapLocation();
-                }
-            }
-        } else {
-            if (Mine.knownCheeseMine(unknownCheeseMine))
-                unknownCheeseMine = null;
-        }
+        updateUnknownCheeseMine();
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
         
         totalCheeseSeen = 0;
@@ -137,5 +109,47 @@ public class VisionManager {
     }
     public static void updateKingLocation() throws GameActionException {
         allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
+    }
+
+    public static void updateUnknownCheeseMine() throws GameActionException {
+        if (unknownCheeseMine != null && Mine.knownCheeseMine(unknownCheeseMine)) {
+            unknownCheeseMine = null;
+        }
+
+        // Check if the secondary mine has become known
+        if (secondUnknownCheeseMine != null && Mine.knownCheeseMine(secondUnknownCheeseMine)) {
+            secondUnknownCheeseMine = null;
+        }
+
+        // --- STEP 2: Maintain Hierarchy (Promotion) ---
+        // If primary is empty but secondary exists, promote secondary to primary.
+        // This ensures 'second' is never set while 'first' is null.
+        if (unknownCheeseMine == null && secondUnknownCheeseMine != null) {
+            unknownCheeseMine = secondUnknownCheeseMine;
+            secondUnknownCheeseMine = null;
+        }
+
+        // --- STEP 3: Fill Empty Slots ---
+        // We only need to search if we have an empty slot (checked via second being null)
+        if (secondUnknownCheeseMine == null) {
+            for (MapInfo info : cheeseMines) {
+                MapLocation loc = info.getMapLocation();
+
+                // 1. Skip if this mine is already "known"
+                if (Mine.knownCheeseMine(loc)) continue;
+                
+                // 2. Skip if this is already our primary target (avoid duplicates)
+                if (loc.equals(unknownCheeseMine)) continue;
+
+                // 3. Fill the slots
+                if (unknownCheeseMine == null) {
+                    unknownCheeseMine = loc;
+                } else {
+                    secondUnknownCheeseMine = loc;
+                    // Once both are filled, we can stop looping to save bytecode
+                    break; 
+                }
+            }
+        }
     }
 }

@@ -68,7 +68,7 @@ public class Constants {
 
     public static final int MERGE_RAT_DISTANCE = 300;
     public static final int MERGE_RAT_KING_TURNS = 75;
-    public static final int MIN_RAT_COUNT_FOR_RAT_KING = 17;
+    public static final int MIN_RAT_COUNT_FOR_RAT_KING = 16;
 
     // MICRO
     public static final int ONE_SHOT_BITE_THRESHOLD = 14;
