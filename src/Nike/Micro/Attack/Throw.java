@@ -343,7 +343,7 @@ public class Throw {
                 }
             }
             enemiesProcessed++;
-            if (enemiesProcessed >= 4) break;
+            if (enemiesProcessed >= 5) break;
         }
         
         return found;

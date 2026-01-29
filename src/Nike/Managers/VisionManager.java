@@ -24,6 +24,7 @@ public class VisionManager {
     public static RobotInfo lastSeenClosestCat;
     public static MapLocation learnedEnemyKingLocation;
     public static MapLocation unknownCheeseMine;
+    public static MapLocation secondUnknownCheeseMine;
     public static MapLocation[] globalCheeseMines;
     public static int lastRoundSeenCheese = -1;
     public static MapLocation bigCheeseMine;
@@ -61,27 +62,7 @@ public class VisionManager {
             lastSeenClosestCat = closestCat;
         }
 
-        if (unknownCheeseMine == null) {
-            for (MapInfo info: cheeseMines) {
-                if (!Mine.knownCheeseMine(info.getMapLocation())) {
-                    unknownCheeseMine = info.getMapLocation();
-                }
-            }
-        } else {
-            if (Mine.knownCheeseMine(unknownCheeseMine))
-                unknownCheeseMine = null;
-        }
-
-        totalCheeseSeen = 0;
-        if (closestCheeseMine != null) {
-            int totalCheeseSeen = 0;
-            for (MapInfo cheeseInfo: cheese) {
-                totalCheeseSeen += cheeseInfo.getCheeseAmount();
-            }
-            if (
-                totalCheeseSeen >= Constants.CHEESE_DEFAULT_LIMIT
-            ) bigCheeseMine = closestCheese.getMapLocation();
-        } 
+        updateUnknownCheeseMine();
 
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
 
@@ -111,16 +92,7 @@ public class VisionManager {
         closestCheeseMine = Vision.getClosestMapInfo(Rat.rc.getLocation(), cheeseMines);
         closestCheese = Vision.getClosestMapInfo(Rat.rc.getLocation(), cheese);
         globalCheeseMines = Global.readCheeseMineLocations();
-        if (unknownCheeseMine == null) {
-            for (MapInfo info: cheeseMines) {
-                if (!Mine.knownCheeseMine(info.getMapLocation())) {
-                    unknownCheeseMine = info.getMapLocation();
-                }
-            }
-        } else {
-            if (Mine.knownCheeseMine(unknownCheeseMine))
-                unknownCheeseMine = null;
-        }
+        updateUnknownCheeseMine();
         if (lastRoundSeenCheese == -1 || closestCheese != null) lastRoundSeenCheese = Rat.rc.getRoundNum();
         
         totalCheeseSeen = 0;
@@ -137,5 +109,34 @@ public class VisionManager {
     }
     public static void updateKingLocation() throws GameActionException {
         allyRatKingLocation = Vision.getClosestRatKing(Rat.rc.getLocation(), Global.readKingLocations()); //Global.readRatKingLoc(0); // Vision.getClosestRatKingLoc(allies);
+    }
+
+    public static void updateUnknownCheeseMine() throws GameActionException {
+        if (unknownCheeseMine != null && Mine.knownCheeseMine(unknownCheeseMine)) {
+            unknownCheeseMine = null;
+        }
+
+        if (secondUnknownCheeseMine != null && Mine.knownCheeseMine(secondUnknownCheeseMine)) {
+            secondUnknownCheeseMine = null;
+        }
+
+        if (unknownCheeseMine == null && secondUnknownCheeseMine != null) {
+            unknownCheeseMine = secondUnknownCheeseMine;
+            secondUnknownCheeseMine = null;
+        }
+
+        if (secondUnknownCheeseMine == null) {
+            for (MapInfo info : cheeseMines) {
+                MapLocation loc = info.getMapLocation();
+                if (Mine.knownCheeseMine(loc)) continue;
+                if (loc.equals(unknownCheeseMine)) continue;
+                if (unknownCheeseMine == null) {
+                    unknownCheeseMine = loc;
+                } else {
+                    secondUnknownCheeseMine = loc;
+                    break; 
+                }
+            }
+        }
     }
 }

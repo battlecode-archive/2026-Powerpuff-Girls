@@ -127,6 +127,7 @@ public class CheeseMove {
     }
 
     public static MapLocation centerOfUncontrolledMines() throws GameActionException {
+        MapLocation originalSpawn = Global.readSpawn();
         Mine.sortLocations();
 
         int x = 0;
@@ -134,7 +135,7 @@ public class CheeseMove {
         int cnt = 0;
         // debug.printMapLocArray(VisionManager.globalCheeseMines);
         for (int i = 0; i < Mine.farCount; i++) {
-            MapLocation closestRef = MapData.nearestReflectionIncludingSelf(Mine.far[i]);
+            MapLocation closestRef = MapData.nearestReflectionIncludingSelf(originalSpawn, Mine.far[i]);
             x += closestRef.x; y += closestRef.y; ++cnt;
         }
 

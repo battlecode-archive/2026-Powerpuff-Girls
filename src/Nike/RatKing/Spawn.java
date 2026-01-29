@@ -84,13 +84,40 @@ public class Spawn {
     */
     public static boolean check() throws GameActionException {
         RobotController rc = Rat.rc;
+        MapLocation mapCenter = new MapLocation(Rat.W / 2, Rat.H / 2);
+
+        MapLocation centralKingLoc = null;
+        int minDistToCenter = Integer.MAX_VALUE;
+
+        for (MapLocation kingLoc : VisionManager.allAllyRatKingLocations) {
+            if (kingLoc == null) continue;
+
+            int distToCenter = kingLoc.distanceSquaredTo(mapCenter);
+            
+            if (distToCenter < minDistToCenter) {
+                minDistToCenter = distToCenter;
+                centralKingLoc = kingLoc;
+            }
+        }
+
+        if (centralKingLoc != null) {
+            if (rc.getLocation().distanceSquaredTo(centralKingLoc) > 3) {
+                System.out.println("FAILED SPAWN???");
+                return false;
+            }
+        }
+
         int ratCost = rc.getCurrentRatCost();
         int ratCount = Calc.determineNumBabyRats(ratCost);
         int allCheese = rc.getAllCheese();
         float cheesePerRound = Gain.getAverage();
 
-        if (rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION) {
-            return (ratCount <= Constants.START_RAT_LIMIT);
+        if (rc.getRoundNum() <= Rat.startDuration()) {
+            if (Rat.H + Rat.W < 40 + 40) {
+                return (ratCount <= 12);
+            } else {
+                return (ratCount <= Constants.START_RAT_LIMIT);
+            }
         } 
 
         if (allCheese < Constants.DEAD_CHEESE_THRESHOLD) {

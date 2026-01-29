@@ -7,7 +7,6 @@ import Nike.Actions.Cat;
 import Nike.Actions.Cheese;
 import Nike.Actions.Deliver;
 import Nike.Actions.MergeKing;
-import Nike.Actions.Save;
 import Nike.Actions.Search;
 import Nike.Actions.Squeak;
 import Nike.Actions.ThrowOutsideCombat;
@@ -61,6 +60,12 @@ public class BabyRat extends Rat {
     public void turn() throws GameActionException {
         RobotController rc = Rat.rc;
         boolean beingCarried = rc.isBeingCarried();
+
+        if (beingCarried) {
+            MapLocation currentLoc = Rat.rc.getLocation();
+            Comms.squeakEnemyBabyRatLocation(currentLoc);
+            return;
+        }    
         
         // if (VisionManager.closestEnemy != null && VisionManager.closestEnemy.getType() == UnitType.RAT_KING) {
         //     AttackKing.run(VisionManager.closestEnemy);
@@ -101,7 +106,7 @@ public class BabyRat extends Rat {
         if (MergeKing.buildKing()) return;
         if (MergeKing.buildKingOnClump()) return;
         
-        Squeak.squeakBeingCarried(beingCarried);
+
         //perhaps change the conditions for Cat.run -- 
         if (VisionManager.enemies.length == 0) {
             if (Cat.run())

@@ -29,6 +29,9 @@ public class MicroBabyManager {
         microInfos[7] = new MicroInfo(Direction.NORTHWEST);
         microInfos[8] = new MicroInfo(Direction.CENTER);
 
+        if (VisionManager.enemies.length >= 7) {
+            VisionManager.enemies = Rat.rc.senseNearbyRobots(12, Rat.rc.getTeam().opponent());
+        }
         Decision.calculate();
 
         // UNROLL BYTECODE AND UPDATE ALL MICROINFOS
@@ -117,7 +120,7 @@ public class MicroBabyManager {
             if (microInfos[5].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[5];
             if (microInfos[6].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[6];
             if (microInfos[7].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[7];
-            if (microInfos[8].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[8];
+            // if (microInfos[8].moveScore() > bestMicro.moveScore()) bestMicro = microInfos[8];
             // move
             if (bestMicro.dir != Direction.CENTER && Rat.rc.canMove(bestMicro.dir)) {
                 Rat.rc.move(bestMicro.dir);
@@ -178,6 +181,7 @@ public class MicroBabyManager {
                 return;
             if (actionReady)
                 moveScore -= Math.max(9 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
+                if (dir == Direction.CENTER && Rat.distTo(closestEnemy.getLocation()) <= 2) moveScore += 50;
             else
                 moveScore += Math.max(9 - loc.distanceSquaredTo(closestEnemy.getLocation()), 0);
         }
@@ -272,15 +276,15 @@ public class MicroBabyManager {
             }
             if (atkId == 2) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 255);
-                return 60;      // Carry
+                return 80;      // Carry
             }
             if (atkId == 1) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 0, 255, 0);
-                return 60;      // Kill with Bite
+                return 100;      // Kill with Bite
             }
             if (atkId == 0) {
                 if (Rat.rc.onTheMap(loc)) Rat.rc.setIndicatorDot(loc, 255, 0, 0);
-                return 100;     // Throw
+                return 120;     // Throw
             }
 
 

@@ -1,5 +1,5 @@
 package Nike.Rats;
-//import Nike.Debug.*;
+import Nike.Debug.*;
 import Nike.Rat;
 import Nike.DataStructures.Gain;
 
@@ -49,8 +49,6 @@ public class RatKing extends Rat {
     }
 
     public void turn() throws GameActionException {
-        Rat.rc.setIndicatorString(MapData.symmetry + "");
-        // debug.printGlobalArray();;
         // pulse the heart and kill dead rat kings from global array
         KingManager.manageHearts(ratKingIdx);
 
@@ -78,7 +76,8 @@ public class RatKing extends Rat {
         }
 
         Escape.unClog();
-        Escape.removeSurroundingDirt();
+        if (Rat.rc.getRoundNum() % 4 == 0)
+            Escape.removeSurroundingDirt();
         CheeseMove.run();
         CheeseMove.stutterMove();
 

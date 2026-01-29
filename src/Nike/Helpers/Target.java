@@ -33,7 +33,7 @@ public class Target {
             (
                 Rat.distTo(targetLocation) > 81 && 
                 prevSymm != MapData.symmetry && 
-                Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+                Rat.rc.getRoundNum() > Rat.startDuration()
             ) //||
             // (
             //     VisionManager.enemies.length >= 3 &&
