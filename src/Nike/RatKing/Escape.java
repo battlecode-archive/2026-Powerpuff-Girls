@@ -6,6 +6,7 @@ import Nike.Rat;
 import Nike.Helpers.Constants;
 import Nike.Helpers.Nav;
 import Nike.Managers.VisionManager;
+import Nike.Managers.Global;
 import Nike.Managers.MapData;
 import Nike.Rats.RatKing;
 import Nike.Utils.Calc;
@@ -22,10 +23,10 @@ public class Escape {
 
         if (VisionManager.closestCat == null) {
             if (RatKing.turnsSinceLastCat < Constants.ROUNDS_AFTER_CAT)
-                fleeDirection = Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite();
+                fleeDirection = getFleeDirection(Rat.dirTo(VisionManager.lastSeenClosestCat.getLocation()).opposite());
         }
         else
-            fleeDirection = Rat.rc.getLocation().directionTo(VisionManager.closestCat.getLocation()).opposite();
+            fleeDirection = getFleeDirection(Rat.rc.getLocation().directionTo(VisionManager.closestCat.getLocation()).opposite());
         
         if (fleeDirection == null || fleeDirection == Direction.CENTER) return;
 
@@ -35,9 +36,81 @@ public class Escape {
 
     public static void fleeEnemy() throws GameActionException {
         if (VisionManager.closestEnemy != null) {
-            Nav.fuzzyMove(Rat.dirTo(VisionManager.closestEnemy.getLocation()).opposite());
+            Direction fleeDirection = getFleeDirection((Rat.dirTo(VisionManager.closestEnemy.getLocation()).opposite()));
+            Nav.fuzzyMove(fleeDirection);
         }
     }
+
+    public static Direction getFleeDirection(Direction direction) throws GameActionException {
+
+        RobotController rc = Rat.rc;
+        MapLocation currentLoc = rc.getLocation();
+        Direction[] dirs = new Direction[] {
+            direction,
+            direction.rotateLeft().rotateLeft(),
+            direction.rotateLeft().rotateRight()
+        };
+
+        for (Direction d : dirs) {
+            if (d == Direction.CENTER) continue;
+
+            MapLocation next = currentLoc.add(d);
+
+            if (violatesSymmetry(next))
+                continue;
+
+            return d;
+        }
+
+        return direction;
+    }
+
+
+    public static boolean violatesSymmetry(MapLocation nextLoc) throws GameActionException {
+
+        RobotController rc = Rat.rc;
+        int mapWidth = Rat.W;
+        int mapHeight = Rat.H;
+        int symmetry = MapData.symmetry;
+
+        MapLocation spawnLoc = Global.readSpawn();
+        MapLocation currentLoc = rc.getLocation();
+
+        int originalSideX = getLineSide(spawnLoc.x, mapWidth / 2);
+        int originalSideY = getLineSide(spawnLoc.y, mapHeight / 2);
+
+        int nextSideX = getLineSide(nextLoc.x, mapWidth / 2);
+        int nextSideY = getLineSide(nextLoc.y, mapHeight / 2);
+        int currSideX = getLineSide(currentLoc.x, mapWidth / 2);
+        int currSideY = getLineSide(currentLoc.y, mapHeight / 2);
+
+        if (symmetry == 1) { // reflect across y
+            if (currSideX == originalSideX &&
+                nextSideX != 0 &&
+                nextSideX != originalSideX)
+                return true;
+
+        } else if (symmetry == 2) { // reflect across x
+            if (currSideY == originalSideY &&
+                nextSideY != 0 &&
+                nextSideY != originalSideY)
+                return true;
+
+        } else if (symmetry == 4) { // rotational
+            if (nextSideX == -originalSideX &&
+                nextSideY == -originalSideY)
+                return true;
+        }
+
+        return false;
+    }
+
+    public static int getLineSide(int dot, int mid) {
+        if (dot < mid) return -1; // left side, bottom side
+        if (dot > mid) return 1;  // right side, top side
+        return 0;                 // on line
+    }
+
 
     public static void unClog() throws GameActionException {
         RobotController rc = Rat.rc;
