@@ -154,4 +154,13 @@ public class BabyRat extends Rat {
             return WallScan.diagWall();
         }
     }
+    public boolean attackKing() throws GameActionException {
+        Direction dirToKing = Rat.rc.getLocation().directionTo(VisionManager.closestEnemy.getLocation());
+        MapLocation adjKing = VisionManager.closestEnemy.getLocation().add(dirToKing.opposite());
+        if (Rat.rc.getLocation().isAdjacentTo(adjKing) && Rat.rc.canAttack(adjKing)) {
+            Rat.rc.attack(adjKing);
+            return true;
+        }
+        return false;
+    }
 }

@@ -11,6 +11,7 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotInfo;
+import battlecode.common.UnitType;
 
 public class MicroBabyManager {
     public static MicroInfo[] microInfos = new MicroInfo[9];
@@ -204,6 +205,9 @@ public class MicroBabyManager {
             }
             // square closer to enemy
             if (loc.equals(cen.add(dirToEnemy))) {
+                if (closestEnemy.getType() == UnitType.RAT_KING) {
+                    moveScore += 500;
+                }
                 // we should always try to move to enemy, so give a little incentive to move forward, should be more than the cost of one rat
                 moveScore += 70;
                 moveScore -= 50 * (enemies.length - Math.max(estimatedAllies - 1, 0));
@@ -213,6 +217,9 @@ public class MicroBabyManager {
             }
             // square closer to enemy on left and on right 
             else if (loc.equals(cen.add(dirToEnemy.rotateLeft())) || loc.equals(cen.add(dirToEnemy.rotateRight()))) {
+                if (closestEnemy.getType() == UnitType.RAT_KING) {
+                    moveScore += 400;
+                }
                 moveScore += 60;
                 moveScore -= 45 * (enemies.length - Math.max(estimatedAllies - 1, 0));
                 if (closestEnemy.getHealth() <= Rat.rc.getHealth()) {
