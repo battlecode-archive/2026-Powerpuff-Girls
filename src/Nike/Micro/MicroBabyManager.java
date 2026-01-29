@@ -88,17 +88,17 @@ public class MicroBabyManager {
         if (microInfos[7].score() > bestMicro.score()) bestMicro = microInfos[7];
         if (microInfos[8].score() > bestMicro.score()) bestMicro = microInfos[8];
         
-        System.out.println(
-    microInfos[0].dir + ":" + microInfos[0].score() + ", " +
-    microInfos[1].dir + ":" + microInfos[1].score() + ", " +
-    microInfos[2].dir + ":" + microInfos[2].score() + ", " +
-    microInfos[3].dir + ":" + microInfos[3].score() + ", " +
-    microInfos[4].dir + ":" + microInfos[4].score() + ", " +
-    microInfos[5].dir + ":" + microInfos[5].score() + ", " +
-    microInfos[6].dir + ":" + microInfos[6].score() + ", " +
-    microInfos[7].dir + ":" + microInfos[7].score() + ", " +
-    microInfos[8].dir + ":" + microInfos[8].score()
-);
+//         System.out.println(
+//     microInfos[0].dir + ":" + microInfos[0].score() + ", " +
+//     microInfos[1].dir + ":" + microInfos[1].score() + ", " +
+//     microInfos[2].dir + ":" + microInfos[2].score() + ", " +
+//     microInfos[3].dir + ":" + microInfos[3].score() + ", " +
+//     microInfos[4].dir + ":" + microInfos[4].score() + ", " +
+//     microInfos[5].dir + ":" + microInfos[5].score() + ", " +
+//     microInfos[6].dir + ":" + microInfos[6].score() + ", " +
+//     microInfos[7].dir + ":" + microInfos[7].score() + ", " +
+//     microInfos[8].dir + ":" + microInfos[8].score()
+// );
 
         // IF ATTACK+MOVE IS BETTER -> if best move == center, attack+move is better
         if (bestMicro.dir == Direction.CENTER) {

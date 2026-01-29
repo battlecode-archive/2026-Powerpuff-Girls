@@ -164,7 +164,7 @@ public class KingManager {
         if (
             (
                 Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
-                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING + 4 * (livingKings - 1) &&
+                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING + 5 * (livingKings - 1) &&
                 Rat.rc.getGlobalCheese() > (0 == livingKings ? 
                     Constants.WEALTHY_CHEESE_THRESHOLD - 100 :
                     Constants.KING_CHEESE_THRESHOLD

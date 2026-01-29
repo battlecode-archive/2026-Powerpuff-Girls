@@ -15,6 +15,8 @@ import Nike.Managers.VisionManager;
 // ASSUMES GLOBAL HAS BEEN UPDATED
 public class Deliver {
     public static void run() throws GameActionException {
+        Rat.rc.setIndicatorString("DELIVERING");
+
         if (VisionManager.unknownCheeseMine != null) {
             Rat.rc.setIndicatorDot(VisionManager.unknownCheeseMine, 255, 255, 255);
         }
@@ -29,18 +31,20 @@ public class Deliver {
     }
 
     public static boolean check() throws GameActionException {
+        int rawCheese = Rat.rc.getRawCheese();
         return (         
             (
                 // GREEDY ASSUMES CHEESE IS CHECKED BEFORE DELIVER
-                Rat.rc.getRawCheese() >= Constants.CHEESE_RETREAT_LIMIT
+                rawCheese >= Constants.CHEESE_RETREAT_LIMIT
             )
             ||
             (
-                Rat.rc.getRawCheese() >= Constants.CHEESE_DEFAULT_LIMIT && 
+                rawCheese >= Constants.CHEESE_DEFAULT_LIMIT && 
                 (
-                    Rat.rc.getRawCheese() < Constants.DANGER_CHEESE_THRESHOLD ||
+                    Rat.rc.getAllCheese() < Constants.DEAD_CHEESE_THRESHOLD ||
                     (
-                        hasInfoToRelay() && Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+                        hasInfoToRelay() && 
+                        Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
                     )
                 )
             )
@@ -50,8 +54,7 @@ public class Deliver {
     public static void transmit(MapLocation kingLoc) throws GameActionException {
         RobotController rc = Rat.rc;
         int rawCheeseCount = rc.getRawCheese();
-        if (hasInfoToRelay()) {
-            Rat.rc.setIndicatorString("HAVE INFO");        
+        if (hasInfoToRelay()) {     
             if (kingLoc.isWithinDistanceSquared(rc.getLocation(), GameConstants.SQUEAK_RADIUS_SQUARED)) {
                 relayInfo();
             }
