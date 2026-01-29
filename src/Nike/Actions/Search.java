@@ -13,11 +13,11 @@ import Nike.Utils.RNG;
 
 public class Search {
     public static final int RANGE = 3;
-    public static final int DURATION = 12;
+    public static final int DURATION = 20;
 
     public static int quadrant = 0;
     public static MapLocation assignedMine;
-    public static int turns = DURATION;
+    public static int searchSetTurn = 0;
 
     public static boolean check() throws GameActionException {
         assignedMine = Mine.getTargetCheeseMine();
@@ -27,7 +27,7 @@ public class Search {
             !Target.exploring &&
             assignedMine != null &&
             Rat.distTo(assignedMine) <= 25 &&
-            turns > 0 &&
+            Rat.rc.getRoundNum() - searchSetTurn < DURATION &&
             VisionManager.allies.length == 0
         ) {
             return true;
@@ -42,12 +42,10 @@ public class Search {
         if (Rat.distTo(targetLoc) <= 2) {
             quadrant = (quadrant + 1) % 4;
         }
-
-        turns--;
     }
 
     public static void refill() {
-        turns = DURATION;
+        searchSetTurn = Rat.rc.getRoundNum();
     }
 
     public static MapLocation nearbyLocation(MapLocation origin) throws GameActionException {
