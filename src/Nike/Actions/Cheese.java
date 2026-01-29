@@ -90,28 +90,13 @@ public class Cheese {
     }
 
     public static boolean check() throws GameActionException {
-        MapLocation mineLoc = Mine.getTargetCheeseMine();
         return !(
-            // Rat.rc.getRawCheese() >= Constants.CHEESE_ABSOLUTE_LIMIT 
-            // ||
-            (
-                Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MAX_BABY_RAT_LIMIT &&
-                !Target.exploring &&
-                mineLoc != null &&
-                Rat.distTo(mineLoc) >= 25
-            ) 
-            ||
             roundsOnCheese > Constants.ROUNDS_STUCK_ON_CHEESE 
             ||
             (
                 lastSeenClosestCheeseInfo == null &&
                 VisionManager.closestCheese == null
             ) 
-            ||
-            (
-                Rat.rc.getRawCheese() > Constants.CHEESE_DEFAULT_LIMIT &&
-                VisionManager.cats.length > 0
-            )
         );
     }
 

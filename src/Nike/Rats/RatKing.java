@@ -78,6 +78,7 @@ public class RatKing extends Rat {
         }
 
         Escape.unClog();
+        Escape.removeSurroundingDirt();
         CheeseMove.run();
         CheeseMove.stutterMove();
 
@@ -86,7 +87,7 @@ public class RatKing extends Rat {
 
         prevCheeseAmountExcludingRatCost = rc.getAllCheese();
 
-        Escape.removeSurroundingDirt();
+
 
         // Debug.printMapLocArray(Global.readKingLocations());
     }
