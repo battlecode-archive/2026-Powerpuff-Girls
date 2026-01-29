@@ -95,6 +95,7 @@ public class KingManager {
     }
 
     public static void spawnKingHelper(MapLocation destToSpawnKing) throws GameActionException {
+        System.out.println("SPAWNING AT :" + destToSpawnKing);
         int emptyIdx = Global.getEmptyRatKingIdx();
         
         // return if no empty space for a new king
@@ -152,7 +153,7 @@ public class KingManager {
         if (Global.readBuildKingFlag() != 1023)
             return;
         // // do not build a king before round 200
-        if (Rat.rc.getRoundNum() < Rat.startDuration() * 2)
+        if (Rat.rc.getRoundNum() < Rat.startDuration())
             return;
         // do not try to spawn kings after round 1200 if we already have 2 or more kings
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {
@@ -162,97 +163,118 @@ public class KingManager {
         int livingKings = Global.getLivingKings();
         if (
             (
-                Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
+                // Gain.getAverage() > Constants.NEUTRAL_CHEESE_GAIN_THERSHOLD * livingKings &&
                 Calc.determineNumBabyRats(Rat.rc.getCurrentRatCost()) >= Constants.MIN_RAT_COUNT_FOR_RAT_KING + 5 * (livingKings - 1) &&
-                Rat.rc.getGlobalCheese() > (0 == livingKings ? 
+                Rat.rc.getAllCheese() > (0 == livingKings ? 
                     Constants.WEALTHY_CHEESE_THRESHOLD - 100 :
                     Constants.KING_CHEESE_THRESHOLD
                 ) 
             )
         ) {
-            Mine.sortLocations();
+            if (MapData.reflectionCount() == 1) {
 
-            MapLocation bestLoc = null;
-            double maxDistSq = -1;
-            MapLocation myLoc = rc.getLocation(); 
-
-            if (livingKings == 1) {
-                for (int i = 0; i < Mine.near.length; i++) {
-                    MapLocation mineLoc = Mine.near[i];
-                    if (mineLoc == null) continue;
+                Mine.sortLocations();
     
-                    MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);
-                    if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
-                        int distSq = myLoc.distanceSquaredTo(closeMineLoc);
+                MapLocation bestLoc = null;
+                double maxDistSq = -1;
+                MapLocation myLoc = rc.getLocation(); 
+    
+                if (livingKings == 1) {
+                    System.out.println("TRIGGERED");
+                    for (int i = 0; i < Mine.near.length; i++) {
+                        MapLocation mineLoc = Mine.near[i];
+                        if (mineLoc == null) continue;
+        
+                        MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(myLoc, mineLoc);
+                        if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
+                            int distSq = myLoc.distanceSquaredTo(closeMineLoc);
+                            if (distSq > maxDistSq) {
+                                maxDistSq = distSq;
+                                bestLoc = closeMineLoc;
+                            }
+                        }
+                    }
+        
+                    if (bestLoc != null) {
+                        spawnKingHelper(bestLoc);
+                        return;
+                    }
+        
+                    maxDistSq = -1;
+                    for (int i = 0; i < Mine.far.length; i++) {
+                        MapLocation mineLoc = Mine.far[i];
+                        if (mineLoc == null) continue;
+        
+                        MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(myLoc, mineLoc);
+                        if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
+                            int distSq = myLoc.distanceSquaredTo(closeMineLoc);
+                            if (distSq > maxDistSq) {
+                                maxDistSq = distSq;
+                                bestLoc = closeMineLoc;
+                            }
+                        }
+                    }
+        
+                    if (bestLoc != null) {
+                        spawnKingHelper(bestLoc);
+                    }
+                }
+                else {
+                    for (int i = 0; i < Mine.far.length; i++) {
+                        MapLocation mineLoc = Mine.far[i];
+                        if (mineLoc == null) continue;
+        
+                        MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(myLoc, mineLoc);
+                        if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
+                            int distSq = myLoc.distanceSquaredTo(closeMineLoc);
+                            if (distSq > maxDistSq) {
+                                maxDistSq = distSq;
+                                bestLoc = closeMineLoc;
+                            }
+                        }
+                    }
+        
+                    if (bestLoc != null) {
+                        spawnKingHelper(bestLoc);
+                    }
+    
+                    maxDistSq = -1;
+                    for (int i = 0; i < Mine.near.length; i++) {
+                        MapLocation mineLoc = Mine.near[i];
+                        if (mineLoc == null) continue;
+        
+                        MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(myLoc, mineLoc);
+                        if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
+                            int distSq = myLoc.distanceSquaredTo(closeMineLoc);
+                            if (distSq > maxDistSq) {
+                                maxDistSq = distSq;
+                                bestLoc = closeMineLoc;
+                            }
+                        }
+                    }
+        
+                    if (bestLoc != null) {
+                        spawnKingHelper(bestLoc);
+                        return;
+                    }
+                }
+            } else {
+                MapLocation bestLoc = null;
+                double maxDistSq = -1;
+                MapLocation myLoc = rc.getLocation(); 
+
+                for (MapLocation mine: VisionManager.globalCheeseMines) {
+                    if (mine != null && !Mine.kingOnMine(mine, true)) {
+                        int distSq = myLoc.distanceSquaredTo(mine);
                         if (distSq > maxDistSq) {
                             maxDistSq = distSq;
-                            bestLoc = closeMineLoc;
+                            bestLoc = mine;
                         }
                     }
                 }
-    
-                if (bestLoc != null) {
-                    spawnKingHelper(bestLoc);
-                    return;
-                }
-    
-                maxDistSq = -1;
-                for (int i = 0; i < Mine.far.length; i++) {
-                    MapLocation mineLoc = Mine.far[i];
-                    if (mineLoc == null) continue;
-    
-                    MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);
-                    if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
-                        int distSq = myLoc.distanceSquaredTo(closeMineLoc);
-                        if (distSq > maxDistSq) {
-                            maxDistSq = distSq;
-                            bestLoc = closeMineLoc;
-                        }
-                    }
-                }
-    
-                if (bestLoc != null) {
-                    spawnKingHelper(bestLoc);
-                }
-            }
-            else {
 
-                for (int i = 0; i < Mine.far.length; i++) {
-                    MapLocation mineLoc = Mine.far[i];
-                    if (mineLoc == null) continue;
-    
-                    MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);
-                    if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
-                        int distSq = myLoc.distanceSquaredTo(closeMineLoc);
-                        if (distSq > maxDistSq) {
-                            maxDistSq = distSq;
-                            bestLoc = closeMineLoc;
-                        }
-                    }
-                }
-    
                 if (bestLoc != null) {
                     spawnKingHelper(bestLoc);
-                }
-
-                maxDistSq = -1;
-                for (int i = 0; i < Mine.near.length; i++) {
-                    MapLocation mineLoc = Mine.near[i];
-                    if (mineLoc == null) continue;
-    
-                    MapLocation closeMineLoc = MapData.nearestReflectionIncludingSelf(mineLoc);
-                    if (closeMineLoc != null && !Mine.kingOnMine(closeMineLoc, true)) {
-                        int distSq = myLoc.distanceSquaredTo(closeMineLoc);
-                        if (distSq > maxDistSq) {
-                            maxDistSq = distSq;
-                            bestLoc = closeMineLoc;
-                        }
-                    }
-                }
-    
-                if (bestLoc != null) {
-                    spawnKingHelper(bestLoc);
-                    return;
                 }
             }
         }

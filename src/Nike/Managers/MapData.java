@@ -112,14 +112,14 @@ public class MapData {
         return res;
     }
 
-    public static MapLocation nearestReflectionIncludingSelf(MapLocation loc) throws GameActionException {
-        MapLocation[] allReflections = possibleReflections(loc);
-        MapLocation nearestReflection = loc;
+    public static MapLocation nearestReflectionIncludingSelf(MapLocation origin, MapLocation reflectionPoint) throws GameActionException {
+        MapLocation[] allReflections = possibleReflections(reflectionPoint);
+        MapLocation nearestReflection = reflectionPoint;
         for (int i = 0; i < 3; i++) {
             if (allReflections[i] != null) {
                 if (nearestReflection == null) nearestReflection = allReflections[i];
                 else if (
-                    Rat.distTo(allReflections[i]) < Rat.distTo(nearestReflection)
+                    origin.distanceSquaredTo(allReflections[i]) < origin.distanceSquaredTo(nearestReflection)
                 ) {
                     nearestReflection = allReflections[i];
                 }
