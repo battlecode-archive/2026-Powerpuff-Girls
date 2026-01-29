@@ -167,10 +167,10 @@ public class Mine {
                 enemyNearWeight = 35;
                 enemyFarWeight = 16;
             } else {
-                allyFarWeight = 12;
-                allyNearWeight = 25;
-                enemyNearWeight = 35;
-                enemyFarWeight = 16;   
+                allyFarWeight = 10;
+                allyNearWeight = 30;
+                enemyNearWeight = 40;
+                enemyFarWeight = 18;   
             }
             
             int allyFarTotal = allyFarWeight * allyFarCount;
