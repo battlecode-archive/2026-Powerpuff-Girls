@@ -34,7 +34,6 @@ public class Deliver {
         int rawCheese = Rat.rc.getRawCheese();
         return (         
             (
-                // GREEDY ASSUMES CHEESE IS CHECKED BEFORE DELIVER
                 rawCheese >= Constants.CHEESE_RETREAT_LIMIT
             )
             ||
@@ -44,7 +43,7 @@ public class Deliver {
                     Rat.rc.getAllCheese() < Constants.DEAD_CHEESE_THRESHOLD ||
                     (
                         hasInfoToRelay() && 
-                        Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION
+                        Rat.rc.getRoundNum() > Rat.startDuration()
                     )
                 )
             )

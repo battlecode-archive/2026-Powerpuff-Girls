@@ -116,37 +116,24 @@ public class VisionManager {
             unknownCheeseMine = null;
         }
 
-        // Check if the secondary mine has become known
         if (secondUnknownCheeseMine != null && Mine.knownCheeseMine(secondUnknownCheeseMine)) {
             secondUnknownCheeseMine = null;
         }
 
-        // --- STEP 2: Maintain Hierarchy (Promotion) ---
-        // If primary is empty but secondary exists, promote secondary to primary.
-        // This ensures 'second' is never set while 'first' is null.
         if (unknownCheeseMine == null && secondUnknownCheeseMine != null) {
             unknownCheeseMine = secondUnknownCheeseMine;
             secondUnknownCheeseMine = null;
         }
 
-        // --- STEP 3: Fill Empty Slots ---
-        // We only need to search if we have an empty slot (checked via second being null)
         if (secondUnknownCheeseMine == null) {
             for (MapInfo info : cheeseMines) {
                 MapLocation loc = info.getMapLocation();
-
-                // 1. Skip if this mine is already "known"
                 if (Mine.knownCheeseMine(loc)) continue;
-                
-                // 2. Skip if this is already our primary target (avoid duplicates)
                 if (loc.equals(unknownCheeseMine)) continue;
-
-                // 3. Fill the slots
                 if (unknownCheeseMine == null) {
                     unknownCheeseMine = loc;
                 } else {
                     secondUnknownCheeseMine = loc;
-                    // Once both are filled, we can stop looping to save bytecode
                     break; 
                 }
             }

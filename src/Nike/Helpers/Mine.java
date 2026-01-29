@@ -151,7 +151,7 @@ public class Mine {
             int enemyFarWeight = 2;
 
             int cheeseCount = Rat.rc.getAllCheese();
-            if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION) {
+            if (cheeseCount < Constants.MIN_CHEESE_THRESHOLD || Rat.rc.getRoundNum() < Rat.startDuration()) {
                 allyFarWeight = 12;
                 allyNearWeight = 25;
                 enemyNearWeight = 20;

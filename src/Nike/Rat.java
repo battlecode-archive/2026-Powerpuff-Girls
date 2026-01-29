@@ -58,4 +58,8 @@ abstract public class Rat {
     public static Direction dirTo(MapLocation loc) throws GameActionException {
         return rc.getLocation().directionTo(loc);
     }
+
+    public static int startDuration() throws GameActionException {
+        return (int)((Rat.H + Rat.W) * 1.5f);
+    }
 }

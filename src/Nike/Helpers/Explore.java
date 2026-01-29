@@ -27,7 +27,7 @@ public class Explore {
             if (
                 RNG.rng.nextInt(100) <= Constants.EXPLORE_SYMMETRY_SCORE ||
                 (
-                    Rat.rc.getRoundNum() > Constants.START_MAINTAIN_DURATION && (
+                    Rat.rc.getRoundNum() > Rat.startDuration() && (
                         Rat.rc.getAllCheese() > Constants.WEALTHY_CHEESE_THRESHOLD
                     )
                 )

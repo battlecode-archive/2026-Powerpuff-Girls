@@ -42,7 +42,6 @@ public class Constants {
     public static final int CHEESE_ABSOLUTE_LIMIT = 400;
 
     public static final int START_RAT_LIMIT = 16;
-    public static final int START_MAINTAIN_DURATION = 100;
 
     public static final int DEAD_BABY_RAT_LIMIT = 4;
     public static final int DANGER_BABY_RAT_LIMIT = 8;

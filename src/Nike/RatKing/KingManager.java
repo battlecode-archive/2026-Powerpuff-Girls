@@ -152,7 +152,7 @@ public class KingManager {
         if (Global.readBuildKingFlag() != 1023)
             return;
         // // do not build a king before round 200
-        if (Rat.rc.getRoundNum() < Constants.START_MAINTAIN_DURATION * 2)
+        if (Rat.rc.getRoundNum() < Rat.startDuration() * 2)
             return;
         // do not try to spawn kings after round 1200 if we already have 2 or more kings
         if (Rat.rc.getRoundNum() > 1200 && Global.getLivingKings() >= 2) {

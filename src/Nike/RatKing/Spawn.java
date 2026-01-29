@@ -112,8 +112,12 @@ public class Spawn {
         int allCheese = rc.getAllCheese();
         float cheesePerRound = Gain.getAverage();
 
-        if (rc.getRoundNum() <= Constants.START_MAINTAIN_DURATION) {
-            return (ratCount <= Constants.START_RAT_LIMIT);
+        if (rc.getRoundNum() <= Rat.startDuration()) {
+            if (Rat.H + Rat.W < 40 + 40) {
+                return (ratCount <= 12);
+            } else {
+                return (ratCount <= Constants.START_RAT_LIMIT);
+            }
         } 
 
         if (allCheese < Constants.DEAD_CHEESE_THRESHOLD) {
